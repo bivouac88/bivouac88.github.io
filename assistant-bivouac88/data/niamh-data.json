@@ -1,6 +1,6 @@
 {
-  "jour_actuel": "Samedi",
-  "date_actuelle": "11/28/2026",
+  "jour_actuel": "Dimanche",
+  "date_actuelle": "11/29/2026",
   "region_actuelle": "Eghezée",
   "pays_actuel": "Belgique",
   "km_total_parcouru": "203.1",
@@ -57,8 +57,8 @@
   "recette_pain_fromage": "Pain + fromage grillé",
   "histoire_reims": "Capitale des sacres royaux",
   "histoire_verdun": "Symbole de la Première Guerre mondiale",
-  "Samedi": "",
-  "11/28/2026": "",
+  "Dimanche": "",
+  "11/29/2026": "",
   "Eghezée": "",
   "Belgique": "",
   "_questions": {
@@ -553,5 +553,5 @@
     "histoire_reims": "Reims a longtemps été la ville des sacres des rois de France, notamment à sa célèbre cathédrale.",
     "histoire_verdun": "Verdun est marquée par une des batailles les plus meurtrières de la Première Guerre mondiale, en 1916."
   },
-  "_updatedAt": "2026-11-29T01:49:50.549Z"
+  "_updatedAt": "2026-11-29T11:24:56.534Z"
 }
