@@ -1,6 +1,23 @@
 /* ============================================================
    Bivouac88 · style commun (repris de la page index)
    À charger avant le <style> propre à chaque page.
+
+   AFFICHAGE RESPONSIVE : une seule version de chaque page pour
+   tous les écrans. Pas de fichier « mobile » ni « Instagram ».
+   - 3 paliers communs, les mêmes sur tout le site (mobile d'abord) :
+       mobile    : < 768px  (téléphones ET navigateur Instagram)
+       tablette  : @media (min-width: 768px)
+       PC        : @media (min-width: 1100px)
+     (pour cibler seulement le mobile : @media (max-width: 767px))
+   - Entre deux paliers, les tailles glissent toutes seules grâce aux
+     variables fluides ci-dessous (clamp) : un écran de 360px
+     (Instagram) est servi sans règle spéciale.
+   - Hauteurs d'écran : utiliser svh/dvh (avec un repli en vh), pas
+     vh seul : les barres d'Instagram et de Safari mangent la hauteur.
+   - Grilles de cartes : repeat(auto-fit, minmax(min(XXXpx, 100%), 1fr))
+     ne déborde jamais, même sur 320px.
+   - html.insta (ajoutée par commun.js) est réservée aux vrais bugs du
+     navigateur Instagram, jamais à la mise en page.
    ============================================================ */
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap');
 :root {
@@ -26,6 +43,18 @@
   --filtre-tuiles: invert(1) hue-rotate(180deg) brightness(0.86) contrast(1.1) saturate(0.4);
   --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
   --mono: 'IBM Plex Mono', 'Courier New', monospace;
+
+  /* Tailles fluides (de 320px à ~1400px de large) */
+  --gouttiere: clamp(16px, 2.5vw + 8px, 24px);   /* marge latérale des pages */
+  --espace-section: clamp(28px, 5vw + 12px, 64px); /* entre deux grandes sections */
+  --titre-1: clamp(24px, 2.5vw + 16px, 34px);
+  --titre-2: clamp(20px, 1.6vw + 14px, 26px);
+  --texte: clamp(15px, 0.25vw + 14px, 16px);
+  --texte-petit: clamp(12px, 0.2vw + 11.5px, 13px);
+  --hauteur-ecran: 100vh;                        /* repli */
+}
+@supports (height: 100svh) {
+  :root { --hauteur-ecran: 100svh; }             /* hauteur réellement visible */
 }
 
 [data-theme="light"] {
@@ -57,13 +86,19 @@
 html {
   background: var(--fond);
   scroll-behavior: smooth;
+  /* Empêche les navigateurs mobiles (Instagram, Safari en paysage) de
+     grossir le texte d'eux-mêmes */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
+img, svg, video, canvas { max-width: 100%; }
 
 body {
   color: var(--papier);
   font-family: var(--serif);
-  font-size: 16px;
+  font-size: var(--texte);
   line-height: 1.5;
+  overflow-wrap: break-word; /* un nom de ville très long ne pousse jamais la page */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background:
@@ -91,17 +126,14 @@ main {
   z-index: 1;
   max-width: var(--largeur, 900px);
   margin: 0 auto;
-  padding: 18px 16px 64px;
-}
-@media (min-width: 768px) {
-  main { padding: 24px 24px 64px; }
+  padding: clamp(18px, 1vw + 14px, 24px) var(--gouttiere) 64px;
 }
 
 /* ---------- Bouton thème ---------- */
 .bouton-theme {
   position: absolute;
   top: 18px;
-  right: 16px;
+  right: var(--gouttiere);
   z-index: 100;
   display: inline-flex;
   align-items: center;
@@ -218,23 +250,9 @@ main {
   border: 0;
 }
 
-.retour {  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  text-decoration: none;
-  color: var(--discret);
-  font: 500 12px var(--mono);
-  letter-spacing: 0.04em;
-  border: 1px solid var(--trait);
-  border-radius: 8px;
-  padding: 7px 12px;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-.retour:hover { color: var(--accent); border-color: var(--accent-trait); }
-
 /* ---------- Titres de page ---------- */
 h1.titre-page {
-  font-size: clamp(24px, 4vw, 32px);
+  font-size: var(--titre-1);
   font-weight: 600;
   letter-spacing: -0.02em;
   margin-bottom: 4px;
@@ -261,7 +279,7 @@ h1.titre-page {
 .pied {
   margin-top: 28px;
   text-align: center;
-  font: 400 12.5px/1.7 var(--mono);
+  font: 400 clamp(11.5px, 0.4vw + 10px, 12.5px)/1.7 var(--mono);
   letter-spacing: 0.08em;
   color: color-mix(in srgb, var(--papier-doux) 70%, var(--fond));
 }
@@ -273,6 +291,48 @@ h1.titre-page {
   text-underline-offset: 3px;
 }
 .pied a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+
+/* Numéro de version : discret, dans le coin du pied de page.
+   La seule ligne à changer est `VERSION` en tête de commun.js. */
+.pied { position: relative; }
+.pied-version {
+  display: block;
+  margin-top: 10px;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  opacity: 0.38;
+  cursor: default;
+}
+@media (min-width: 768px) {
+  .pied-version {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+  }
+}
+
+/* Lien d'évitement : invisible à la souris, premier arrêt au clavier.
+   Posé par commun.js au tout début du <body>. */
+.saut-contenu {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10001;
+  padding: 10px 16px;
+  background: var(--accent);
+  color: #1b1208;
+  font: 700 13px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  border-radius: 0 0 8px 0;
+}
+.saut-contenu:focus {
+  left: 0;
+  outline: 2px solid #1b1208;
+  outline-offset: -4px;
+}
+main:focus { outline: none; }
 /* ---------- Accessibilité ---------- */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -285,25 +345,15 @@ h1.titre-page {
    ============================================================ */
 :root {
   --hauteur-menu: 60px;
-  /* Taille de l'en-tête (mobile) */
-  --logo: 104px;
-  --nom: 23px;
-  --sous: 14px;
-  --btn: 14px;
-  --btn-h: 41px;
-  --btn-pad: 6px 16px;
+  /* Taille de l'en-tête : glisse du petit téléphone (360px, Instagram) au PC */
+  --logo: clamp(76px, 12vw + 34px, 108px);
+  --nom: clamp(20px, 1vw + 17px, 24px);
+  --sous: clamp(13px, 0.4vw + 12px, 14.5px);
+  --btn: clamp(13px, 0.4vw + 12px, 14.5px);
+  --btn-h: clamp(38px, 1vw + 35px, 43px);
+  --btn-pad: 6px clamp(12px, 1.5vw + 7px, 17px);
 }
-@media (min-width: 768px) {
-  :root {
-    /* Taille de l'en-tête (PC) */
-    --logo: 108px;
-    --nom: 24px;
-    --sous: 14.5px;
-    --btn: 14.5px;
-    --btn-h: 43px;
-    --btn-pad: 7px 17px;
-  }
-}html { scroll-padding-top: calc(var(--hauteur-menu) + 8px); }
+html { scroll-padding-top: calc(var(--hauteur-menu) + 8px); }
 
 .menu-site {
   position: sticky;
@@ -329,13 +379,10 @@ h1.titre-page {
 
 .menu-site__barre {
   height: var(--hauteur-menu);
-  padding: 0 16px;
+  padding: 0 var(--gouttiere);
   display: flex;
   align-items: center;
   justify-content: center;
-}
-@media (min-width: 768px) {
-  .menu-site__barre { padding: 0 24px; }
 }
 
 /* Liens (PC) */
@@ -496,18 +543,15 @@ h1.titre-page {
 @media (prefers-reduced-motion: reduce) {
   .menu-site, .menu-site li { animation: none !important; }
 }
-/* Instagram : sous-titre sur sa propre ligne */
-.marque--insta small {
-  white-space: normal;
-  flex: 1 1 100%;
-  margin-left: 0;
+/* Mobile (Instagram compris) : sous-titre sur sa propre ligne, les deux
+   boutons ensemble en dessous */
+@media (max-width: 767px) {
+  .marque small {
+    white-space: normal;
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
 }
-.comments-more {
-  color: var(--discret);
-  text-decoration: none;
-  font: 500 13px var(--mono);
-}
-.comments-more:hover { color: var(--accent); }
 @media print { .menu-site, .menu-voile { display: none; } }
 /* Menu en rangée sur téléphone large / tablette : plus grand, plus aéré, toujours sur une ligne */
 @media (min-width: 768px) and (max-width: 1099px) {
@@ -515,11 +559,12 @@ h1.titre-page {
   .menu-site__barre { padding-top: 8px; }
   .menu-site__liens { gap: 2px; }
   .menu-site__liens a {
-    font-size: 16px;
-    padding: 14px 12px;
-    white-space: nowrap;
+    /* 6 onglets doivent tenir sur 768px : taille fluide, 2 lignes permises */
+    font-size: clamp(12.5px, 1.4vw + 2px, 16px);
+    letter-spacing: 0.04em;
+    padding: 10px clamp(4px, 0.8vw, 12px);
   }
-  .menu-site__liens a::after { left: 12px; right: 12px; }
+  .menu-site__liens a::after { left: 8px; right: 8px; }
 }
 /* Menu en rangée : texte centré dans chaque onglet, même sur 2 lignes */
 .menu-site__liens a {
@@ -533,24 +578,6 @@ h1.titre-page {
 .menu-site__liens li { flex: 1 1 auto; display: flex; }
 .menu-site__liens a { flex: 1; }
 
-/* Instagram : harmonisation du logo et du footer */
-html.insta .marque--insta .logo img {
-  width: 76px;
-  height: 76px;
-}
-
-html.insta .marque--insta .logo span {
-  font-size: 20px;
-}
-
-html.insta .pied {
-  white-space: nowrap;
-  font-size: 12px;
-}
-
-html.insta .pied img {
-  height: 16px;
-}
 
 /* Apparition douce au scroll (la classe est ajoutée par commun.js) */
 .revele {
@@ -654,3 +681,93 @@ html.insta .pied img {
     animation: none;
   }
 }
+
+/* ===== Étape « secrète » : cachet de carnet d'expédition, partagé par toutes
+   les pages qui listent des étapes (etapes.html, resume.html). Sécurité de
+   position : aucune page ne doit mettre de vraies données (ville, km,
+   coordonnées) dans le HTML d'une case .mystere - uniquement cet habillage
+   neutre. Appliquer .mystere sur le conteneur d'étape existant de la page. */
+.mystere {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 190px;
+  border-style: dashed !important;
+  background:
+    radial-gradient(ellipse 140% 90% at 50% 115%, rgba(156, 144, 123, 0.14), transparent 70%),
+    var(--carte);
+  overflow: hidden;
+  position: relative;
+}
+.mystere::before,
+.mystere::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--discret) 0%, transparent 70%);
+  opacity: 0.05;
+  filter: blur(2px);
+}
+.mystere::before { width: 220px; height: 90px; left: -40px; top: 20%; animation: b88-derive-brume 16s ease-in-out infinite; }
+.mystere::after { width: 180px; height: 70px; right: -30px; bottom: 15%; animation: b88-derive-brume 13s ease-in-out infinite reverse; }
+@keyframes b88-derive-brume {
+  0%, 100% { transform: translateX(0) scale(1); }
+  50% { transform: translateX(26px) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) { .mystere::before, .mystere::after { animation: none; } }
+.mystere-contenu {
+  text-align: center;
+  font: 500 13px var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--discret);
+  padding: 8px 18px 2px;
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.mystere-sceau {
+  width: 58px; height: 58px; flex: 0 0 auto;
+  border: 1.5px dashed var(--trait-actif);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  animation: b88-respire 4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .mystere-sceau { animation: none; } }
+@keyframes b88-respire { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+.mystere-sceau svg { width: 26px; height: 26px; stroke: var(--discret); }
+.mystere-sous { font: 400 italic 11px var(--serif); color: var(--discret-sombre); letter-spacing: 0.01em; }
+
+/* ===== Révélation au scroll : mécanisme commun (resume.html, etapes.html, stats.html).
+   Une page qui veut une distance/durée différente surcharge juste les deux variables,
+   par ex. : .reveal { --reveal-decalage: 18px; --reveal-duree: .6s; } */
+.reveal {
+  --reveal-decalage: 22px;
+  --reveal-duree: .7s;
+  opacity: 0;
+  transform: translateY(var(--reveal-decalage));
+  transition: opacity var(--reveal-duree) ease, transform var(--reveal-duree) cubic-bezier(.16, 1, .3, 1);
+}
+.reveal.in-vue { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---- Pastille « hors ligne » (posée par commun.js) ---- */
+.b88-hors-ligne {
+  position: fixed;
+  left: 50%;
+  top: max(10px, env(safe-area-inset-top));
+  z-index: 1500;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: 7px 14px;
+  border: 1px solid var(--accent, #e58e26);
+  border-radius: 999px;
+  background: rgba(23, 18, 13, .92);
+  color: #f2ebd9;
+  font: 600 12px/1.3 var(--mono, monospace);
+  letter-spacing: .04em;
+  text-align: center;
+  pointer-events: none;
+}
+.b88-hors-ligne[hidden] { display: none; }

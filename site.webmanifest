@@ -1,0 +1,17 @@
+{
+  "name": "Bivouac88 — Tour d'Europe à vélo",
+  "short_name": "Bivouac88",
+  "description": "Le carnet de route du Tour d'Europe à vélo de Bivouac88 : étapes, journal, statistiques et météo.",
+  "lang": "fr",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#241810",
+  "theme_color": "#e58e26",
+  "icons": [
+    { "src": "images/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "images/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "images/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

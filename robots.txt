@@ -1,0 +1,13 @@
+# Bivouac88 · https://bivouac88.github.io/
+# Ce fichier n'est lu qu'à la racine du domaine : il ne prend effet
+# qu'une fois cette version passée en production.
+#
+# Rien n'est interdit ici volontairement. Les deux pages techniques
+# (carte-poi.html et trace.html) portent leur propre <meta name="robots"
+# content="noindex">, ce qui suppose que le robot puisse les lire : les
+# bloquer ici l'en empêcherait, et elles resteraient dans l'index.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://bivouac88.github.io/sitemap.xml

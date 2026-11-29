@@ -32,12 +32,31 @@
     }
   }
 
+  // Une zone est un repère posé dans la page : data-niamh="carte".
+  // Elle survit aux retouches de mise en page, contrairement à un
+  // sélecteur enregistré du genre « main > div:nth-of-type(6) ».
+  function elementDeZone(nom) {
+    if (!nom) return null;
+
+    const element = document.querySelector(
+      '[data-niamh="' + String(nom).replace(/"/g, '\\"') + '"]'
+    );
+
+    if (!element) return null;
+
+    // Une zone masquée ou vide ne sert pas de repère.
+    const rect = element.getBoundingClientRect();
+
+    return rect.width > 0 && rect.height > 0 ? element : null;
+  }
+
   function resolvePoint(point) {
     if (!point || typeof point !== 'object') {
       return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     }
 
-    const element = getElement(point.selector);
+    // Zone d'abord, ancien sélecteur ensuite, position d'écran en dernier.
+    const element = elementDeZone(point.zone) || getElement(point.selector);
 
     if (element) {
       const rect = element.getBoundingClientRect();
@@ -197,11 +216,43 @@
 // Identification des scènes de visite guidée
 function isTourScene(scene) {
   const trigger = scene?.trigger || {};
+  // La visite guidée tourne sur toutes les pages, avec un nombre d'étapes
+  // différent par page : « b88:2sur4 » autant que « b88:7sur9 ».
   return trigger.type === 'event'
-    && /^b88:[1-9]sur9$/.test(String(trigger.eventName || ''));
+    && /^b88:\d+sur\d+$/.test(String(trigger.eventName || ''));
 }
 
 const triggerCleanups = [];
+
+  // Le dialogue prend la main : une scène qui joue s'interrompt, et aucune
+  // autre ne démarre tant que le visiteur a la parole.
+  let dialogueOuvert = false;
+
+  // Scène mise en pause par l'ouverture du dialogue, reprise à la fermeture.
+  let sceneInterrompue = null;
+
+  document.addEventListener('b88:dialogue-open', () => {
+    dialogueOuvert = true;
+
+    sceneInterrompue = runningScene
+      ? { id: runningScene.id, stepIndex: runningScene.stepIndex || 0 }
+      : null;
+
+    cancelCurrentScene();
+  });
+
+  document.addEventListener('b88:dialogue-close', () => {
+    dialogueOuvert = false;
+
+    const reprise = sceneInterrompue;
+    sceneInterrompue = null;
+
+    if (!reprise) return;
+
+    const scene = scenes.find(item => String(item.id) === String(reprise.id));
+
+    if (scene) runScene(scene, { fromStep: reprise.stepIndex, reprise: true });
+  });
 
   document.addEventListener('b88:tour-start', () => {
     tourActive = true;
@@ -353,6 +404,12 @@ const triggerCleanups = [];
 
   async function runScene(scene, options = {}) {
     const preview = options.preview === true;
+    // Reprise après une interruption : on repart de l'étape où le
+    // visiteur a cliqué, pas du début de la chorégraphie.
+    const depart = Math.max(0, Number(options.fromStep) || 0);
+    // Une reprise n'est pas une nouvelle diffusion : ni fréquence, ni
+    // délai d'attente ne doivent l'empêcher de repartir.
+    const reprise = options.reprise === true;
 
     if (!scene || !Array.isArray(scene.steps) || !scene.steps.length) {
       console.warn('[scene-reader] Scène vide ou invalide.');
@@ -361,8 +418,9 @@ const triggerCleanups = [];
 
 // Pendant la visite, seules les scènes de visite sont autorisées.
 // Hors visite, les scènes de visite restent inactives.
+if (!preview && dialogueOuvert) return;
 if (!preview && tourActive !== isTourScene(scene)) return;
-if (!preview && !canRun(scene)) return;
+if (!preview && !reprise && !canRun(scene)) return;
 
     // Une scène non interruptible bloque les autres scènes.
     if (runningScene) {
@@ -380,7 +438,7 @@ if (!preview && !canRun(scene)) return;
       cancelCurrentScene();
     }
 
-    if (!preview) markRan(scene);
+    if (!preview && !reprise) markRan(scene);
 
     clearPositionUpdater();
 
@@ -391,6 +449,7 @@ if (!preview && !canRun(scene)) return;
 
     runningScene = {
       id: scene.id,
+      stepIndex: depart,
 
       cancel() {
         cancelRef.cancelled = true;
@@ -415,8 +474,15 @@ if (!preview && !canRun(scene)) return;
       for (let loop = 0; loop < loops; loop++) {
         if (cancelRef.cancelled) break;
 
-        for (const step of scene.steps) {
+        // La reprise ne vaut que pour le premier tour de boucle.
+        const premier = loop === 0 ? Math.min(depart, scene.steps.length - 1) : 0;
+
+        for (let i = premier; i < scene.steps.length; i++) {
           if (cancelRef.cancelled) break;
+
+          const step = scene.steps[i];
+
+          if (runningScene?.id === scene.id) runningScene.stepIndex = i;
 
           const pause = Math.max(0, Number(step.pause) || 0);
 
@@ -895,6 +961,12 @@ const attachAll = () => {
   // L'aperçu admin ne consomme pas les conditions de fréquence.
   window.b88PlayScene = function (scene) {
     runScene(scene, { preview: true });
+  };
+
+  // Arrêt d'une relecture en cours (bouton « ■ Arrêter » de l'éditeur).
+  window.b88StopScene = function () {
+    cancelCurrentScene();
+    clearPositionUpdater();
   };
 
 })();

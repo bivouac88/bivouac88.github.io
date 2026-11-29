@@ -1,0 +1,35 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Test — moteur de scènes</title>
+<meta name="robots" content="noindex"></head>
+<!-- Banc d'essai du moteur de scènes, sans la 3D : les fonctions
+     window.character* sont remplacées par des mouchards. Sert à vérifier
+     l'interruption au clic et la reprise à la fermeture du dialogue. -->
+<body data-page="resume">
+<main><div id="z1" style="height:200px">zone 1</div><div id="z2" style="height:200px">zone 2</div></main>
+<script>
+window.journal = [];
+window.characterAnimations = ['Happy','Shy','Running','Chill'];
+window.characterPlay = n => journal.push('anim:' + n);
+window.characterMoveTo = (x,y) => journal.push('move');
+window.characterRotate = () => {};
+window.characterSetHitbox = () => {};
+window.characterGetPosition = () => ({x:0,y:0});
+</script>
+<script src="../js/scene-reader.js"></script>
+<script>
+window.DATA = { version: 2, avatar: {}, scenes: [ {
+  id: 99, name: 'Test', enabled: true, priority: 0,
+  pages: ['resume'], devices: ['pc'],
+  trigger: { type: 'load', delay: 0 },
+  conditions: { frequency: 'load', cooldownSeconds: 0, interruptible: true },
+  points: { A: { selector: '#z1', ax: 50, ay: 50, mode: 'screen', fallback: {xPct:50,yPct:50} },
+            B: { selector: '#z2', ax: 50, ay: 50, mode: 'screen', fallback: {xPct:50,yPct:50} } },
+  steps: [
+    { animation: 'Happy', at: 'A', duration: 1, pause: 0, move: {type:'instant'} },
+    { animation: 'Shy',   at: 'B', duration: 1, pause: 0, move: {type:'instant'} },
+    { animation: 'Chill', at: 'A', duration: 1, pause: 0, move: {type:'instant'} }
+  ],
+  end: { action: 'hold', next: null, repeat: 1 }
+} ] };
+window.b88InitScenes(DATA);
+</script>
+</body></html>

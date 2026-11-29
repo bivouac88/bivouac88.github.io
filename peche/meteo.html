@@ -2,98 +2,161 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org blob:; connect-src 'self' https://api.open-meteo.com https://cdn.jsdelivr.net https://www.gstatic.com https://bivouac88-auth.antonista04.workers.dev blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org blob:; connect-src 'self' https://api.open-meteo.com https://cdn.jsdelivr.net https://www.gstatic.com https://bivouac88-auth.antonista04.workers.dev blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="canonical" href="https://bivouac88.github.io/peche/meteo.html">
 <title>Météo &amp; pêche · Bivouac88</title>
 <link rel="icon" href="../images/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16x16.png">
 <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#e58e26">
 <meta name="description" content="Météo en direct et plans d'eau proches de toi : prévisions, espèces et saisons de pêche. Un outil du Tour d'Europe à vélo de Bivouac88.">
 <meta property="og:title" content="Météo &amp; pêche · Bivouac88">
 <meta property="og:description" content="Météo en direct et plans d'eau proches de toi, par Bivouac88.">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Bivouac88">
+<meta property="og:locale" content="fr_FR">
 <meta property="og:url" content="https://bivouac88.github.io/peche/meteo.html">
-<meta property="og:image" content="https://bivouac88.github.io/og-image.png">
+<meta property="og:image" content="https://bivouac88.github.io/images/og-image.png">
+<meta property="og:image:alt" content="Bivouac88, tour d'Europe à vélo">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Météo &amp; pêche · Bivouac88">
+<meta name="twitter:description" content="Météo en direct et plans d'eau proches de toi, par Bivouac88.">
+<meta name="twitter:image" content="https://bivouac88.github.io/images/og-image.png">
 <script src="../commun.js"></script>
 <link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="lib/leaflet.min.css">
-<link rel="stylesheet" href="lib/MarkerCluster.min.css">
-<link rel="stylesheet" href="lib/MarkerCluster.Default.min.css">
+<link rel="stylesheet" href="../lib/leaflet.min.css">
+<link rel="stylesheet" href="../lib/MarkerCluster.min.css">
+<link rel="stylesheet" href="../lib/MarkerCluster.Default.min.css">
 <style>
 :root { --largeur: 1700px; }
 [hidden] { display: none !important; }
-section { margin-bottom: 32px; }
+section { margin-bottom: 36px; }
 .ligne-haut { margin-bottom: 12px; }
-.pos { font: 500 11px var(--mono); color: var(--accent); border: 1px solid var(--accent-trait); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+.pos { position: relative; font: 500 11px var(--mono); color: var(--accent); border: 1px solid var(--accent-trait); border-radius: 6px; padding: 3px 8px 3px 16px; white-space: nowrap; }
+.pos::before { content: ''; position: absolute; left: 6px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
 .pos.warn { color: var(--discret); border-color: var(--trait); }
+.pos.warn::before { background: var(--discret); box-shadow: none; }
 .sous-titre-page .pos { margin-left: 8px; }
 .etat { color: var(--discret); font: 400 13px var(--mono); padding: 8px 0; }
-h2.bloc { display: flex; align-items: baseline; gap: 8px; font: 600 18px var(--serif); letter-spacing: -0.01em; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--trait); }
-/* Onglets */
-.onglets { display: flex; justify-content: center; margin: 0 0 18px; position: sticky; top: calc(var(--hauteur-menu) + env(safe-area-inset-top)); z-index: 500; padding: 8px 0; background: none; pointer-events: none; }
-.onglets-groupe { display: inline-flex; gap: 4px; padding: 4px; background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; pointer-events: auto; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
-.onglets button { flex: none; min-width: 96px; font: 500 13px var(--mono); color: var(--discret); background: none; border: 1px solid transparent; border-radius: 8px; padding: 9px 18px; cursor: pointer; transition: color .15s ease, background-color .15s ease; }
+h2.bloc { display: flex; align-items: baseline; gap: 10px; font: 600 20px var(--serif); letter-spacing: -0.01em; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--trait); }
+/* Onglets : pastille flottante en verre */
+.onglets { display: flex; justify-content: center; margin: 0 0 22px; position: sticky; top: calc(var(--hauteur-menu) + env(safe-area-inset-top)); z-index: 500; padding: 8px 0; background: none; pointer-events: none; }
+.onglets-groupe { display: inline-flex; gap: 4px; padding: 5px; background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; pointer-events: auto; box-shadow: 0 10px 28px rgba(0,0,0,.3); }
+.onglets button { flex: none; min-width: 100px; font: 500 13px var(--mono); color: var(--discret); background: none; border: 1px solid transparent; border-radius: 10px; padding: 10px 20px; cursor: pointer; transition: color .15s ease, background-color .15s ease, border-color .15s ease; }
 .onglets button:hover { color: var(--papier); }
-  .onglets button[aria-selected="true"] { color: var(--accent); border-color: var(--accent-trait); background: var(--accent-fond); }
-/* Cartes et lignes */
-.carte-bloc, .panneau { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 16px 18px; }
-.panneau h3 { font: 500 12px var(--mono); color: var(--discret); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .06em; }
+/* Téléphone : les 3 onglets se partagent la largeur au lieu de déborder (320-380px) */
+@media (max-width: 767px) {
+  .onglets-groupe { display: flex; width: 100%; max-width: 420px; }
+  .onglets button { flex: 1 1 0; min-width: 0; padding: 10px 6px; }
+}
+.onglets button[aria-selected="true"] { color: var(--accent); border-color: var(--accent-trait); background: var(--accent-fond); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent); }
+/* Cartes et lignes : verre dépoli, cohérent avec le reste du site */
+.carte-bloc, .panneau { background: var(--carte); border: 1px solid var(--trait); border-radius: 16px; padding: 18px 20px; position: relative; isolation: isolate; }
+.panneau h3 { font: 500 12px var(--mono); color: var(--discret); margin-bottom: 10px; text-transform: uppercase; letter-spacing: .08em; }
 .gros { font: 600 34px var(--serif); line-height: 1.1; letter-spacing: -0.02em; }
 .gros small { font: 500 14px var(--mono); color: var(--discret); letter-spacing: 0; margin-left: 4px; }
 .sous { font: 400 12px var(--mono); color: var(--discret); margin: 2px 0 10px; }
-.l { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--trait-subtil); font: 400 13px var(--mono); }
+.l { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--trait-subtil); font: 400 13px var(--mono); }
 .l span:first-child { color: var(--discret); }
 .l span:last-child { color: var(--papier); font-weight: 500; text-align: right; }
 .hausse { color: var(--succes) !important; }
 .baisse, .alerte { color: var(--accent) !important; }
 .alerte { font-weight: 600; }
-/* Bandeau principal */
-.hero-meteo .temp { font: 600 64px var(--serif); line-height: 1; letter-spacing: -0.03em; }
-.hero-meteo .ciel { font: 500 15px var(--mono); margin: 8px 0 14px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { font: 400 12px var(--mono); color: var(--discret); background: var(--trait-subtil); border-radius: 8px; padding: 6px 10px; }
-.chip b { color: var(--papier); font-weight: 500; }
-.groupes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-.groupes button { font: 500 12px var(--mono); color: var(--discret); background: none; border: 1px solid var(--trait); border-radius: 8px; padding: 6px 11px; cursor: pointer; }
-.groupes button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-trait); background: var(--accent-fond); }
-.verdict { display: flex; align-items: center; gap: 14px; border: 1px solid var(--c, var(--trait)); border-radius: 12px; padding: 10px 14px; color: var(--c, var(--papier)); background: color-mix(in srgb, var(--c, transparent) 12%, transparent); }
-.verdict .v-txt { display: flex; flex-direction: column; gap: 2px; }
-.verdict .v-lib { font: 600 18px var(--serif); }
+/* Bandeau principal : lecture façon tableau de bord */
+.hero-meteo { overflow: hidden; }
+.hero-meteo::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 140% 90% at 0% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%); pointer-events: none; z-index: -1; }
+.hero-meteo .temp { font: 600 68px var(--serif); line-height: 1; letter-spacing: -0.03em; background: linear-gradient(135deg, var(--papier), color-mix(in srgb, var(--papier) 70%, var(--accent))); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.hero-meteo .ciel { font: 500 15px var(--mono); color: var(--discret); margin: 8px 0 16px; text-transform: capitalize; }
+.chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.chip { display: block; font: 400 11px var(--mono); color: var(--discret); background: var(--trait-subtil); border-radius: 10px; padding: 8px 11px; text-transform: uppercase; letter-spacing: .04em; }
+.chip b { display: block; margin-top: 4px; font: 600 16px var(--serif); color: var(--papier); letter-spacing: 0; text-transform: none; }
+.chips .chip:nth-child(1)::before { content: '💨 '; }
+.chips .chip:nth-child(2)::before { content: '🌬️ '; }
+.chips .chip:nth-child(3)::before { content: '💧 '; }
+.chips .chip:nth-child(4)::before { content: '☁️ '; }
+.chips .chip:nth-child(5)::before { content: '💦 '; }
+.chips .chip:nth-child(6)::before { content: '🌅 '; }
+/* Pêche : espèce visée, alerte, créneaux */
+.cible { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 14px; font: 500 11px var(--mono); color: var(--discret); text-transform: uppercase; letter-spacing: .06em; }
+.cible select { flex: 1 1 180px; min-width: 0; max-width: 100%; font: 600 15px var(--serif); color: var(--papier); background: var(--trait-subtil); border: 1px solid var(--accent-trait); border-radius: 10px; padding: 9px 12px; cursor: pointer; text-transform: none; letter-spacing: 0; }
+.cible select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.p-alerte { font: 500 12px/1.5 var(--mono); border-radius: 10px; padding: 9px 12px; margin-bottom: 14px; border: 1px solid var(--trait); background: var(--trait-subtil); color: var(--papier); }
+.p-alerte.ferme { border-color: color-mix(in srgb, var(--accent) 60%, var(--trait)); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-weight: 600; }
+.p-alerte.peut-etre { border-color: color-mix(in srgb, hsl(40,80%,55%) 55%, var(--trait)); background: color-mix(in srgb, hsl(40,80%,55%) 10%, transparent); }
+#hero-peche .p-reglages { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: -4px 0 14px; }
+#hero-peche .p-reglages label { display: flex; flex-direction: column; gap: 4px; min-width: 0; font: 400 10px var(--mono); color: var(--discret); text-transform: uppercase; letter-spacing: .05em; }
+#hero-peche .p-reglages select, #hero-peche .p-reglages input { width: 100%; min-width: 0; font: 500 13px var(--mono); color: var(--papier); background: var(--trait-subtil); border: 1px solid var(--trait); border-radius: 8px; padding: 7px 9px; text-transform: none; }
+#hero-peche .p-reglages .mes { display: flex; gap: 4px; }
+#hero-peche .p-reglages .mes button { flex: none; font: 500 12px var(--mono); color: var(--discret); background: var(--trait-subtil); border: 1px solid var(--trait); border-radius: 8px; padding: 0 9px; cursor: pointer; }
+#hero-peche .score.barre { text-decoration: line-through; text-decoration-thickness: 3px; opacity: .55; }
+.creneaux { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+.creneaux > div { background: var(--trait-subtil); border-radius: 10px; padding: 9px 11px; min-width: 0; }
+.creneaux span { display: block; font: 400 10px var(--mono); color: var(--discret); text-transform: uppercase; letter-spacing: .05em; }
+.creneaux b { display: block; margin-top: 4px; font: 600 15px var(--serif); color: var(--papier); overflow-wrap: anywhere; }
+/* Qui mord aujourd'hui ? + règles du pays */
+.p-classement ol { list-style: none; display: grid; gap: 6px; }
+.p-classement button { width: 100%; display: grid; grid-template-columns: 48px 1fr auto; grid-template-areas: "img nom note" "img quand note"; align-items: center; gap: 0 12px; text-align: left; color: var(--papier); background: var(--trait-subtil); border: 1px solid transparent; border-radius: 12px; padding: 6px 12px 6px 6px; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.p-classement button:hover { border-color: var(--accent-trait); }
+.p-classement button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-fond); }
+.p-classement img { grid-area: img; width: 48px; height: 36px; border-radius: 8px; object-fit: cover; background: #f4f2ec; }
+.p-classement .nom { grid-area: nom; font: 600 15px var(--serif); min-width: 0; }
+.p-classement .nom em { font: 500 10px var(--mono); font-style: normal; color: var(--accent); text-transform: uppercase; margin-left: 4px; }
+.p-classement .quand { grid-area: quand; font: 400 12px var(--mono); color: var(--discret); }
+.p-classement .note { grid-area: note; font: 600 20px var(--serif); color: var(--c, var(--papier)); }
+.p-classement button.ferme { opacity: .55; }
+.p-classement button.ferme .note { text-decoration: line-through; }
+.p-regles p { font: 400 13px/1.6 var(--mono); color: var(--papier); margin-bottom: 10px; }
+.p-regles ul { margin: 0 0 12px 18px; font: 400 12px/1.6 var(--mono); color: var(--discret); }
+.p-regles ul.fermes { list-style: none; margin-left: 0; }
+.p-regles ul.fermes li { padding: 4px 0 4px 18px; position: relative; color: var(--papier); }
+.p-regles ul.fermes li::before { content: '⛔'; position: absolute; left: 0; font-size: 11px; }
+.p-regles ul.fermes li.peut-etre::before { content: '⚠'; }
+.p-regles .liens { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.p-regles .liens a { font: 500 12px var(--mono); color: var(--accent); border: 1px solid var(--accent-trait); border-radius: 8px; padding: 6px 10px; text-decoration: none; }
+.p-regles .liens a:hover { background: var(--accent-fond); }
+.p-regles .ok { color: var(--succes); }
+.p-regles p.pm-avert { font: 400 11px/1.5 var(--mono); color: var(--discret); margin: 12px 0 0; }
+#poissons-mois .pm-viser:disabled { cursor: default; opacity: .8; }
+#poissons-mois .pm-viser { margin-top: 10px; font: 500 12px var(--mono); color: var(--accent); background: var(--accent-fond); border: 1px solid var(--accent-trait); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+#hero-peche > h3:first-child { font: 500 12px var(--mono); color: var(--discret); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
+#hero-peche .score { display: block; font: 600 52px/1 var(--serif); letter-spacing: -0.02em; color: var(--c, var(--papier)); margin: 0 0 16px; }
+#hero-peche .score small { font: 500 14px var(--mono); color: var(--discret); letter-spacing: 0; margin-left: 5px; }
+.verdict { display: flex; align-items: baseline; gap: 10px; border: 1px solid color-mix(in srgb, var(--c, var(--trait)) 45%, var(--trait)); border-radius: 14px; padding: 12px 16px; background: color-mix(in srgb, var(--c, transparent) 10%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c, transparent) 18%, transparent) inset; }
+.verdict .v-lib { font: 600 17px var(--serif); color: var(--c, var(--papier)); }
 .verdict .v-tend { font: 400 12px var(--mono); color: var(--discret); }
-.verdict .score { margin-left: auto; font: 600 38px/1 var(--serif); }
-.verdict .score small { font: 400 12px var(--mono); color: var(--discret); }
-.jauge { position: relative; height: 8px; margin: 12px 2px 4px; border-radius: 4px; background: linear-gradient(90deg, hsl(0,72%,50%), hsl(18,72%,50%) 25%, hsl(35,72%,50%) 50%, hsl(56,72%,50%) 62%, hsl(80,72%,50%) 75%, hsl(125,72%,50%)); }
-.jauge span { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--papier); border: 2px solid var(--carte); box-shadow: 0 0 0 1px var(--trait-actif); }
-.fenetre { font: 500 13px var(--mono); margin: 12px 0 4px; }
-.pj { display: inline-flex; align-items: center; gap: 6px; }
-.pj .pt { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
-.bande { display: flex; gap: 2px; height: 34px; }
-.bande span { flex: 1; border-radius: 3px; opacity: .92; }
-.bande span.top { box-shadow: inset 0 -3px 0 var(--papier); }
+.jauge { position: relative; height: 10px; margin: 14px 2px 4px; border-radius: 6px; overflow: visible; background: linear-gradient(90deg, hsl(0,72%,50%), hsl(18,72%,50%) 25%, hsl(35,72%,50%) 50%, hsl(56,72%,50%) 62%, hsl(80,72%,50%) 75%, hsl(125,72%,50%)); box-shadow: inset 0 1px 2px rgba(0,0,0,.25); }
+.jauge span { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--papier); border: 3px solid var(--carte); box-shadow: 0 0 0 1px var(--trait-actif), 0 2px 8px rgba(0,0,0,.35); }
+.fenetre { font: 500 13px var(--mono); margin: 14px 0 4px; color: var(--papier); }
+.pj { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.pj .pt { display: inline-block; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 6px -1px currentColor; }
+.bande { display: flex; gap: 2px; height: 36px; }
+.bande span { flex: 1; border-radius: 4px; opacity: .92; transition: opacity .15s; }
+.bande span.top { box-shadow: inset 0 -3px 0 var(--papier); opacity: 1; }
 .bande-et { display: flex; margin: 4px 0 8px; }
 .bande-et span { flex: 1; text-align: center; font: 400 9px var(--mono); color: var(--discret); }
 /* Frise 24 h */
 .frise { position: relative; }
-.heures { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; cursor: grab; user-select: none; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fg, 0px), #000 calc(100% - var(--fd, 0px)), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 var(--fg, 0px), #000 calc(100% - var(--fd, 0px)), transparent 100%); }
+.heures { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; cursor: grab; user-select: none; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fg, 0px), #000 calc(100% - var(--fd, 0px)), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 var(--fg, 0px), #000 calc(100% - var(--fd, 0px)), transparent 100%); }
 .heures::-webkit-scrollbar { display: none; }
 .heures.glisse { cursor: grabbing; }
-.heure { flex: 0 0 96px; background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 8px 6px 10px; text-align: center; font: 400 12px var(--mono); }
-.heure.nuit { background: color-mix(in srgb, var(--carte) 65%, #000); }
+.heure { flex: 0 0 100px; background: var(--carte); border: 1px solid var(--trait); border-radius: 16px; padding: 10px 6px 12px; text-align: center; font: 400 12px var(--mono); transition: transform .15s ease, border-color .15s ease; }
+.heure:hover { transform: translateY(-2px); }
+.heure.nuit { background: color-mix(in srgb, var(--carte) 60%, #000); }
 [data-theme="light"] .heure.nuit { background: color-mix(in srgb, var(--carte) 88%, #000); }
-.heure.now { border-color: var(--accent-trait); background: linear-gradient(var(--accent-fond), var(--accent-fond)), var(--carte); }
+.heure.now { border-color: var(--accent); background: linear-gradient(color-mix(in srgb, var(--accent-fond) 160%, transparent), color-mix(in srgb, var(--accent-fond) 160%, transparent)), var(--carte); box-shadow: 0 0 0 1px var(--accent-trait), 0 8px 20px -8px var(--accent); }
 .heure.minuit { border-left: 2px solid var(--accent); }
-.heure .rep { height: 14px; font: 600 10px/14px var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
+.heure .rep { height: 14px; font: 600 10px/14px var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: .07em; }
 .heure .t { height: 18px; line-height: 18px; color: var(--discret); }
-.heure .temp { height: 44px; font: 600 30px/44px var(--serif); letter-spacing: -0.02em; }
+.heure .temp { height: 46px; font: 600 31px/46px var(--serif); letter-spacing: -0.02em; }
 .heure .m { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; height: 42px; border-top: 1px solid var(--trait-subtil); }
 .heure .m .v { font-weight: 500; }
 .heure .m .d { min-height: 13px; font-size: 11px; color: var(--discret); }
 .heure .m.zero { opacity: .4; }
-.frise-fl { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--carte); color: var(--papier); border: 1px solid var(--trait-actif); font: 500 20px/1 var(--mono); cursor: pointer; opacity: 0; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.3); transition: opacity .2s ease, color .15s ease, border-color .15s ease; }
+.frise-fl { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--carte); color: var(--papier); border: 1px solid var(--trait-actif); font: 500 20px/1 var(--mono); cursor: pointer; opacity: 0; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,.35); transition: opacity .2s ease, color .15s ease, border-color .15s ease; }
 .frise-fl.g { left: 6px; }
 .frise-fl.d { right: 6px; }
 .frise:hover .frise-fl.on, .frise-fl.on:focus-visible { opacity: 1; pointer-events: auto; }
@@ -106,44 +169,60 @@ h2.bloc { display: flex; align-items: baseline; gap: 8px; font: 600 18px var(--s
 .courbe line { stroke: var(--trait); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
 .courbe-et { display: flex; margin-bottom: 12px; }
 .courbe-et span { flex: 1; text-align: center; font: 400 9px var(--mono); color: var(--discret); }
-.petites .courbe { height: 64px; }
-#hero-peche details { margin-top: 12px; font: 400 12px var(--mono); color: var(--discret); }
-#hero-peche summary { cursor: pointer; }
-#hero-peche details p { margin-top: 6px; line-height: 1.5; }
-/* 7 jours */
-.jours { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
-.jours::-webkit-scrollbar { display: none; }
-.jours .jour { flex: 0 0 170px; scroll-snap-align: start; }
-@media (min-width: 1100px) { .jours { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; } .jour { padding: 12px; } }
-.jour { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 14px 16px; }
-.jour .nom { font: 600 15px var(--serif); text-transform: capitalize; }
-.jour .ciel { font: 400 12px var(--mono); color: var(--discret); margin-bottom: 4px; }
-.jour .minmax { font: 600 22px var(--serif); margin-bottom: 6px; }
-.jour .minmax small { font: 400 13px var(--mono); color: var(--discret); }
-.jour .l { font-size: 12px; padding: 5px 0; }
+#hero-peche details { margin-top: 14px; font: 400 12px var(--mono); color: var(--discret); border-top: 1px solid var(--trait-subtil); padding-top: 10px; }
+#hero-peche summary { cursor: pointer; color: var(--accent); }
+#hero-peche details p { margin-top: 8px; line-height: 1.6; }
+/* 7 jours : une ligne par jour, détail au toucher */
+.jours-l { display: flex; flex-direction: column; gap: 6px; }
+.jl { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; transition: border-color .15s; }
+.jl[open] { border-color: var(--accent-trait); }
+.jl summary { list-style: none; display: grid; grid-template-columns: 4.6em minmax(0, 1fr) auto 4.2em 3.6em 3em; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; font: 400 13px var(--mono); }
+.jl summary::-webkit-details-marker { display: none; }
+.jl-nom { font: 600 14px var(--serif); text-transform: capitalize; white-space: nowrap; }
+.jl-ciel { color: var(--discret); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jl-t { white-space: nowrap; text-align: right; }
+.jl-t small { color: var(--discret); }
+.jl-t b { font: 600 15px var(--serif); }
+.jl-p, .jl-v { text-align: right; white-space: nowrap; color: var(--discret); font-size: 12px; }
+.jl-p.alerte, .jl-v.alerte { color: var(--accent); }
+.jl .pj { justify-self: end; font-size: 13px; }
+.jl-corps { display: grid; grid-template-columns: 1fr; gap: 0 24px; padding: 0 14px 10px; }
+@media (min-width: 600px) { .jl-corps { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) {
+  .jl summary { grid-template-columns: 4.2em minmax(0, 1fr) auto 3.6em 2.6em; gap: 8px; padding: 10px 12px; }
+  .jl-v { display: none; }
+}
 /* Détails */
 #astre { position: fixed; width: 80px; height: 80px; border-radius: 50%; z-index: 1; pointer-events: none; transition: left 30s linear, top 30s linear; }
 #astre.soleil { width: 400px; height: 400px; margin: -160px 0 0 -160px; background: radial-gradient(circle closest-side, #fff 0%, #fff 14%, var(--sol-coeur, #fff3c4) 20%, var(--sol-bord, rgba(255,200,110,.55)) 34%, var(--sol-halo, rgba(255,170,70,.18)) 58%, transparent 100%); box-shadow: none; }
 #astre.lune { width: 170px; height: 170px; background: url('lune.webp') center / 110% no-repeat; box-shadow: 0 0 60px 20px rgba(210,220,255,.45), 0 0 150px 60px rgba(200,210,255,.18); }
 #ciel-svg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-/* Cases du haut */
-.haut { display: grid; grid-template-columns: repeat(10, 1fr); gap: 14px; align-items: stretch; }
-.haut .hero-meteo { grid-column: span 5; }
-.haut #hero-peche { grid-column: span 5; }
-.haut .petites { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
-.haut .chips { display: grid; grid-template-columns: 1fr 1fr; }
-@media (max-width: 1399px) {
-  .haut .petites { grid-template-columns: repeat(6, 1fr); }
-  .haut .petites > :nth-child(-n+3) { grid-column: span 2; }
-  .haut .petites > :nth-child(n+4) { grid-column: span 3; }
+/* Haut de page : météo du moment en pleine largeur, mesures compactes */
+.meteo-now { margin-bottom: 10px; }
+@media (min-width: 768px) {
+  .meteo-now { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 24px; align-items: center; }
+  .meteo-now .chips { grid-template-columns: repeat(3, 1fr); }
+  .meteo-now .ciel { margin-bottom: 0; }
 }
-@media (max-width: 1099px) {
-  .haut { grid-template-columns: 1fr; }
-  .haut .hero-meteo, .haut #hero-peche { grid-column: 1 / -1; }
-}
-@media (max-width: 700px) {
-  .haut .petites > :nth-child(-n+3) { grid-column: 1 / -1; }
-}
+.mesures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 36px; }
+@media (min-width: 768px) { .mesures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .mesures { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.mesure { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.mesure span { display: block; font: 400 10px var(--mono); color: var(--discret); text-transform: uppercase; letter-spacing: .05em; }
+.mesure b { display: block; margin: 3px 0 1px; font: 600 17px var(--serif); color: var(--papier); }
+.mesure i { display: block; font: 400 11px var(--mono); font-style: normal; color: var(--discret); }
+.graphes { grid-column: 1 / -1; background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 10px 14px; }
+.graphes summary { cursor: pointer; font: 500 12px var(--mono); color: var(--accent); }
+.graphes-grille { display: grid; grid-template-columns: 1fr; gap: 6px 24px; margin-top: 10px; }
+@media (min-width: 768px) { .graphes-grille { grid-template-columns: repeat(3, 1fr); } }
+.graphes h3 { font: 500 11px var(--mono); color: var(--discret); text-transform: uppercase; letter-spacing: .08em; }
+.graphes .courbe { height: 64px; }
+/* Module pêche */
+.module-peche > .sous { margin: -8px 0 16px; }
+.peche-grille { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px; }
+@media (min-width: 900px) { .peche-grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+#peche-regles { margin-bottom: 30px; }
+#peche-regles:empty, #peche-plus:empty { display: none; }
 /* Ciel : fond, étoiles, nuages, collines */
 #fond-meteo { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 75% 50% at var(--lueur-x, 50%) 100%, var(--lueur, transparent), transparent 70%), linear-gradient(180deg, var(--ciel-haut, #1a2a55) 0%, var(--ciel-bas, #2a3a66) 100%); }
 #fond-meteo[data-fond="pluie"]::after, #fond-meteo[data-fond="orage"]::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(100deg, rgba(180,200,230,.16) 0 1px, transparent 1px 24px); background-size: 96px 96px; }
@@ -153,7 +232,7 @@ h2.bloc { display: flex; align-items: baseline; gap: 8px; font: 600 18px var(--s
 .nu-o { fill: var(--nu-bas, #5a6480); }
 .nu-l { fill: var(--nu-haut, #dfe5ee); }
 @keyframes derive { from { transform: translate3d(-6%, 0, 0); } to { transform: translate3d(6%, 0, 0); } }
-#collines { position: fixed; left: 0; bottom: 0; width: 100%; height: 30vh; z-index: 1; pointer-events: none; }
+#collines { position: fixed; left: 0; bottom: 0; width: 100%; height: 30vh; height: 30lvh; z-index: 1; pointer-events: none; }
 #collines .c1 { fill: var(--col1, #1c2a44); }
 #collines .c2 { fill: var(--col2, #121c30); }
 #collines .c3 { fill: var(--col3, #0a1020); }
@@ -170,60 +249,97 @@ body.pause .couche-nuages, body.pause .sc, body.pause #fond-meteo::after { anima
   .couche-nuages, .sc { animation: none; }
   #astre { transition: none; }
 }
-@media (max-width: 700px) { #collines { height: 20vh; } }
+@media (max-width: 767px) { #collines { height: 20vh; height: 20lvh; } }
 [data-theme="light"] #fond-meteo { opacity: .45; }
 [data-theme="light"] #ciel-svg { display: none; }
 [data-theme="light"] #collines { opacity: .4; }
-/* Filtres, liste, carte */
-.filtres { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 12px; font: 400 12px var(--mono); color: var(--discret); }
-.filtres label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-.filtres input[type="checkbox"] { accent-color: var(--accent); }
-.filtres select, .filtres input[type="search"] { font: inherit; color: var(--papier); background: var(--carte); border: 1px solid var(--trait); border-radius: 6px; padding: 5px 8px; }
-.filtres input[type="search"] { flex: 1 1 140px; min-width: 0; }
-#compte { flex-basis: 100%; }
-.liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 6px; }
-.poi { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; padding: 9px 12px; color: inherit; text-decoration: none; transition: border-color .15s, background-color .15s; }
-.poi:hover { border-color: var(--accent-trait); background: var(--carte-hover); }
-.poi .nom { font: 600 15px var(--serif); }
+/* Points d'eau : carte + liste réunies */
+.eau-filtres { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-bottom: 12px; padding: 10px 12px; font: 400 12px var(--mono); color: var(--discret); background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; }
+.eau-filtres input[type="search"] { flex: 1 1 200px; min-width: 0; font: 400 13px var(--mono); color: var(--papier); background: var(--trait-subtil) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E") no-repeat 10px center / 14px; border: 1px solid var(--trait); border-radius: 10px; padding: 9px 12px 9px 32px; }
+.eau-types { display: inline-flex; gap: 3px; padding: 3px; background: var(--trait-subtil); border-radius: 11px; }
+.eau-types button { font: 500 12px var(--mono); color: var(--discret); background: none; border: 1px solid transparent; border-radius: 8px; padding: 7px 11px; cursor: pointer; white-space: nowrap; transition: color .15s, background-color .15s; }
+.eau-types button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-trait); background: var(--carte); }
+.eau-filtres select { font: 500 12px var(--mono); color: var(--papier); background: var(--trait-subtil); border: 1px solid var(--trait); border-radius: 10px; padding: 8px 10px; }
+.eau-plus { flex-basis: 100%; }
+.eau-plus summary { cursor: pointer; color: var(--accent); width: max-content; }
+.eau-plus > div { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding-top: 10px; }
+.eau-plus label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.eau-plus input[type="checkbox"] { accent-color: var(--accent); }
+@media (max-width: 600px) { .eau-types { display: flex; width: 100%; } .eau-types button { flex: 1 1 0; padding: 7px 4px; } .eau-filtres select { flex: 1 1 auto; } }
+.eau-vue { display: grid; grid-template-columns: 1fr; gap: 12px; }
+#carte { height: 52vh; height: 52svh; min-height: 300px; border: 1px solid var(--trait); border-radius: 16px; background: var(--fond-carte-leaflet, var(--carte)); overflow: hidden; isolation: isolate; }
+.eau-liste { min-width: 0; }
+.eau-tete { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 2px 4px 10px; font: 500 12px var(--mono); color: var(--papier); }
+.eau-leg { font-weight: 400; color: var(--discret); white-space: nowrap; }
+.eau-leg i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 4px 0 8px; }
+.pt-peche { background: #e0813a; }
+.pt-eau { background: #3b8fd9; }
+@media (min-width: 1100px) {
+  .eau-vue { grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); height: calc(100vh - 230px); height: calc(100svh - 230px); min-height: 520px; }
+  #carte { height: 100%; min-height: 0; }
+  .eau-liste { overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
+  .eau-tete { position: sticky; top: 0; z-index: 2; background: var(--fond, transparent); backdrop-filter: blur(8px); }
+}
+.liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 6px; }
+@media (min-width: 1100px) { .liste { grid-template-columns: 1fr; } }
+.poi { display: flex; align-items: center; gap: 10px; background: var(--carte); border: 1px solid var(--trait); border-left: 3px solid var(--tp, var(--trait)); border-radius: 10px; padding: 4px 6px 4px 0; transition: border-color .15s, background-color .15s; }
+.poi:hover { border-color: var(--accent-trait); border-left-color: var(--tp, var(--accent)); background: var(--carte-hover); }
+.poi.actif { border-color: var(--accent); border-left-color: var(--tp, var(--accent)); background: var(--accent-fond); }
+.poi[data-type="peche"] { --tp: #e0813a; }
+.poi[data-type="plan_eau"] { --tp: #3b8fd9; }
+.poi .voir { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; color: inherit; background: none; border: 0; padding: 8px 4px 8px 12px; cursor: pointer; }
+.poi .nom { font: 600 15px var(--serif); overflow-wrap: anywhere; }
 .poi .type { font: 400 11px var(--mono); color: var(--discret); }
 .poi .km { font: 600 13px var(--mono); color: var(--accent); white-space: nowrap; }
+.poi .aller { flex: none; font: 500 11px var(--mono); color: var(--discret); border: 1px solid var(--trait); border-radius: 8px; padding: 7px 9px; text-decoration: none; white-space: nowrap; }
+.poi .aller:hover { color: var(--accent); border-color: var(--accent-trait); }
 .plus { margin-top: 10px; font: 500 12px var(--mono); color: var(--accent); background: none; border: 1px solid var(--accent-trait); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
 .plus:hover { background: var(--accent-fond); }
-#carte { height: 68vh; min-height: 360px; border: 1px solid var(--trait); border-radius: 10px; background: var(--fond-carte-leaflet, var(--carte)); }
+.vers-eau { display: block; margin: 20px auto 0; font: 500 14px var(--mono); color: var(--accent); background: var(--accent-fond); border: 1px solid var(--accent-trait); border-radius: 12px; padding: 12px 20px; cursor: pointer; }
+.vers-eau:hover { border-color: var(--accent); }
 #carte .leaflet-tile-pane { filter: var(--filtre-tuiles, none); }
-.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--carte); color: var(--papier); }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--carte); color: var(--papier); border-radius: 12px; }
 .pop .nom { font: 600 15px var(--serif); margin-bottom: 2px; }
 .pop .info { font: 400 12px var(--mono); color: var(--discret); margin-bottom: 8px; }
 .pop a.gm { display: inline-block; font: 500 12px var(--mono); color: var(--accent); border: 1px solid var(--accent-trait); border-radius: 6px; padding: 6px 10px; text-decoration: none; }
 /* À pêcher en [mois] */
-#poissons-mois .pm-tete { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-#poissons-mois .pm-titre { flex: 1; font: 600 18px var(--serif); letter-spacing: -0.01em; }
-#poissons-mois .pm-nav, #poissons-mois .pm-chip { font: 500 12px var(--mono); color: var(--discret); background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+#poissons-mois .pm-tete { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+#poissons-mois .pm-titre { flex: 1; font: 600 19px var(--serif); letter-spacing: -0.01em; }
+#poissons-mois .pm-nav { font: 500 16px var(--mono); color: var(--discret); background: var(--trait-subtil); border: 1px solid var(--trait); border-radius: 50%; width: 32px; height: 32px; cursor: pointer; transition: color .15s, border-color .15s; }
+#poissons-mois .pm-nav:hover { color: var(--accent); border-color: var(--accent-trait); }
+#poissons-mois .pm-chip { font: 500 12px var(--mono); color: var(--discret); background: var(--trait-subtil); border: 1px solid transparent; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
 #poissons-mois .pm-chip[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-trait); background: var(--accent-fond); }
-#poissons-mois .pm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-#poissons-mois .pm-milieux { display: inline-flex; gap: 4px; padding: 4px; background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; margin-bottom: 10px; }
-#poissons-mois .pm-milieu { font: 500 13px var(--mono); color: var(--discret); background: none; border: 1px solid transparent; border-radius: 8px; padding: 8px 18px; cursor: pointer; }
-#poissons-mois .pm-milieu[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-trait); background: var(--accent-fond); }
-#poissons-mois .pm-graph { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 12px 16px 4px; margin-bottom: 12px; }
-#poissons-mois .pm-ligne { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
+#poissons-mois .pm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+#poissons-mois .pm-milieux { display: inline-flex; gap: 4px; padding: 5px; background: var(--trait-subtil); border-radius: 14px; margin-bottom: 12px; }
+#poissons-mois .pm-milieu { font: 500 13px var(--mono); color: var(--discret); background: none; border: 1px solid transparent; border-radius: 10px; padding: 8px 18px; cursor: pointer; }
+#poissons-mois .pm-milieu[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-trait); background: var(--carte); }
+#poissons-mois .pm-ligne { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
 #poissons-mois .pm-ligne::-webkit-scrollbar { display: none; }
-#poissons-mois .pm-carte { flex: 0 0 160px; scroll-snap-align: start; text-align: left; color: var(--papier); background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
-#poissons-mois .pm-carte:hover { border-color: var(--accent-trait); background: var(--carte-hover); }
+#poissons-mois .pm-carte { flex: 0 0 164px; scroll-snap-align: start; text-align: left; color: var(--papier); background: var(--carte); border: 1px solid var(--trait); border-radius: 16px; padding: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; transition: border-color .15s, transform .15s; }
+#poissons-mois .pm-carte:hover { border-color: var(--accent-trait); background: var(--carte-hover); transform: translateY(-2px); }
 #poissons-mois .pm-carte[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-fond); }
-#poissons-mois .pm-photo { width: 100%; aspect-ratio: 16/10; border-radius: 8px; background: #f4f2ec; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; font-size: 28px; overflow: hidden; }#poissons-mois .pm-nom { font: 600 15px var(--serif); line-height: 1.2; }
+#poissons-mois .pm-photo { width: 100%; aspect-ratio: 16/10; border-radius: 10px; background: #f4f2ec; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; font-size: 28px; overflow: hidden; }
+#poissons-mois .pm-nom { font: 600 15px var(--serif); line-height: 1.2; }
 #poissons-mois .pm-sci { font: italic 400 11px var(--mono); color: var(--discret); }
 #poissons-mois .pm-tag { margin-top: 4px; font: 400 10px var(--mono); color: var(--discret); }
-#poissons-mois .pm-tag.alerte { color: var(--accent); }
-#poissons-mois .pm-detail { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 16px 18px; margin-top: 4px; }
-#poissons-mois .pm-detail h3 { font: 600 18px var(--serif); }
-#poissons-mois .pm-an { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; margin: 10px 0; }
-#poissons-mois .pm-an span { text-align: center; font: 400 10px var(--mono); padding: 5px 0; border-radius: 4px; background: var(--trait-subtil); color: var(--discret-sombre); }
+#poissons-mois .pm-tag.alerte { color: var(--accent); font-weight: 600; }
+#poissons-mois .pm-detail { background: var(--carte); border: 1px solid var(--accent-trait); border-radius: 16px; padding: 18px 20px; margin-top: 6px; }
+#poissons-mois .pm-detail h3 { font: 600 19px var(--serif); }
+#poissons-mois .pm-an { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin: 12px 0; }
+#poissons-mois .pm-an span { text-align: center; font: 400 10px var(--mono); padding: 6px 0; border-radius: 6px; background: var(--trait-subtil); color: var(--discret-sombre); }
 #poissons-mois .pm-an span.on { background: var(--accent-trait); color: var(--papier); }
-#poissons-mois .pm-an span.now { outline: 1.5px solid var(--accent); }
+#poissons-mois .pm-an span.now { outline: 1.5px solid var(--accent); outline-offset: 1px; }
 #poissons-mois .pm-ligne-info { font: 400 12px var(--mono); color: var(--discret); padding: 3px 0; }
 #poissons-mois .pm-ligne-info a { color: var(--accent); }
-#poissons-mois .pm-avert { margin-top: 10px; font: 400 11px var(--mono); color: var(--discret); line-height: 1.5; }
+#poissons-mois .pm-photo.wiki img { object-fit: cover !important; }
+#poissons-mois .pm-grande { margin: 12px 0 4px; }
+#poissons-mois .pm-grande { display: flex; justify-content: center; }
+#poissons-mois .pm-grande img { display: block; width: auto; max-width: 100%; height: auto; max-height: min(60vh, 520px); object-fit: contain; border-radius: 12px; }
+#poissons-mois .pm-credit { font: 400 10px var(--mono); color: var(--discret); margin-bottom: 8px; }
+#poissons-mois .pm-credit a { color: inherit; }
+#poissons-mois .pm-avert { margin-top: 12px; font: 400 11px var(--mono); color: var(--discret); line-height: 1.5; }
 @media (max-width: 900px) { .hero-meteo .temp { font-size: 54px; } }
+@media (min-width: 900px) { #peche-regles .p-regles { columns: 2; column-gap: 32px; } #peche-regles .p-regles > * { break-inside: avoid; } }
 </style>
 </head>
 <body data-page="meteo">
@@ -233,63 +349,65 @@ body.pause .couche-nuages, body.pause .sc, body.pause #fond-meteo::after { anima
 <div id="nuages"></div>
 <svg id="collines" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" preserveAspectRatio="none"></svg>
   <main data-credit="Données : Open-Meteo · OpenStreetMap">
-  <div class="ligne-haut">
+  <div class="ligne-haut" data-niamh="banniere">
     <div id="entete-site"></div>
   </div>
   <h1 class="titre-page">Météo &amp; pêche</h1>
   <p class="sous-titre-page">Météo en direct et plans d'eau proches de toi <span class="pos warn" id="pos">position…</span></p>
-  <div class="onglets" role="tablist">
+  <div class="onglets" data-niamh="onglets" role="tablist">
     <div class="onglets-groupe">
       <button type="button" role="tab" data-tab="meteo" aria-selected="true">Météo</button>
-      <button type="button" role="tab" data-tab="carte" aria-selected="false">Carte</button>
-      <button type="button" role="tab" data-tab="liste" aria-selected="false">Liste</button>
+      <button type="button" role="tab" data-tab="eau" aria-selected="false">Points d’eau</button>
     </div>
   </div>
 <div id="erreur"></div>
 <div id="consentement-gps"></div>
 <div id="tab-meteo">
-    <div id="meteo"><div class="etat">Localisation en cours…</div></div>
-    <section id="poissons-mois"><div class="etat">Chargement des espèces…</div></section>
+    <div id="meteo" data-niamh="meteo"><div class="etat">Localisation en cours…</div></div>
+    <section id="poissons-mois" data-niamh="poissons"><div class="etat">Chargement des espèces…</div></section>
   </div>
-  <div id="bloc-filtres" hidden>
-    <div class="filtres">
-      <label><input type="checkbox" id="f-nom" checked> Masquer les sans nom</label>
-      <label>Type
-        <select id="f-type">
-          <option value="">Tous</option>
-          <option value="peche">Pêche</option>
-          <option value="plan_eau">Plans d'eau</option>
-        </select>
-      </label>
-      <label>Source
-        <select id="f-src">
-          <option value="">Toutes</option>
-          <option value="manuel">Manuels</option>
-          <option value="auto">Auto</option>
-        </select>
-      </label>
-      <label>Distance
-        <select id="f-dist">
-          <option value="0">Toute la région</option>
-          <option value="10">10 km</option>
-          <option value="25">25 km</option>
-          <option value="50">50 km</option>
-          <option value="100">100 km</option>
-          <option value="200">200 km</option>
-        </select>
-      </label>
-      <input type="search" id="f-q" placeholder="Rechercher un nom">
-      <span id="compte">Chargement des points…</span>
+  <div id="tab-eau" hidden>
+    <div class="eau-filtres">
+      <input type="search" id="f-q" placeholder="Rechercher un lac, un étang…" aria-label="Rechercher un nom">
+      <div class="eau-types" role="group" aria-label="Type de point">
+        <button type="button" data-type="" aria-pressed="true">Tous</button>
+        <button type="button" data-type="peche" aria-pressed="false">🎣 Pêche</button>
+        <button type="button" data-type="plan_eau" aria-pressed="false">💧 Plans d’eau</button>
+      </div>
+      <select id="f-dist" aria-label="Distance">
+        <option value="0">Toute la région</option>
+        <option value="10">≤ 10 km</option>
+        <option value="25">≤ 25 km</option>
+        <option value="50">≤ 50 km</option>
+        <option value="100">≤ 100 km</option>
+        <option value="200">≤ 200 km</option>
+      </select>
+      <details class="eau-plus">
+        <summary>Plus de filtres</summary>
+        <div>
+          <label><input type="checkbox" id="f-nom" checked> Masquer les sans nom</label>
+          <label>Source
+            <select id="f-src">
+              <option value="">Toutes</option>
+              <option value="manuel">Ajoutés à la main</option>
+              <option value="auto">Automatiques</option>
+            </select>
+          </label>
+        </div>
+      </details>
+    </div>
+    <div class="eau-vue">
+      <div id="carte"></div>
+      <aside class="eau-liste" id="eau-liste">
+        <div class="eau-tete"><span id="compte">Chargement des points…</span><span class="eau-leg"><i class="pt-peche"></i>pêche <i class="pt-eau"></i>plan d’eau</span></div>
+        <div id="liste-lacs" data-niamh="lacs"></div>
+        <p class="etat" id="maj-lacs"></p>
+      </aside>
     </div>
   </div>
-  <div id="tab-carte" hidden><div id="carte"></div></div>
-  <div id="tab-liste" hidden>
-    <div id="liste-lacs"></div>
-    <p class="etat" id="maj-lacs"></p>
-  </div>
 </main>
-<script src="lib/leaflet.min.js"></script>
-<script src="lib/leaflet.markercluster.min.js"></script>
+<script src="../lib/leaflet.min.js"></script>
+<script src="../lib/leaflet.markercluster.min.js"></script>
 <script>
 (function () {
 function $(id) { return document.getElementById(id); }
@@ -311,7 +429,9 @@ function $(id) { return document.getElementById(id); }
     return Number(v).toLocaleString('fr-FR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
   }
   function heures(s) { return (s === null || s === undefined) ? null : s / 3600; }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  /* Règle du dépôt : on passe par B88 plutôt que de recopier un utilitaire.
+     B88.esc échappe aussi l'apostrophe, ce que ces copies ne faisaient pas. */
+  var esc = B88.esc;
   function signe(v) { return v === null ? '–' : (v >= 0 ? '+' : '') + n(v, 1); }
   function boussole(deg) { return ['N','NE','E','SE','S','SO','O','NO'][Math.round(deg / 45) % 8]; }
   function h(t) { return t ? t.slice(11, 16) : '–'; }
@@ -356,7 +476,13 @@ function $(id) { return document.getElementById(id); }
   // ── Indicateur pêche (INDICATIF) ──
   // Score = 50 + points de chaque critère (courbes progressives), lissé sur ±2 h, arrondi. Tous les réglages sont ici.
   var PECHE = {
-    base: 50, arrondi: 5, min: 5, max: 95,
+    base: 50, arrondi: 1, min: 0, max: 100,
+    // Marge affichée à côté du score : l'eau estimée est la plus grosse incertitude
+    marge: { estimee: 12, mesuree: 6 },
+    // Fraie (sources chiffrées seulement) : le poisson mange peu pendant, reprend juste après
+    fraie: { pendant: -15, apres: 8, apresDegres: 3 },
+    // Eau trouble : cumul de pluie des 48 h précédentes (mm), poids selon le type d'eau
+    trouble: { de: 10, a: 30, riviere: 8, autre: 4 },
     niveaux: [[75, 'Excellente'], [60, 'Bonne'], [40, 'Correcte'], [25, 'Faible'], [0, 'Mauvaise']],
     // eau : [début de plage, début d'optimum, fin d'optimum, fin de plage, points max] ; inertie : part de l'écart air/eau rattrapée chaque jour
     eau: { inertie: 0.2, carnassiers: [4, 10, 20, 26, 22], carpes: [6, 14, 26, 32, 22], blancs: [2, 8, 20, 27, 20], autres: [4, 10, 22, 28, 18] },
@@ -369,9 +495,168 @@ function $(id) { return document.getElementById(id); }
     rafales: { de: 45, a: 70, poids: -8 },
     froid: { de: 3, a: 8, poids: -10 }
   };
-  var GROUPES = { carnassiers: 'Carnassiers', carpes: 'Carpes', blancs: 'Blancs', autres: 'Autres' };
-  var groupePeche = 'carnassiers';
-  try { var gs = localStorage.getItem('groupePeche'); if (gs && GROUPES[gs]) groupePeche = gs; } catch (e) {}
+  // ── Profils d'espèces (eau douce) ──
+  // eau : [début de plage, début d'optimum, fin d'optimum, fin de plage] en °C
+  // lum : goût pour la faible lumière (0 aucun, 1 modéré, 2 fort)
+  // nuit : points la nuit (positif = actif la nuit, négatif = chasse à vue, peu actif)
+  // vent : un vent modéré l'aide (eau ridée, poisson fourrage remué)
+  // fraie : [°C début, °C fin, mois (0 = janvier)] d'après FAO (Appendix III, reproduction des poissons
+  //   d'élevage) ; seules les espèces avec une source chiffrée l'ont, les autres n'en tiennent pas compte
+  // trouble : effet de l'eau trouble après de fortes pluies (-1 chasse à vue, +1 profite de l'eau trouble)
+  // Valeurs indicatives tirées de la littérature halieutique courante, à affiner.
+  var PROFILS = {
+    'brochet':                    { nom: 'Brochet', fam: 'Carnassiers', eau: [4, 8, 18, 24], lum: 1, nuit: -6, vent: true, fraie: [6, 12, [1, 2, 3]], trouble: -1 },
+    'sandre':                     { nom: 'Sandre', fam: 'Carnassiers', eau: [6, 12, 22, 27], lum: 2, nuit: 6, vent: true, fraie: [10, 12, [2, 3, 4]], trouble: 0.5 },
+    'perche-commune':             { nom: 'Perche', fam: 'Carnassiers', eau: [6, 12, 22, 27], lum: 1, nuit: -8, vent: true, trouble: -1 },
+    'black-bass-a-grande-bouche': { nom: 'Black-bass', fam: 'Carnassiers', eau: [12, 18, 27, 32], lum: 2, nuit: -4, vent: false, trouble: -1 },
+    'silure-glane':               { nom: 'Silure', fam: 'Carnassiers', eau: [10, 18, 28, 32], lum: 1, nuit: 10, vent: false, fraie: [22, 24, [4, 5]], trouble: 1 },
+    'aspe':                       { nom: 'Aspe', fam: 'Carnassiers', eau: [8, 14, 24, 28], lum: 1, nuit: -6, vent: true, trouble: -1 },
+    'truite-fario':               { nom: 'Truite fario', fam: 'Salmonidés', eau: [4, 8, 16, 20], lum: 2, nuit: -4, vent: false, trouble: -1 },
+    'truite-arc-en-ciel':         { nom: 'Truite arc-en-ciel', fam: 'Salmonidés', eau: [5, 10, 18, 22], lum: 1, nuit: -4, vent: false, trouble: -1 },
+    'ombre-commun':               { nom: 'Ombre commun', fam: 'Salmonidés', eau: [4, 8, 16, 20], lum: 1, nuit: -6, vent: false, trouble: -1 },
+    'carpe-commune':              { nom: 'Carpe', fam: 'Carpes et blancs', eau: [8, 16, 26, 32], lum: 0, nuit: 6, vent: false, fraie: [18, 22, [3, 4, 5]], trouble: 0 },
+    'tanche':                     { nom: 'Tanche', fam: 'Carpes et blancs', eau: [10, 18, 26, 30], lum: 1, nuit: 4, vent: false, fraie: [22, 24, [4, 5]], trouble: 0 },
+    'breme-commune':              { nom: 'Brème', fam: 'Carpes et blancs', eau: [8, 14, 24, 28], lum: 1, nuit: 4, vent: false, trouble: 0 },
+    'barbeau-fluviatile':         { nom: 'Barbeau', fam: 'Carpes et blancs', eau: [8, 14, 24, 28], lum: 1, nuit: 4, vent: false, trouble: 1 },
+    'gardon':                     { nom: 'Gardon', fam: 'Carpes et blancs', eau: [4, 10, 22, 26], lum: 0, nuit: 0, vent: false, trouble: 0 },
+    'chevaine':                   { nom: 'Chevesne', fam: 'Carpes et blancs', eau: [4, 10, 22, 27], lum: 0, nuit: -2, vent: false, trouble: 1 },
+    'rotengle':                   { nom: 'Rotengle', fam: 'Carpes et blancs', eau: [10, 16, 26, 30], lum: 0, nuit: 0, vent: false, trouble: 0 }
+  };
+  // ── Type d'eau : vitesse à laquelle l'eau suit l'air (part de l'écart rattrapée par jour) ──
+  // Un petit étang peu profond suit l'air en quelques jours, un grand lac profond en plusieurs semaines.
+  var TYPES_EAU = {
+    etang: { nom: 'Petit étang', k: 0.33 },
+    moyen: { nom: 'Étang ou lac moyen', k: 0.2 },
+    lac: { nom: 'Grand lac profond', k: 0.1 },
+    riviere: { nom: 'Rivière', k: 0.25 }
+  };
+  var typeEau = 'moyen';
+  try { var te = localStorage.getItem('b88-type-eau'); if (te && TYPES_EAU[te]) typeEau = te; } catch (e) {}
+  // Température de l'eau mesurée par le visiteur : gardée sur son seul appareil (jamais envoyée),
+  // valable 8 h maximum, le jour même et à moins de 10 km, puis effacée automatiquement.
+  var MESURE = null;
+  try { MESURE = JSON.parse(localStorage.getItem('b88-eau-mesuree') || 'null'); } catch (e) { MESURE = null; }
+  function mesureValide() {
+    if (!MESURE || typeof MESURE.v !== 'number' || !POS) return null;
+    if (!MESURE.t || Date.now() - MESURE.t > 8 * 3600 * 1000) {
+      MESURE = null;
+      try { localStorage.removeItem('b88-eau-mesuree'); } catch (e) {}
+      return null;
+    }
+    if (distKm(POS.lat, POS.lng, MESURE.lat, MESURE.lng) > 10) return null;
+    var auj = new Date(), d = MESURE.date;
+    var jourAuj = auj.getFullYear() + '-' + String(auj.getMonth() + 1).padStart(2, '0') + '-' + String(auj.getDate()).padStart(2, '0');
+    return d === jourAuj ? MESURE : null;
+  }
+  var cible = 'brochet';
+  try { var cs = localStorage.getItem('especePeche'); if (cs && PROFILS[cs]) cible = cs; } catch (e) {}
+  function choisirCible(s) {
+    if (!PROFILS[s]) return;
+    cible = s;
+    try { localStorage.setItem('especePeche', s); } catch (e) {}
+    dessinerPeche();
+    // Pas de défilement : la page reste où elle est (demande de Tito)
+    document.dispatchEvent(new CustomEvent('b88-cible', { detail: s }));
+  }
+
+  // ── Pays : détecté sur place, sans réseau (contours simplifiés, Natural Earth) ──
+  var PAYS = null, PAYS_P = null;
+  function chargerPays() {
+    if (!PAYS_P) PAYS_P = fetch('pays.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
+    return PAYS_P;
+  }
+  function dansAnneau(x, y, a) {
+    var dedans = false, i, j;
+    for (i = 0, j = a.length - 1; i < a.length; j = i++) {
+      if ((a[i][1] > y) !== (a[j][1] > y) && x < (a[j][0] - a[i][0]) * (y - a[i][1]) / (a[j][1] - a[i][1]) + a[i][0]) dedans = !dedans;
+    }
+    return dedans;
+  }
+  function trouverPays(contours, lat, lng) {
+    var code, best = null, bd = 0.35 * 0.35;
+    for (code in contours) {
+      if (contours[code].some(function (a) { return dansAnneau(lng, lat, a); })) return code;
+    }
+    // Au bord de l'eau, le point peut tomber juste hors du contour simplifié : le plus proche, à 35 km près
+    for (code in contours) {
+      contours[code].forEach(function (a) {
+        a.forEach(function (p) { var d = (p[0] - lng) * (p[0] - lng) + (p[1] - lat) * (p[1] - lat); if (d < bd) { bd = d; best = code; } });
+      });
+    }
+    return best;
+  }
+
+  // ── Règles par pays : ce qu'il faut pour pêcher et où le vérifier ──
+  var REGLES = {
+    FR: { nom: 'France', permis: 'Carte de pêche d’une association agréée (AAPPMA) obligatoire : à la journée, à la semaine ou à l’année.',
+      liens: [['Acheter la carte (site officiel)', 'https://www.cartedepeche.fr/'], ['Règles et fédérations (FNPF)', 'https://www.generationpeche.fr/']],
+      notes: ['Deux catégories de cours d’eau : 1re (salmonidés dominants) et 2e (le reste). Les panneaux sur place disent laquelle.', 'Dates, tailles minimales et quotas sont fixés par arrêté préfectoral : vérifie le site de la fédération du département.'] },
+    BE: { nom: 'Belgique', permis: 'Permis de pêche régional : celui de Wallonie ou celui de Flandre (visverlof), selon où tu es. Bruxelles a ses propres règles.',
+      liens: [['Permis Wallonie', 'https://wallonie.be/fr/demarches/obtenir-en-ligne-un-permis-de-peche-obligatoire-pour-pecher-dans-les-eaux-libres-de-wallonie'], ['Visverlof Flandre', 'https://www.vlaanderen.be/nl/natuur-en-milieu/water/visverlof']],
+      notes: ['Les périodes de fermeture diffèrent entre les deux régions.'] },
+    NL: { nom: 'Pays-Bas', permis: 'VISpas (Sportvisserij Nederland) demandé sur la plupart des eaux, avec sa liste des eaux autorisées.',
+      liens: [['VISpas', 'https://www.vispas.nl/'], ['Sportvisserij Nederland', 'https://www.sportvisserijnederland.nl/']], notes: [] },
+    LU: { nom: 'Luxembourg', permis: 'Permis de pêche national pour les eaux intérieures (et un permis à part pour les eaux frontalières avec l’Allemagne).',
+      liens: [['Permis eaux intérieures (guichet.lu)', 'https://guichet.public.lu/fr/citoyens/loisirs/permis-licences/peche/permis-peche-eaux-interieures.html']], notes: [] },
+    DE: { nom: 'Allemagne', permis: 'Fischereischein obligatoire (examen), plus une carte de l’eau (Erlaubnisschein). Certains Länder vendent un permis touriste sans examen.',
+      liens: [['Fédération allemande (DAFV)', 'https://www.dafv.de/']], notes: ['Les règles changent d’un Land à l’autre.'] },
+    CH: { nom: 'Suisse', permis: 'Patente cantonale ; pour une patente longue durée, l’attestation de compétence SaNa est souvent demandée.',
+      liens: [['Conseil suisse de la pêche (FIBER)', 'https://www.fischereiberatung.ch/']], notes: ['Chaque canton a ses dates et ses tailles.'] },
+    ES: { nom: 'Espagne', permis: 'Licence de pêche continentale délivrée par chaque communauté autonome.', liens: [], notes: [] },
+    PT: { nom: 'Portugal', permis: 'Licence de pêche de loisir (ICNF).', liens: [['ICNF', 'https://www.icnf.pt/']], notes: [] },
+    IT: { nom: 'Italie', permis: 'Licence de pêche régionale.', liens: [], notes: [] },
+    GB: { nom: 'Royaume-Uni', permis: 'Angleterre et pays de Galles : rod licence obligatoire. Écosse : pas de licence, mais l’accord du propriétaire.',
+      liens: [['Rod licence (gov.uk)', 'https://www.gov.uk/fishing-licences']], notes: [] },
+    IE: { nom: 'Irlande', permis: 'Licence d’État pour le saumon et la truite de mer ; souvent un permis local pour le reste.',
+      liens: [['Inland Fisheries Ireland', 'https://www.fisheriesireland.ie/']], notes: [] },
+    AT: { nom: 'Autriche', permis: 'Fischerkarte du Land, plus un permis pour l’eau visée.', liens: [], notes: [] },
+    DK: { nom: 'Danemark', permis: 'Fisketegn national obligatoire.', liens: [['Fisketegn', 'https://fisketegn.dk/']], notes: [] }
+  };
+
+  // ── Fermetures en France (règles nationales du Code de l'environnement) ──
+  function dernierJour(an, mois, jourSem) { var d = new Date(an, mois + 1, 0); while (d.getDay() !== jourSem) d.setDate(d.getDate() - 1); return d; }
+  function nieme(an, mois, jourSem, n) { var d = new Date(an, mois, 1); while (d.getDay() !== jourSem) d.setDate(d.getDate() + 1); d.setDate(d.getDate() + 7 * (n - 1)); return d; }
+  function jma(d) { return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); }
+  function jour0(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  // Renvoie null si rien à signaler, sinon { niveau: 'ferme' | 'peut-etre' | 'info', texte }
+  function fermetureFR(s, d) {
+    var an = d.getFullYear(), j = jour0(d), a, b;
+    if (s === 'brochet') {
+      a = dernierJour(an, 0, 0); a.setDate(a.getDate() + 1);      // lendemain du dernier dimanche de janvier
+      b = dernierJour(an, 3, 6);                                  // dernier samedi d'avril : réouverture
+      if (j >= a && j < b) return { niveau: 'ferme', texte: 'Brochet fermé en France jusqu’au ' + jma(b) + ' (réouverture en 2e catégorie). Leurres et vifs sont interdits pendant ce temps.' };
+      return null;
+    }
+    if (s === 'sandre') {
+      a = dernierJour(an, 0, 0); a.setDate(a.getDate() + 1); b = dernierJour(an, 3, 6);
+      if (j >= a && j < b) return { niveau: 'peut-etre', texte: 'Le sandre est souvent fermé jusqu’au ' + jma(b) + ', comme le brochet : vérifie l’arrêté du département.' };
+      return null;
+    }
+    if (s === 'black-bass-a-grande-bouche') {
+      a = dernierJour(an, 3, 6); b = new Date(an, 6, 1);
+      if (j >= a && j < b) return { niveau: 'peut-etre', texte: 'Le black-bass est souvent fermé jusqu’au 1er juillet (fraie) : vérifie l’arrêté du département.' };
+      return null;
+    }
+    if (s === 'truite-fario' || s === 'truite-arc-en-ciel') {
+      a = nieme(an, 2, 6, 2); b = nieme(an, 8, 0, 3);              // 2e samedi de mars → 3e dimanche de septembre
+      if (j < a) return { niveau: 'ferme', texte: 'Truite fermée en France jusqu’au ' + jma(a) + ' (ouverture le 2e samedi de mars).' };
+      if (j > b) return { niveau: 'ferme', texte: 'Truite fermée en France depuis le ' + jma(b) + ' ; ouverture le 2e samedi de mars.' };
+      return null;
+    }
+    if (s === 'ombre-commun') {
+      a = nieme(an, 4, 6, 3); b = nieme(an, 8, 0, 3);              // 3e samedi de mai ; 1re catégorie jusqu'au 3e dimanche de septembre
+      if (j < a) return { niveau: 'ferme', texte: 'Ombre fermé en France jusqu’au ' + jma(a) + ' (3e samedi de mai).' };
+      if (j > b) return { niveau: 'peut-etre', texte: 'Ombre fermé en 1re catégorie depuis le ' + jma(b) + ' ; ouvert en 2e catégorie jusqu’au 31 décembre.' };
+      return null;
+    }
+    return null;
+  }
+  // Espèces à part, quel que soit le pays
+  var ALERTES = {
+    'anguille-europeenne': 'Anguille : espèce en danger critique. Pêche très encadrée, souvent interdite : remise à l’eau conseillée.',
+    'saumon-atlantique': 'Saumon : réglementation spécifique (migrateur), souvent sur déclaration et avec quotas.',
+    'truite-de-mer': 'Truite de mer : réglementation spécifique (migrateur).'
+  };
   var METEO = null, HIST = null, HIST_P = Promise.resolve();
   function rampe(x, a, b) { return Math.max(0, Math.min(1, (x - a) / (b - a))); }
   function bosse(x, a, b, c, d) { return Math.min(rampe(x, a, b), 1 - rampe(x, c, d)); }
@@ -387,7 +672,7 @@ function $(id) { return document.getElementById(id); }
   // Historique de l'air (7 jours passés + 7 à venir) : sert à estimer l'eau et à repérer un coup de froid
   function chargerHistorique(lat, lng) {
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lng
-      + '&daily=temperature_2m_max,temperature_2m_min&past_days=7&forecast_days=7&timezone=auto';
+      + '&daily=temperature_2m_max,temperature_2m_min&past_days=21&forecast_days=7&timezone=auto';
     HIST_P = fetch(url)
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (d) {
@@ -396,32 +681,54 @@ function $(id) { return document.getElementById(id); }
           if (mx[q] === null || mn[q] === null) throw new Error('données incomplètes');
           moy.push((mx[q] + mn[q]) / 2);
         }
-        e = (moy[0] + moy[1] + moy[2]) / 3;
-        for (q = 0; q < moy.length; q++) { e += PECHE.eau.inertie * (moy[q] - e); eau.push(Math.max(1, e)); }
-        HIST = { dates: d.daily.time, moy: moy, eau: eau, t: Date.now() };
+        HIST = { dates: d.daily.time, moy: moy, t: Date.now() };
+        calculerEau();
       })
       .catch(function () {});
     return HIST_P;
   }
-  function eauDe(date) { if (!HIST) return null; var q = HIST.dates.indexOf(date); return q < 0 ? null : HIST.eau[q]; }
+  // Eau jour par jour : part de la moyenne de la 1re semaine, rattrape chaque jour une part k de
+  // l'écart avec l'air (k selon le type d'eau). Une mesure du jour remplace l'estimation et sert de départ.
+  function calculerEau() {
+    if (!HIST) return;
+    var moy = HIST.moy, k = TYPES_EAU[typeEau].k, e = 0, q, eau = [], m = mesureValide(), qm = m ? HIST.dates.indexOf(m.date) : -1;
+    for (q = 0; q < 7; q++) e += moy[q] / 7;
+    for (q = 0; q < moy.length; q++) {
+      if (q === qm) e = m.v;
+      else e += k * (moy[q] - e);
+      eau.push(Math.max(1, e));
+    }
+    HIST.eau = eau; HIST.qm = qm;
+  }
+  function eauDe(date) { if (!HIST || !HIST.eau) return null; var q = HIST.dates.indexOf(date); return q < 0 ? null : HIST.eau[q]; }
+  function eauMesureeDe(date) { return !!(HIST && HIST.qm >= 0 && HIST.dates[HIST.qm] === date); }
   function froidDe(date) { if (!HIST) return null; var q = HIST.dates.indexOf(date); return q < 2 ? null : HIST.moy[q] - HIST.moy[q - 2]; }
-  function evaluerPeche(g, x) {
-    var P = PECHE, T = [], E = P.eau[g], bo = bosse(x.eau, E[0], E[1], E[2], E[3]), W = P.ventCarnassiers, fl, vf, pl, rf, fr, tot;
+  function profilDe(s) { return PROFILS[s] || PROFILS.brochet; }
+  function evaluerPeche(s, x) {
+    var P = PECHE, F = profilDe(s), T = [], E = F.eau, bo = bosse(x.eau, E[0], E[1], E[2], E[3]), W = P.ventCarnassiers, fl, vf, pl, rf, fr, tot, poidsLum;
     function ajoute(txt, pts, note) { T.push([txt, pts, !!note]); }
-    ajoute('Eau estimée ' + n(x.eau) + ' °' + (bo > 0.8 ? ' : plage idéale' : bo < 0.2 ? ' : peu favorable' : ''), (bo - 0.5) * 2 * E[4]);
-    if (g === 'carnassiers') {
-      if (x.nuit) {
-        ajoute('Nuit : pas de données pour la lumière', 0, true);
-      } else {
-        fl = Math.max(x.aubeCrep, rampe(x.nuages, P.lumiere.nuagesDe, P.lumiere.nuagesA));
-        ajoute(x.aubeCrep > 0.5 ? 'Aube ou crépuscule : faible lumière' : fl > 0.5 ? 'Ciel couvert (' + n(x.nuages) + ' %) : faible lumière' : 'Forte lumière (' + n(x.nuages) + ' % de nuages)', (fl - P.lumiere.neutre) * P.lumiere.poids);
-      }
+    ajoute('Eau ' + (x.mesuree ? 'mesurée ' : 'estimée ') + n(x.eau, x.mesuree ? 1 : 0) + ' °' + (bo > 0.8 ? ' : idéale pour ' + F.nom.toLowerCase() : bo < 0.2 ? ' : peu favorable' : ''), (bo - 0.5) * 2 * 22);
+    if (x.nuit) {
+      if (F.nuit > 0) ajoute('Nuit : moment fort pour ' + F.nom.toLowerCase(), F.nuit * Math.max(0.3, bo));
+      else if (F.nuit < 0) ajoute('Nuit : chasse surtout à vue, peu active', F.nuit);
+    } else if (F.lum) {
+      poidsLum = F.lum === 2 ? P.lumiere.poids : 12;
+      fl = Math.max(x.aubeCrep, rampe(x.nuages, P.lumiere.nuagesDe, P.lumiere.nuagesA));
+      ajoute(x.aubeCrep > 0.5 ? 'Aube ou crépuscule : faible lumière' : fl > 0.5 ? 'Ciel couvert (' + n(x.nuages) + ' %) : faible lumière' : 'Forte lumière (' + n(x.nuages) + ' % de nuages)', (fl - P.lumiere.neutre) * poidsLum);
+    }
+    if (F.vent) {
       ajoute((x.vent < 6 ? 'Vent faible' : x.vent <= 28 ? 'Vent modéré' : 'Vent fort') + ' (' + n(x.vent) + ' km/h)', (bosse(x.vent, W.plage[0], W.plage[1], W.plage[2], W.plage[3]) - W.neutre) * W.poids);
-    } else if (g === 'carpes') {
-      if (x.nuit) ajoute('Nuit : pic de captures observé chez la carpe', rampe(x.eau, 10, 16) * P.nuitCarpe);
     } else {
       vf = rampe(x.vent, P.ventFort.de, P.ventFort.a);
       if (vf > 0) ajoute('Vent fort (' + n(x.vent) + ' km/h)', vf * P.ventFort.poids);
+    }
+    if (F.fraie && F.fraie[2].indexOf(x.mois) >= 0) {
+      if (x.eau >= F.fraie[0] && x.eau <= F.fraie[1]) ajoute('Fraie probable (' + F.fraie[0] + '–' + F.fraie[1] + ' °) : mange peu', P.fraie.pendant);
+      else if (x.eau > F.fraie[1] && x.eau <= F.fraie[1] + P.fraie.apresDegres) ajoute('Juste après la fraie : reprise alimentaire', P.fraie.apres);
+    }
+    if (F.trouble && x.pluie48 >= P.trouble.de) {
+      var tr = rampe(x.pluie48, P.trouble.de, P.trouble.a) * F.trouble * (typeEau === 'riviere' ? P.trouble.riviere : P.trouble.autre);
+      ajoute('Eau sans doute trouble (' + n(x.pluie48) + ' mm en 48 h)' + (F.trouble < 0 ? ' : gêne la chasse à vue' : ''), tr);
     }
     if (x.orage) ajoute('Orage', P.orage);
     else { pl = rampe(x.pluie, P.pluie.de, P.pluie.a); if (pl > 0) ajoute('Pluie marquée (' + n(x.pluie, 1) + ' mm)', pl * P.pluie.poids); }
@@ -439,6 +746,23 @@ function $(id) { return document.getElementById(id); }
         .sort(function (u, v) { return (u[2] ? 1 : 0) - (v[2] ? 1 : 0) || Math.abs(v[1]) - Math.abs(u[1]); })
     };
   }
+  // Meilleur créneau d'une journée : la plus longue suite d'heures à 5 points du maximum
+  function creneau(M, date, s, depuis) {
+    var hh = M.hh, k, v = [], idx = [], mx, a, b, q;
+    for (k = Math.max(depuis || 0, 0); k < hh.time.length; k++) {
+      if (hh.time[k].slice(0, 10) !== date) continue;
+      v.push(evaluerPeche(s, ctxHeure(M, k)).score); idx.push(k);
+    }
+    if (!v.length) return null;
+    mx = Math.max.apply(null, v); q = v.indexOf(mx); a = q; b = q;
+    while (a > 0 && v[a - 1] >= mx - 5) a--;
+    while (b < v.length - 1 && v[b + 1] >= mx - 5) b++;
+    return { score: mx, de: hh.time[idx[a]].slice(11, 13), a: hh.time[idx[b]].slice(11, 13), plat: Math.max.apply(null, v) - Math.min.apply(null, v) < 10 };
+  }
+  function texteCreneau(c) {
+    if (!c) return '–';
+    return hhmm(Number(c.de)) + ' – ' + hhmm((Number(c.a) + 1) % 24) + ' · ' + c.score + '/100';
+  }
   function moyenne24(hh, k) {
     var somme = 0, nb = 0, q;
     for (q = Math.max(0, k - 24); q <= k; q++) { if (hh.temperature_2m[q] !== null) { somme += hh.temperature_2m[q]; nb++; } }
@@ -448,6 +772,11 @@ function $(id) { return document.getElementById(id); }
     var s = 0, nb = 0, q;
     for (q = Math.max(0, k - r); q <= Math.min(a.length - 1, k + r); q++) { if (a[q] !== null && a[q] !== undefined) { s += a[q]; nb++; } }
     return nb ? s / nb : 0;
+  }
+  function sommeAvant(a, k, r) {
+    var s = 0, q;
+    for (q = Math.max(0, k - r); q < k; q++) { if (a[q]) s += a[q]; }
+    return s;
   }
   function maxAutour(a, k, r) {
     var m = 0, q;
@@ -466,13 +795,14 @@ function $(id) { return document.getElementById(id); }
       raf: maxAutour(hh.wind_gusts_10m, k, 2), pluie: maxAutour(hh.precipitation, k, 1),
       orage: !!hh.weather_code && maxAutour(hh.weather_code, k, 2) >= 95,
       nuit: hh.is_day[k] === 0, aubeCrep: 1 - rampe(ecart, 45, 120),
-      froid: froidDe(date)
+      froid: froidDe(date), mesuree: eauMesureeDe(date), mois: Number(date.slice(5, 7)) - 1,
+      pluie48: sommeAvant(hh.precipitation, k, 48)
     };
   }
   // Score d'un jour = moyenne de ses 6 meilleures heures (à partir de maintenant)
   function scoreJour(M, date) {
     var hh = M.hh, v = [], k, s = 0;
-    for (k = M.i; k < hh.time.length; k++) { if (hh.time[k].slice(0, 10) === date) v.push(evaluerPeche(groupePeche, ctxHeure(M, k)).score); }
+    for (k = M.i; k < hh.time.length; k++) { if (hh.time[k].slice(0, 10) === date) v.push(evaluerPeche(cible, ctxHeure(M, k)).score); }
     if (!v.length) return null;
     v.sort(function (a, b) { return b - a; });
     v = v.slice(0, 6);
@@ -743,33 +1073,62 @@ function $(id) { return document.getElementById(id); }
     var d3 = i >= 3 ? hh.pressure_msl[i] - hh.pressure_msl[i - 3] : null;
     var d6 = i >= 6 ? hh.pressure_msl[i] - hh.pressure_msl[i - 6] : null;
     var t3 = tendance(d3), t6 = tendance(d6);
+    function m(lib, val, sous) { return '<div class="mesure"><span>' + lib + '</span><b>' + val + '</b>' + (sous ? '<i>' + sous + '</i>' : '') + '</div>'; }
+    var ouvert = !!zone.querySelector('.graphes[open]');
     zone.innerHTML =
-      '<div class="panneau"><h3>Vent · 24 h</h3>' + barres(vent, et, Math.max(10, maxi(raf)))
-      + l('Maintenant', n(vent[0]) + ' km/h ' + boussole(hh.wind_direction_10m[i]))
-      + l('Rafale max', n(maxi(raf)) + ' km/h') + '</div>'
-      + '<div class="panneau"><h3>Pluie · 24 h</h3>' + barres(pluie, et, Math.max(1, maxi(pluie)))
-      + l('Total', n(tot, 1) + ' mm')
-      + l('Prochaine pluie', prochaine < 0 ? 'aucune sur 24 h' : (prochaine === 0 ? 'en cours' : 'dans ' + prochaine + ' h'))
-      + l('Risque max', n(maxi(risque)) + ' %') + '</div>'
-      + '<div class="panneau"><h3>UV · 24 h</h3>' + barres(uv, et, Math.max(8, pic))
-      + l('Pic', pic > 0 ? n(pic, 1) + ' à ' + et[hpic] + ' h' : 'nul')
-      + l('Niveau', pic > 0 ? niveauUV : 'nul') + '</div>'
-      + '<div class="panneau"><h3>Pression</h3><div class="gros">' + n(c.pressure_msl) + '<small>hPa</small></div>'
-      + '<div class="sous"><span class="' + t3[1] + '">' + t3[0] + '</span></div>'
-      + l('Tendance 3 h', signe(d3) + ' hPa', t3[1]) + l('Tendance 6 h', signe(d6) + ' hPa', t6[1])
-      + l('Visibilité', hh.visibility[i] !== null ? n(hh.visibility[i] / 1000, 1) + ' km' : '–') + '</div>'
-      + '<div class="panneau"><h3>Lune</h3><div class="gros">' + lu.icone + ' ' + lu.ill + '<small>% éclairée</small></div>'
-      + '<div class="sous">' + lu.nom + '</div>'
-      + l('Âge', n(lu.age, 1) + ' j sur 29,5')
-      + l('Pleine lune', lu.pleine) + l('Nouvelle lune', lu.nouvelle) + '</div>';
+      m('💨 Rafale max 24 h', n(maxi(raf)) + ' km/h', 'vent ' + n(vent[0]) + ' km/h ' + boussole(hh.wind_direction_10m[i]))
+      + m('💧 Pluie 24 h', n(tot, 1) + ' mm', prochaine < 0 ? 'aucune prévue' : (prochaine === 0 ? 'en cours' : 'dans ' + prochaine + ' h') + ' · ' + n(maxi(risque)) + ' %')
+      + m('🧭 Pression', n(c.pressure_msl) + ' hPa', '<span class="' + t3[1] + '">' + t3[0] + '</span> · ' + signe(d3) + ' en 3 h')
+      + m('☀️ UV', pic > 0 ? n(pic, 1) : '0', pic > 0 ? niveauUV + ' · pic ' + et[hpic] + ' h' : 'nul')
+      + m('👁️ Visibilité', hh.visibility[i] !== null ? n(hh.visibility[i] / 1000, 1) + ' km' : '–', '')
+      + m(lu.icone + ' Lune', lu.ill + ' %', lu.nom)
+      + '<details class="graphes"' + (ouvert ? ' open' : '') + '><summary>Courbes vent, pluie et UV sur 24 h</summary><div class="graphes-grille">'
+      + '<div><h3>Vent (km/h)</h3>' + barres(vent, et, Math.max(10, maxi(raf))) + '</div>'
+      + '<div><h3>Pluie (mm)</h3>' + barres(pluie, et, Math.max(1, maxi(pluie))) + '</div>'
+      + '<div><h3>UV</h3>' + barres(uv, et, Math.max(8, pic)) + '</div>'
+      + '</div>' + l('Pleine lune', lu.pleine) + l('Nouvelle lune', lu.nouvelle) + l('Pression, tendance 6 h', signe(d6) + ' hPa', t6[1]) + '</details>';
   }
-  // ── Pêche : bandeau + détail ──
+  // ── Pêche : bandeau + classement + règles ──
+  var ESPECES = { liste: [], infos: {} };   // rempli par la section « À pêcher en… »
+  window.B88Peche = {
+    profil: function (s) { return PROFILS[s] || null; },
+    cible: function () { return cible; },
+    choisir: function (s) { choisirCible(s); },
+    especes: function (liste, infos) { ESPECES.liste = liste || []; ESPECES.infos = infos || {}; dessinerPeche(); },
+    fermeture: function (s) { return alerteEspece(s, new Date()); }
+  };
+  function slugP(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function alerteEspece(s, d) {
+    if (ALERTES[s]) return { niveau: 'info', texte: ALERTES[s] };
+    if (PAYS === 'FR') return fermetureFR(s, d);
+    return null;
+  }
+  function photoEspece(s) {
+    var f = ESPECES.infos[s];
+    return f && /^photos\/wiki\/[a-z0-9-]+\.webp$/.test(f.photo || '') ? f.photo : 'photos/' + s + '.jpg';
+  }
+  function enSaison(s, mois) {
+    var r = ESPECES.liste.filter(function (x) { return slugP(x[0]) === s; })[0];
+    return !r || r[3].charAt(mois) === '1';
+  }
+  function selectEspeces() {
+    var fams = {}, html = '<label class="cible"><span>Espèce visée</span><select id="choix-cible">';
+    Object.keys(PROFILS).forEach(function (s) { var f = PROFILS[s].fam; (fams[f] = fams[f] || []).push(s); });
+    Object.keys(fams).forEach(function (f) {
+      html += '<optgroup label="' + f + '">' + fams[f].map(function (s) {
+        return '<option value="' + s + '"' + (s === cible ? ' selected' : '') + '>' + PROFILS[s].nom + '</option>';
+      }).join('') + '</optgroup>';
+    });
+    return html + '</select></label>';
+  }
   function dessinerPeche() {
-    var M = METEO, zone = $('peche-graph'), hero = $('hero-peche');
+    var M = METEO, hero = $('hero-peche'), plus = $('peche-plus'), boiteRegles = $('peche-regles');
     if (!M || !hero) return;
-    var hh = M.hh, i = M.i, k, sc = [], et = [], vals, rep, suite, dt, tend, mx, mn, a, b, fen, bande;
+    var hh = M.hh, i = M.i, k, sc = [], et = [], vals, rep, suite, dt, tend, mx, mn, a, b, bande, F = profilDe(cible);
+    var auj = M.j.time[1], dem = M.j.time[2], cA = creneau(M, auj, cible, i), cD = creneau(M, dem, cible, 0);
+    var al = alerteEspece(cible, new Date());
     for (k = i; k < Math.min(i + 24, hh.time.length); k++) {
-      sc.push(evaluerPeche(groupePeche, ctxHeure(M, k)));
+      sc.push(evaluerPeche(cible, ctxHeure(M, k)));
       et.push(hh.time[k].slice(11, 13));
     }
     vals = sc.map(function (r) { return r.score; });
@@ -781,51 +1140,112 @@ function $(id) { return document.getElementById(id); }
     a = vals.indexOf(mx); b = a;
     while (a > 0 && vals[a - 1] >= mx - 5) a--;
     while (b < vals.length - 1 && vals[b + 1] >= mx - 5) b++;
-    fen = (mx - mn < 10) ? 'Conditions stables sur 24 h' : 'Meilleure fenêtre : ' + hhmm(Number(et[a])) + ' – ' + hhmm((Number(et[b]) + 1) % 24) + ' · ' + mx + '/100';
-    hero.innerHTML = '<h3>Pêche · maintenant</h3>'
-      + '<div class="groupes">' + Object.keys(GROUPES).map(function (g) {
-          return '<button type="button" data-g="' + g + '" aria-pressed="' + (g === groupePeche) + '">' + GROUPES[g] + '</button>';
-        }).join('') + '</div>'
-      + '<div class="verdict" style="--c:' + couleur(rep.score) + '"><div class="v-txt"><span class="v-lib">' + libelle(rep.score) + '</span><span class="v-tend">' + tend + '</span></div>'
-      + '<span class="score">' + rep.score + '<small>/100</small></span></div>'
-      + '<div class="jauge"><span style="left:' + rep.score + '%"></span></div>'
-      + '<div class="fenetre">' + fen + '</div>'
-      + '<div class="sous">Indice maison</div>';
     bande = '<div class="bande">' + vals.map(function (v, q) {
         return '<span' + ((mx - mn >= 10 && q >= a && q <= b) ? ' class="top"' : '') + ' style="background:' + couleur(v) + '" title="' + et[q] + ' h · ' + v + '/100"></span>';
       }).join('') + '</div><div class="bande-et">' + et.map(function (e, q) { return '<span>' + (q % 3 === 0 ? e : '') + '</span>'; }).join('') + '</div>';
-    var html = '';
+    var mv = mesureValide();
+    var html = '<h3>Conditions maintenant</h3>' + selectEspeces()
+      + '<div class="p-reglages"><label><span>Type d’eau</span><select id="type-eau">' + Object.keys(TYPES_EAU).map(function (q) {
+          return '<option value="' + q + '"' + (q === typeEau ? ' selected' : '') + '>' + TYPES_EAU[q].nom + '</option>';
+        }).join('') + '</select></label>'
+      + '<label><span>🌡️ Eau mesurée</span><span class="mes"><input id="eau-mes" type="number" inputmode="decimal" step="0.5" min="0" max="35" placeholder="°C" value="' + (mv ? mv.v : '') + '">'
+      + (mv ? '<button type="button" id="eau-eff" aria-label="Effacer la mesure">✕</button>' : '') + '</span></label></div>'
+      + (al ? '<div class="p-alerte ' + al.niveau + '">' + (al.niveau === 'ferme' ? '⛔ ' : '⚠ ') + esc(al.texte) + '</div>' : '')
+      + '<div class="score' + (al && al.niveau === 'ferme' ? ' barre' : '') + '" style="--c:' + couleur(rep.score) + '">' + rep.score + '<small>/100 · ±' + (eauMesureeDe(M.hh.time[i].slice(0, 10)) ? PECHE.marge.mesuree : PECHE.marge.estimee) + '</small></div>'
+      + '<div class="verdict" style="--c:' + couleur(rep.score) + '"><span class="v-lib">' + libelle(rep.score) + '</span><span class="v-tend">' + tend + '</span></div>'
+      + '<div class="jauge"><span style="left:' + rep.score + '%"></span></div>'
+      + '<div class="creneaux"><div><span>Meilleur créneau aujourd’hui</span><b>' + (cA && !cA.plat ? texteCreneau(cA) : cA ? 'stable · ' + cA.score + '/100' : 'journée finie') + '</b></div>'
+      + '<div><span>Demain</span><b>' + (cD && !cD.plat ? texteCreneau(cD) : cD ? 'stable · ' + cD.score + '/100' : '–') + '</b></div></div>'
+      + '<div class="sous">Les 24 prochaines heures · ' + esc(F.nom) + '</div>' + bande;
     rep.raisons.forEach(function (c) {
       var p = Math.round(c[1]);
       html += '<div class="l"><span>' + esc(c[0]) + '</span><span' + (c[2] ? '' : ' class="' + (p > 0 ? 'hausse' : 'baisse') + '"') + '>' + (c[2] ? '' : (p > 0 ? '+' : '') + n(p)) + '</span></div>';
     });
-    html += '<details><summary>Sources et limites</summary><p>Ce score est un indice maison de conditions favorables, pas une prédiction de prises ni une mesure scientifique. Il part de 50 (neutre) et ajoute ou retire des points de façon progressive, sans seuil brutal : chaque ligne ci-dessus indique son effet. Les conditions sont lissées sur ±2 h et le score est arrondi de 5 en 5, pour qu\'il ne saute pas à chaque mise à jour. Les poids sont des choix arbitraires : seuls des écarts nets (par exemple 80 contre 50) ont un sens. Température de l\'eau : estimée, pas mesurée, à partir de la moyenne de l\'air des 7 derniers jours (l\'eau réagit lentement) ; plage idéale retenue : carnassiers 10–20 °, carpes 14–26 °, blancs 8–20 °, autres 10–22 °. Carnassiers : faible lumière (aube, crépuscule, ciel couvert) et vent modéré favorables (étude Shaw et al. 2021, PLOS ONE, doré et maskinongé, un lac du Wisconsin, et article de Carnassiers.com) ; la nuit, pas de données sur la lumière. Carpes : température, avec un bonus la nuit (études de laboratoire, captures en compétition). Blancs et autres : peu de données, donc température et vent fort seulement, et un score plafonné plus bas. Pour tous : orage, pluie marquée, rafales fortes et coup de froid (baisse de l\'air d\'au moins 3 ° sur 48 h) pénalisent. La pression et la lune n\'entrent pas dans le score : aucun effet démontré n\'a été retenu. Dans les 7 jours, chaque jour affiche la moyenne de ses 6 meilleures heures.</p></details>';
-    if (zone) zone.innerHTML = '<div class="sous">Score heure par heure · ' + GROUPES[groupePeche] + '</div>' + bande;
-    hero.insertAdjacentHTML('beforeend', html);
+    html += '<details><summary>Comment ce score est calculé</summary><p>Indice maison de conditions favorables, pas une prédiction de prises. Il part de 50 et ajoute ou retire des points de façon progressive, selon le profil de l’espèce choisie : sa plage de température idéale, son goût pour la faible lumière (aube, crépuscule, ciel couvert), son activité la nuit et l’effet d’un vent modéré. Pour toutes : orage, pluie marquée, rafales et coup de froid (baisse de l’air d’au moins 3 ° sur 48 h) pénalisent. Conditions lissées sur ±2 h. La marge (±12 avec l’eau estimée, ±6 avec une eau mesurée) rappelle que seuls des écarts nets ont un sens.</p>'
+      + '<p>Fraie : pour le brochet (6–12 °), le sandre (10–12 °), la carpe (18–22 °), la tanche et le silure (22–24 °), d’après la FAO, au printemps seulement : malus pendant, petit bonus juste après. Les autres espèces n’en tiennent pas compte faute de chiffres sourcés. Eau trouble : au-delà de 10 mm de pluie en 48 h, malus pour les chasseurs à vue, bonus pour chevesne, barbeau et silure, plus fort en rivière.</p>'
+      + '<p>Température de l’eau : estimée à partir de l’air des 3 dernières semaines, plus ou moins vite selon le type d’eau choisi. Si tu la mesures (thermomètre), entre-la : elle remplace l’estimation pendant 8 h au plus, puis s’efface. Elle reste sur ton appareil, rien n’est envoyé. Les sondes officielles françaises (Hub’Eau) publient leurs mesures avec plusieurs mois de retard, elles ne servent donc pas au jour le jour. Pression et lune n’entrent pas dans le score : aucun effet démontré n’a été retenu. Profils : <i>' + Object.keys(PROFILS).map(function (s) { var e = PROFILS[s].eau; return PROFILS[s].nom + ' ' + e[1] + '–' + e[2] + ' °'; }).join(', ') + '</i>.</p></details>';
+    hero.innerHTML = html;
+    var sel = $('choix-cible');
+    if (sel) sel.addEventListener('change', function () { choisirCible(sel.value); });
+    var te2 = $('type-eau');
+    if (te2) te2.addEventListener('change', function () {
+      typeEau = te2.value;
+      try { localStorage.setItem('b88-type-eau', typeEau); } catch (e) {}
+      calculerEau(); dessinerPeche();
+    });
+    var em = $('eau-mes');
+    if (em) em.addEventListener('change', function () {
+      var v = parseFloat(String(em.value).replace(',', '.'));
+      if (isNaN(v) || v < 0 || v > 35) { enregistrerMesure(null); return; }
+      var d = new Date();
+      enregistrerMesure({ v: Math.round(v * 2) / 2, lat: POS.lat, lng: POS.lng, t: Date.now(),
+        date: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') });
+    });
+    var ef = $('eau-eff');
+    if (ef) ef.addEventListener('click', function () { enregistrerMesure(null); });
+
+    // Qui mord en ce moment ? Meilleur créneau d'aujourd'hui pour chaque espèce de saison
+    if (plus) {
+      var mois = new Date().getMonth(), lignes = Object.keys(PROFILS).filter(function (s) { return enSaison(s, mois); }).map(function (s) {
+        var c = creneau(M, auj, s, i) || creneau(M, dem, s, 0), f = alerteEspece(s, new Date());
+        return { s: s, c: c, ferme: !!(f && f.niveau === 'ferme') };
+      }).filter(function (x) { return x.c; }).sort(function (u, v) { return (u.ferme - v.ferme) || v.c.score - u.c.score; });
+      var top = lignes.slice(0, 6);
+      var regle = REGLES[PAYS];
+      plus.innerHTML = '<div class="carte-bloc panneau p-classement"><h3>Qui mord aujourd’hui ?</h3>'
+        + '<p class="sous">Meilleur créneau de la journée pour chaque espèce de saison, d’après la météo ici.</p><ol>'
+        + top.map(function (x) {
+            return '<li><button type="button" data-cible="' + x.s + '" aria-pressed="' + (x.s === cible) + '"' + (x.ferme ? ' class="ferme"' : '') + '>'
+              + '<img src="' + esc(photoEspece(x.s)) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+              + '<span class="nom">' + esc(PROFILS[x.s].nom) + (x.ferme ? ' <em>fermé</em>' : '') + '</span>'
+              + '<span class="quand">' + (x.c.plat ? 'toute la journée' : hhmm(Number(x.c.de)) + '–' + hhmm((Number(x.c.a) + 1) % 24)) + '</span>'
+              + '<span class="note" style="--c:' + couleur(x.c.score) + '">' + x.c.score + '</span></button></li>';
+          }).join('') + '</ol></div>';
+      if (boiteRegles) boiteRegles.innerHTML = '<div class="carte-bloc panneau p-regles"><h3>Les règles ici' + (regle ? ' · ' + esc(regle.nom) : '') + '</h3>'
+        + (regle ? '<p>' + esc(regle.permis) + '</p>'
+            + (regle.notes.length ? '<ul>' + regle.notes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '')
+            + (regle.liens.length ? '<div class="liens">' + regle.liens.map(function (x) { return '<a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + ' ↗</a>'; }).join('') + '</div>' : '')
+            + (PAYS === 'FR' ? fermesMaintenantFR() : '')
+          : '<p>' + (PAYS === undefined || PAYS === null ? 'Pays pas encore reconnu.' : 'Pas de fiche pour ce pays pour l’instant.') + ' Renseigne-toi auprès de l’office du tourisme ou d’un magasin de pêche : un permis local est presque toujours obligatoire.</p>')
+        + '<p class="pm-avert">Repères généraux, pas un avis juridique. Les règles locales (arrêtés, réserves, parcours no-kill) priment toujours.</p></div>';
+    }
     Array.prototype.forEach.call(document.querySelectorAll('.pj'), function (el) {
       var s = scoreJour(M, M.j.time[Number(el.getAttribute('data-m'))]);
       if (s === null) { el.textContent = '–'; return; }
       el.innerHTML = '<span class="pt" style="background:' + couleur(s) + '"></span>' + s;
-      el.title = libelle(s) + ' (' + s + '/100) · moyenne des meilleures heures';
+      el.title = PROFILS[cible].nom + ' : ' + libelle(s) + ' (' + s + '/100) · moyenne des meilleures heures';
     });
   }
-    window.dessinerPecheGraph = dessinerPeche;
-  document.addEventListener('b88-groupe-chip', function (e) {
-    if (!GROUPES[e.detail]) return;
-    groupePeche = e.detail;
-    try { localStorage.setItem('groupePeche', groupePeche); } catch (er) {}
-    dessinerPeche();
+  function enregistrerMesure(m) {
+    MESURE = m;
+    try { if (m) localStorage.setItem('b88-eau-mesuree', JSON.stringify(m)); else localStorage.removeItem('b88-eau-mesuree'); } catch (e) {}
+    calculerEau(); dessinerPeche();
+  }
+  // Liste des espèces fermées aujourd'hui en France (règles nationales)
+  function fermesMaintenantFR() {
+    var d = new Date(), vus = {}, l = Object.keys(PROFILS).map(function (s) { return [s, fermetureFR(s, d)]; }).filter(function (x) {
+      if (!x[1] || vus[x[1].texte]) return false;   // les deux truites partagent la même règle
+      return (vus[x[1].texte] = true);
+    });
+    if (!l.length) return '<p class="ok">Aucune des espèces suivies n’est en fermeture nationale aujourd’hui.</p>';
+    return '<div class="sous">En ce moment</div><ul class="fermes">' + l.map(function (x) {
+      return '<li class="' + x[1].niveau + '">' + esc(x[1].texte) + '</li>';
+    }).join('') + '</ul>';
+  }
+  $('meteo').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-cible]') : null;
+    if (b) choisirCible(b.getAttribute('data-cible'));
   });
   // ── Points d'eau (carte / liste) ──
   var POS = null, tous = [], PAGE = 20, affiches = PAGE;
-  var carte = null, couche = null, ongletActif = 'meteo', chargeOk = false;
+  var carte = null, couche = null, ongletActif = 'meteo', chargeOk = false, typeF = '', MARQUEURS = {}, ACTIF = null;
   function sansNom(p) { return !p.nom || p.nom === 'Sans nom'; }
   function libelleType(t) { return t === 'peche' ? '🎣 Pêche' : '💧 Plan d\'eau'; }
   function normType(t) { return (t === 'peche' || String(t).indexOf('Pêche') >= 0) ? 'peche' : 'plan_eau'; }
   function lienGM(p) { return 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng; }
 
   function filtrer() {
-    var masquer = $('f-nom').checked, type = $('f-type').value, src = $('f-src').value;
+    var masquer = $('f-nom').checked, type = typeF, src = $('f-src').value;
     var dist = Number($('f-dist').value), q = $('f-q').value.trim().toLowerCase();
     return tous.filter(function (p) {
       if (masquer && sansNom(p)) return false;
@@ -836,13 +1256,15 @@ function $(id) { return document.getElementById(id); }
       return true;
     });
   }
+  function grandEcran() { return window.matchMedia && matchMedia('(min-width: 1100px)').matches; }
   function dessinerListe(tab) {
     var html = '<div class="liste">';
     tab.slice(0, affiches).forEach(function (p) {
-      html += '<a class="poi" href="' + lienGM(p) + '" target="_blank" rel="noopener">'
-        + '<div><div class="nom">' + esc(sansNom(p) ? 'Sans nom' : p.nom) + '</div>'
-        + '<div class="type">' + libelleType(p.type) + (p.src === 'manuel' ? ' · ⭐ manuel' : '') + '</div></div>'
-        + '<div class="km">' + n(p.km, 1) + ' km</div></a>';
+      html += '<div class="poi' + (p.id === ACTIF ? ' actif' : '') + '" data-type="' + p.type + '" data-id="' + esc(String(p.id)) + '">'
+        + '<button type="button" class="voir"><span><span class="nom">' + esc(sansNom(p) ? 'Sans nom' : p.nom) + '</span><br>'
+        + '<span class="type">' + libelleType(p.type) + (p.src === 'manuel' ? ' · ⭐ ajouté à la main' : '') + '</span></span>'
+        + '<span class="km">' + n(p.km, 1) + ' km</span></button>'
+        + '<a class="aller" href="' + lienGM(p) + '" target="_blank" rel="noopener" aria-label="Itinéraire Google Maps">Y aller ↗</a></div>';
     });
     html += '</div>';
     if (tab.length > affiches) html += '<button class="plus" id="plus" type="button">Afficher plus (' + (tab.length - affiches) + ')</button>';
@@ -850,15 +1272,43 @@ function $(id) { return document.getElementById(id); }
     var b = $('plus');
     if (b) b.addEventListener('click', function () { affiches += PAGE; dessinerListe(tab); });
   }
+  // Liste → carte : centre le point et ouvre sa bulle
+  $('liste-lacs').addEventListener('click', function (e) {
+    var v = e.target.closest ? e.target.closest('.voir') : null;
+    if (!v || !carte) return;
+    var id = v.parentNode.getAttribute('data-id'), m = MARQUEURS[id];
+    if (!m) return;
+    marquerActif(id, false);
+    if (!grandEcran()) {
+      var r = $('carte').getBoundingClientRect();
+      if (r.top < 60 || r.bottom > window.innerHeight) $('carte').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    couche.zoomToShowLayer(m, function () { carte.panTo(m.getLatLng()); m.openPopup(); });
+  });
+  // Carte → liste : allume la ligne (et la fait défiler dans le panneau sur grand écran)
+  function marquerActif(id, defiler) {
+    ACTIF = id;
+    Array.prototype.forEach.call(document.querySelectorAll('.poi.actif'), function (el) { el.classList.remove('actif'); });
+    var el = document.querySelector('.poi[data-id="' + String(id).replace(/"/g, '') + '"]');
+    if (!el) return;
+    el.classList.add('actif');
+    if (defiler && grandEcran()) {
+      var box = $('eau-liste'), r = el.getBoundingClientRect(), rb = box.getBoundingClientRect();
+      if (r.top < rb.top + 40 || r.bottom > rb.bottom) box.scrollTop += r.top - rb.top - rb.height / 2;
+    }
+  }
   function dessinerCarte(tab, recentrer) {
     if (!carte) return;
     couche.clearLayers();
+    MARQUEURS = {};
     tab.forEach(function (p) {
       var coul = p.type === 'peche' ? '#e0813a' : '#3b8fd9';
       var m = L.circleMarker([p.lat, p.lng], { radius: 7, weight: 2, fillOpacity: 0.85, color: coul, fillColor: coul });
       m.bindPopup('<div class="pop"><div class="nom">' + esc(sansNom(p) ? 'Sans nom' : p.nom) + '</div>'
         + '<div class="info">' + libelleType(p.type) + ' · ' + n(p.km, 1) + ' km</div>'
-        + '<a class="gm" href="' + lienGM(p) + '" target="_blank" rel="noopener">Ouvrir dans Google Maps</a></div>');
+        + '<a class="gm" href="' + lienGM(p) + '" target="_blank" rel="noopener">Y aller (Google Maps) ↗</a></div>');
+      m.on('click', function () { marquerActif(String(p.id), true); });
+      MARQUEURS[String(p.id)] = m;
       couche.addLayer(m);
     });
     if (recentrer && POS) {
@@ -878,8 +1328,10 @@ function $(id) { return document.getElementById(id); }
     if (!chargeOk) return;
     var tab = filtrer();
     $('compte').textContent = tab.length + ' point' + (tab.length > 1 ? 's' : '');
-    if (ongletActif === 'liste') dessinerListe(tab);
-    if (ongletActif === 'carte') { initCarte(); carte.invalidateSize(); dessinerCarte(tab, recentrer); }
+    if (ongletActif !== 'eau') return;
+    dessinerListe(tab);
+    initCarte();
+    if (carte) { carte.invalidateSize(); dessinerCarte(tab, recentrer); }
   }
   function ouvrir(nom) {
     ongletActif = nom;
@@ -887,35 +1339,64 @@ function $(id) { return document.getElementById(id); }
       b.setAttribute('aria-selected', b.getAttribute('data-tab') === nom ? 'true' : 'false');
     });
     $('tab-meteo').hidden = nom !== 'meteo';
-    $('tab-carte').hidden = nom !== 'carte';
-    $('tab-liste').hidden = nom !== 'liste';
-    $('bloc-filtres').hidden = nom === 'meteo';
+    $('tab-eau').hidden = nom !== 'eau';
     if (nom === 'meteo') majFrise();
     affiches = PAGE;
-    majVues(nom === 'carte' && !carte);
+    majVues(nom === 'eau' && !carte);
   }
   Array.prototype.forEach.call(document.querySelectorAll('.onglets button'), function (b) {
     b.addEventListener('click', function () { ouvrir(b.getAttribute('data-tab')); });
   });
-  ['f-nom', 'f-type', 'f-src'].forEach(function (id) {
+  function choisirType(v) {
+    typeF = v;
+    Array.prototype.forEach.call(document.querySelectorAll('.eau-types button'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-type') === v ? 'true' : 'false');
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.eau-types button'), function (b) {
+    b.addEventListener('click', function () { choisirType(b.getAttribute('data-type')); affiches = PAGE; majVues(false); });
+  });
+  // Module pêche → points d'eau de pêche
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-ouvrir="eau-peche"]') : null;
+    if (!b) return;
+    choisirType('peche');
+    ouvrir('eau');
+    // .onglets est collant : on vise le début de l'onglet, sous le menu et les onglets
+    var o = document.querySelector('.onglets'), haut = o ? o.getBoundingClientRect().bottom : 140;
+    window.scrollTo({ top: Math.max(0, $('tab-eau').getBoundingClientRect().top + window.pageYOffset - haut - 8), behavior: 'smooth' });
+  });
+  ['f-nom', 'f-src'].forEach(function (id) {
     $(id).addEventListener('change', function () { affiches = PAGE; majVues(false); });
   });
   $('f-dist').addEventListener('change', function () { affiches = PAGE; majVues(true); });
   $('f-q').addEventListener('input', function () { affiches = PAGE; majVues(false); });
 
+  // Plans d'eau sans intérêt pour pêcher (mares, lavoirs, bassins d'orage,
+  // stations d'épuration…). Un lac « pêche » ou ajouté à la main n'est
+  // jamais retiré. Le même filtre est à reporter un jour dans 8_Lacs.gs.
+  var NOMS_EXCLUS = /r[ée]tention|orage|incendie|lagunage|[ée]puration|d[ée]cantation|abreuvoir|^puits|piscine|^(la |les )?mares?\b|^bassin (d'orage|de r|ep\b|rp\b)|^zone ?\d|^bassin ?\d|^lavoir|^citerne|eaux? us[ée]es|^STEP\b/i;
+  function aGarder(r) { return r[2] === 'peche' || r[5] === 'manuel' || !NOMS_EXCLUS.test(r[1] || ''); }
   function chargerLacs() {
-    fetch('lacs.json', { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw new Error('lacs.json : HTTP ' + r.status); return r.json(); })
-      .then(function (d) {
-        tous = (d.lacs || []).map(function (r) {
+    // Cache local « stale-while-revalidate » (données quasi statiques, mises à jour
+    // manuellement) : affichage immédiat dès la 2e visite, mise à jour en tâche de fond.
+    B88.chargerAvecCache({
+      cle: 'b88-lacs-v1',
+      url: 'lacs.json',
+      valide: function (d) { return !!(d && Array.isArray(d.lacs)); },
+      afficher: function (d) {
+        tous = (d.lacs || []).filter(aGarder).map(function (r) {
           return { id: r[0], nom: r[1], type: normType(r[2]), src: r[5] || 'auto', lat: r[3], lng: r[4], km: distKm(POS.lat, POS.lng, r[3], r[4]) };
         }).sort(function (a, b) { return a.km - b.km; });
         var maj = d.maj ? new Date(d.maj).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '';
         $('maj-lacs').textContent = maj ? 'Liste mise à jour le ' + maj : '';
         chargeOk = true;
-        majVues(ongletActif === 'carte' && !carte);
-      })
-      .catch(function (e) { $('compte').textContent = 'Liste des étangs indisponible (' + e.message + ').'; });
+        majVues(ongletActif === 'eau' && !carte);
+      },
+      messageErreur: function (affiche) {
+        if (!affiche) $('compte').textContent = 'Liste des étangs indisponible.';
+      }
+    });
   }
   // ── Météo ──
   var DERNIERE = 0;
@@ -1024,10 +1505,9 @@ function $(id) { return document.getElementById(id); }
         }
         var html = '';
     // 1. Bandeau « Maintenant » (j[1] = aujourd'hui, la requête inclut past_days=1)
-          html += '<section class="haut">'
-          + '<div class="carte-bloc hero-meteo"><div class="panneau" style="border:0;padding:0;background:none"><h3>Maintenant · ' + h(c.time) + '</h3></div>'
+          html += '<section class="carte-bloc hero-meteo meteo-now"><div><div class="panneau" style="border:0;padding:0;background:none"><h3>Maintenant · ' + h(c.time) + '</h3></div>'
           + '<div class="temp">' + n(c.temperature_2m, 1) + '°</div>'
-          + '<div class="ciel">' + ciel(c.weather_code, c.is_day) + ' · ressenti ' + n(c.apparent_temperature, 1) + '°</div>'
+          + '<div class="ciel">' + ciel(c.weather_code, c.is_day) + ' · ressenti ' + n(c.apparent_temperature, 1) + '°</div></div>'
           + '<div class="chips">'
           + '<span class="chip">Vent <b>' + n(c.wind_speed_10m) + ' km/h ' + boussole(c.wind_direction_10m) + '</b></span>'
           + '<span class="chip">Rafales <b>' + n(c.wind_gusts_10m) + '</b></span>'
@@ -1035,33 +1515,41 @@ function $(id) { return document.getElementById(id); }
           + '<span class="chip">Nuages <b>' + n(c.cloud_cover) + ' %</b></span>'
           + '<span class="chip">Humidité <b>' + n(c.relative_humidity_2m) + ' %</b></span>'
           + '<span class="chip">Soleil <b>' + h(j.sunrise[1]) + ' → ' + h(j.sunset[1]) + '</b></span>'
-          + '</div></div>'
-          + '<div class="carte-bloc panneau" id="hero-peche"></div>'
-          + '<div class="petites" id="petites"></div></section>';
-    // 2. Prochaines 24 h
-        html += '<div id="slot-poissons"></div>';
+          + '</div></section>'
+          + '<div class="mesures" id="petites"></div>';
+        // 2. Prochaines 24 h
         html += '<section><h2 class="bloc">Prochaines 24 h</h2><div class="frise" id="frise">'
           + '<button type="button" class="frise-fl g" aria-label="Heures précédentes">‹</button>'
           + '<div class="heures" id="heures">' + frise24(hh, i) + '</div>'
           + '<button type="button" class="frise-fl d" aria-label="Heures suivantes">›</button>'
           + '</div></section>';
-        // 4. 7 jours
-        html += '<section><h2 class="bloc">7 jours</h2><div class="jours">';
+        // 3. 7 jours : une ligne par jour, le détail s'ouvre au toucher
+        html += '<section><h2 class="bloc">7 jours</h2><div class="jours-l">';
         for (var m = 1; m < j.time.length; m++) {
           var rj = j.precipitation_probability_max[m], gj = j.wind_gusts_10m_max[m];
-          html += '<div class="jour">'
-            + '<div class="nom">' + jourFr(j.time[m]) + '</div>'
-            + '<div class="ciel">' + (CODES[j.weather_code[m]] || '–') + '</div>'
-            + '<div class="minmax">' + n(j.temperature_2m_min[m]) + '° <small>/</small> ' + n(j.temperature_2m_max[m]) + '°</div>'
-            + l('Pluie', n(j.precipitation_sum[m], 1) + ' mm · ' + n(rj) + '%', rj >= 50 ? 'alerte' : '')
-            + l('Vent', n(j.wind_speed_10m_max[m]) + ' km/h')
+          var court = m === 1 ? 'Auj.' : new Date(j.time[m] + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
+          html += '<details class="jl"><summary>'
+            + '<span class="jl-nom">' + court + '</span>'
+            + '<span class="jl-ciel">' + (CODES[j.weather_code[m]] || '–') + '</span>'
+            + '<span class="jl-t"><small>' + n(j.temperature_2m_min[m]) + '°</small> <b>' + n(j.temperature_2m_max[m]) + '°</b></span>'
+            + '<span class="jl-p' + (rj >= 50 ? ' alerte' : '') + '">💧' + n(rj) + '%</span>'
+            + '<span class="jl-v' + (gj >= 50 ? ' alerte' : '') + '">💨' + n(j.wind_speed_10m_max[m]) + '</span>'
+            + '<span class="pj" data-m="' + m + '"></span></summary><div class="jl-corps">'
+            + l('Jour', jourFr(j.time[m]))
+            + l('Pluie', n(j.precipitation_sum[m], 1) + ' mm · ' + n(rj) + ' %', rj >= 50 ? 'alerte' : '')
+            + l('Vent max', n(j.wind_speed_10m_max[m]) + ' km/h')
             + l('Rafales', n(gj) + ' km/h', gj >= 50 ? 'alerte' : '')
-            + l('Soleil', n(heures(j.sunshine_duration[m]), 1) + ' h')
-            + l('UV', n(j.uv_index_max[m], 1))
-            + '<div class="l"><span>Pêche</span><span class="pj" data-m="' + m + '"></span></div>'
-            + '</div>';
+            + l('Soleil', n(heures(j.sunshine_duration[m]), 1) + ' h · ' + h(j.sunrise[m]) + ' → ' + h(j.sunset[m]))
+            + l('UV max', n(j.uv_index_max[m], 1))
+            + '</div></details>';
         }
         html += '</div></section>';
+        // 4. Module pêche : tout au même endroit
+        html += '<section class="module-peche" id="module-peche"><h2 class="bloc">🎣 Pêche</h2>'
+          + '<p class="sous">L’outil du pêcheur : conditions selon l’espèce visée, meilleurs créneaux et règles du coin.</p>'
+          + '<div class="peche-grille"><div class="carte-bloc panneau" id="hero-peche"></div><div id="peche-plus"></div></div>'
+          + '<div id="peche-regles"></div><div id="slot-poissons"></div>'
+          + '<button type="button" class="vers-eau" data-ouvrir="eau-peche">📍 Où pêcher près d’ici</button></section>';
         // « À pêcher en [mois] » est rangée dans #meteo : on la remet dehors avant de reconstruire
         var pm = $('poissons-mois'), defil = [];
         if (pm && app.contains(pm)) $('tab-meteo').appendChild(pm);
@@ -1076,21 +1564,12 @@ function $(id) { return document.getElementById(id); }
       })
       .catch(function (e) { if (!silencieux) { app.innerHTML = ''; erreur('Météo indisponible : ' + e.message); } });
   }
-  // Choix du groupe (délégué : le bandeau est redessiné à chaque clic)
-  $('meteo').addEventListener('click', 
-  function (e) {
-    var b = e.target.closest ? e.target.closest('.groupes button') : null;
-    if (!b) return;
-    groupePeche = b.getAttribute('data-g');
-    try { localStorage.setItem('groupePeche', groupePeche); } catch (er) {}
-  dessinerPeche();
-    document.dispatchEvent(new CustomEvent('b88-groupe-hero', { detail: groupePeche }));
-  });
   function demarrer(lat, lng) {
     POS = { lat: lat, lng: lng };
     var pos = $('pos');
     pos.textContent = lat.toFixed(4) + ', ' + lng.toFixed(4);
     pos.className = 'pos';
+    chargerPays().then(function (c) { PAYS = trouverPays(c, lat, lng); dessinerPeche(); });
     chargerHistorique(lat, lng);
     chargerMeteo(lat, lng);
     chargerLacs();
@@ -1139,35 +1618,60 @@ var SOUS_GROUPES = {
   mer: { tous: 'Tous', plats: 'Plats', 'gadidés': 'Gadidés', 'pélagiques': 'Pélagiques', 'sparidés': 'Sparidés', mer: 'Autres' }
 };
   var GROUPES_MER = { plats: 1, 'gadidés': 1, 'pélagiques': 1, 'sparidés': 1, mer: 1 };
-  var LIEN_REGLES = 'https://environnement.wallonie.be/';
   var sec = document.getElementById('poissons-mois');
   var mois = new Date().getMonth(), moisNow = mois, groupe = 'tous', milieu = 'douce', choisi = null, liste = [];
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); }
+  /* Règle du dépôt : on passe par B88 plutôt que de recopier un utilitaire.
+     B88.esc échappe aussi l'apostrophe, ce que ces copies ne faisaient pas. */
+  var esc = B88.esc;
   function slug(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function statut(r) { var m = /Statut : ([^.]*)\./.exec(r[5] || ''); return m ? m[1] : ''; }
   function rang(r) { var s = statut(r).toLowerCase(); return s.indexOf('commune') === 0 ? 0 : (s.indexOf('indigène') === 0 ? 1 : 2); }
   function alerte(r) { return (r[5] || '').indexOf('Vérifier impérativement') >= 0; }
+  // Photos libres (Wikimedia Commons) et liens INPN / Wikipédia : especes-infos.json,
+  // produit par le workflow « Photos des espèces ». Sans fiche, l'ancienne illustration sert.
+  var INFOS = {};
+  function info(r) { return INFOS[slug(r[0])] || {}; }
+  function srcPhoto(r) { var f = info(r); return /^photos\/wiki\/[a-z0-9-]+\.webp$/.test(f.photo || '') ? f.photo : 'photos/' + slug(r[0]) + '.jpg'; }
   function photo(r) {
-    return '<span class="pm-photo"><img src="photos/' + slug(r[0]) + '.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain" onerror="this.parentNode.textContent=\'🐟\'"></span>';
+    var wiki = !!info(r).photo;
+    return '<span class="pm-photo' + (wiki ? ' wiki' : '') + '"><img src="' + esc(srcPhoto(r)) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain" onerror="this.parentNode.textContent=\'🐟\'"></span>';
   }
+  function lienSur(u, debut) { return typeof u === 'string' && u.indexOf(debut) === 0; }
   function especesDuMois() {
     return liste.filter(function (r) {
       return r[3].charAt(mois) === '1' && (milieu === 'mer') === !!GROUPES_MER[r[2]] && (groupe === 'tous' || r[2] === groupe);
     }).sort(function (a, b) { return rang(a) - rang(b) || a[0].localeCompare(b[0], 'fr'); });
   }
+  var P = window.B88Peche || null;
+  // Fermeture : règle nationale connue (France) ou rappel ; le champ du classeur dit encore « À vérifier ».
+  function fermeTexte(r) {
+    var f = P && P.fermeture(slug(r[0]));
+    if (f) return f.texte;
+    return /^à vérifier/i.test(r[4] || '') || !r[4] ? 'à vérifier selon le pays et le cours d’eau' : r[4];
+  }
   function detail(r) {
     var an = '';
     for (var k = 0; k < 12; k++) an += '<span class="' + (r[3].charAt(k) === '1' ? 'on' : '') + (k === moisNow ? ' now' : '') + '" title="' + MOIS[k] + '">' + MOIS_C[k] + '</span>';
     var note = (r[5] || '').replace(/^Statut : [^.]*\.\s*/, '');
-var liens = GROUPES_MER[r[2]] ? 'Réglementation maritime : à vérifier selon le pays' : '<a href="' + LIEN_REGLES + '" target="_blank" rel="noopener">Réglementation (Wallonie)</a>';
-    if (/^https:\/\//.test(r[6] || '')) liens += ' · <a href="' + esc(r[6]) + '" target="_blank" rel="noopener">Fiche FishBase</a>';
-    return '<div class="pm-detail"><h3>' + esc(r[0]) + '</h3><div class="pm-sci">' + esc(r[1]) + '</div>'
+    var liens = GROUPES_MER[r[2]] ? 'Réglementation maritime : à vérifier selon le pays' : 'Réglementation : voir « Les règles ici » plus haut';
+    var f = info(r);
+    if (lienSur(f.inpn, 'https://inpn.mnhn.fr/')) liens += ' · <a href="' + esc(f.inpn) + '" target="_blank" rel="noopener">Fiche INPN (officielle)</a>';
+    if (lienSur(f.wiki, 'https://fr.wikipedia.org/')) liens += ' · <a href="' + esc(f.wiki) + '" target="_blank" rel="noopener">Wikipédia</a>';
+    if (/^https:\/\//.test(r[6] || '')) liens += ' · <a href="' + esc(r[6]) + '" target="_blank" rel="noopener">FishBase</a>';
+    var grande = f.photo ? '<div class="pm-grande"><img src="' + esc(srcPhoto(r)) + '" alt="' + esc(r[0]) + '" loading="lazy"></div>'
+      + '<div class="pm-credit">Photo : ' + esc(f.auteur || 'auteur inconnu') + (f.licence ? ' · ' + esc(f.licence) : '')
+      + (lienSur(f.source, 'https://commons.wikimedia.org/') ? ' · <a href="' + esc(f.source) + '" target="_blank" rel="noopener">Wikimedia Commons</a>' : '') + '</div>' : '';
+    return '<div class="pm-detail"><h3>' + esc(r[0]) + '</h3><div class="pm-sci">' + esc(r[1]) + '</div>' + grande
       + '<div class="pm-an">' + an + '</div>'
       + '<div class="pm-ligne-info">Groupe : ' + esc(r[2]) + (statut(r) ? ' · ' + esc(statut(r)) : '') + '</div>'
       + (note ? '<div class="pm-ligne-info">' + esc(note) + '</div>' : '')
-      + '<div class="pm-ligne-info">Fermeture légale : ' + esc(r[4] || 'à vérifier') + '</div>'
+      + '<div class="pm-ligne-info">Fermeture légale : ' + esc(fermeTexte(r)) + '</div>'
       + (alerte(r) ? '<div class="pm-ligne-info" style="color:var(--accent)">⚠ Vérifie impérativement les interdictions de capture et de détention.</div>' : '')
-      + '<div class="pm-ligne-info">' + liens + '</div></div>';
+      + '<div class="pm-ligne-info">' + liens + '</div>'
+      + (P && P.profil(slug(r[0])) ? (P.cible() === slug(r[0])
+          ? '<button type="button" class="pm-viser" disabled>✓ Espèce visée : score et créneau plus haut</button>'
+          : '<button type="button" class="pm-viser" data-cible="' + slug(r[0]) + '">🎯 Viser cette espèce : score et créneau</button>') : '')
+      + '</div>';
   }
   function dessiner(garder) {
     var ancienne = sec.querySelector('.pm-ligne'), scrollAvant = (garder && ancienne) ? ancienne.scrollLeft : 0;
@@ -1180,8 +1684,7 @@ var liens = GROUPES_MER[r[2]] ? 'Réglementation maritime : à vérifier selon l
         }).join('') + '</div>'
       + '<div class="pm-chips">' + Object.keys(SOUS_GROUPES[milieu]).map(function (g) {
           return '<button type="button" class="pm-chip" data-g="' + g + '" aria-pressed="' + (g === groupe) + '">' + SOUS_GROUPES[milieu][g] + '</button>';
-        }).join('') + '</div>'
-      + '<div class="pm-graph" id="peche-graph"' + (milieu === 'mer' ? ' hidden' : '') + '></div>';
+        }).join('') + '</div>';
     if (!tab.length) html += '<div class="etat">Aucune espèce listée ce mois-ci pour ce groupe.</div>';
     else html += '<div class="pm-ligne">' + tab.map(function (r) {
       var i = liste.indexOf(r), tag = alerte(r) ? '⚠ à vérifier' : statut(r);
@@ -1192,29 +1695,39 @@ var liens = GROUPES_MER[r[2]] ? 'Réglementation maritime : à vérifier selon l
     if (choisi !== null && liste[choisi]) html += detail(liste[choisi]);
     html += '<p class="pm-avert">Saison biologique indicative, pas une autorisation de pêche. Vérifie les fermetures, tailles minimales et règles de ton cours d\'eau avant de partir.</p>';
     sec.innerHTML = html;
-    if (window.dessinerPecheGraph) window.dessinerPecheGraph();    var nouvelle = sec.querySelector('.pm-ligne');
-    if (nouvelle) nouvelle.scrollLeft = scrollAvant;  }
+    var nouvelle = sec.querySelector('.pm-ligne');
+    if (nouvelle) nouvelle.scrollLeft = scrollAvant;
+  }
   sec.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button') : null;
     if (!b) return;
     if (b.getAttribute('data-act') === 'prec') { mois = (mois + 11) % 12; choisi = null; }
     else if (b.getAttribute('data-act') === 'suiv') { mois = (mois + 1) % 12; choisi = null; }
     else if (b.getAttribute('data-m')) { milieu = b.getAttribute('data-m'); groupe = 'tous'; choisi = null; }
-    else if (b.getAttribute('data-g')) {
-      groupe = b.getAttribute('data-g'); choisi = null;
-      if (milieu === 'douce' && groupe !== 'tous') document.dispatchEvent(new CustomEvent('b88-groupe-chip', { detail: groupe }));
-    }    else if (b.getAttribute('data-i') !== null) { var i = Number(b.getAttribute('data-i')); choisi = (choisi === i) ? null : i; }
+    else if (b.getAttribute('data-g')) { groupe = b.getAttribute('data-g'); choisi = null; }
+    else if (b.getAttribute('data-i') !== null) { var i = Number(b.getAttribute('data-i')); choisi = (choisi === i) ? null : i; }
     else return;
     dessiner(b.getAttribute('data-i') !== null);
   });
-    document.addEventListener('b88-groupe-hero', function (e) {
-    if (milieu !== 'douce' || groupe === 'tous' || !liste.length) return;
-    groupe = e.detail; choisi = null; dessiner();
+  function prevenir() { if (P) P.especes(liste, INFOS); }
+  document.addEventListener('b88-cible', function () { if (choisi !== null) dessiner(true); });
+  B88.chargerAvecCache({
+    cle: 'b88-especes-infos-v1',
+    url: 'especes-infos.json',
+    valide: function (d) { return !!(d && d.especes && typeof d.especes === 'object'); },
+    afficher: function (d) { INFOS = d.especes; if (liste.length) dessiner(); prevenir(); },
+    messageErreur: function () {}
   });
-  fetch('poissons.json', { cache: 'no-cache' })
-    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(function (d) { liste = d.especes || []; dessiner(); })
-    .catch(function (e) { sec.innerHTML = '<div class="etat">Liste des espèces indisponible (poissons.json : ' + esc(e.message) + ').</div>'; });
+  // Cache local « stale-while-revalidate » : affichage immédiat dès la 2e visite.
+  B88.chargerAvecCache({
+    cle: 'b88-poissons-v1',
+    url: 'poissons.json',
+    valide: function (d) { return !!(d && Array.isArray(d.especes)); },
+    afficher: function (d) { liste = d.especes || []; dessiner(); prevenir(); },
+    messageErreur: function (affiche) {
+      if (!affiche) sec.innerHTML = '<div class="etat">Liste des espèces indisponible.</div>';
+    }
+  });
 })();
 </script>
 </body>

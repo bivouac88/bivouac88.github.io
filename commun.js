@@ -3,6 +3,11 @@
 (function () {
   'use strict';
 
+  // ---- Adresse de l'API (Google Apps Script) : UNIQUE endroit à modifier ----
+  // resume.html, etapes.html et stats.html la récupèrent via B88.API.
+  // trace.html garde sa propre copie : elle ne charge pas commun.js (page
+  // volontairement minimale, sans menu ni pied de page).
+  var API_URL = 'https://script.google.com/macros/s/AKfycbyptX2-OXsxh8yXqk9Hi_ygvcxP1_4vD0AT-KzZPcTFzR9AfEKHbQnBvgi3Pvw5a-LL/exec';
   // ---- Lien de la cagnotte : UNIQUE endroit à modifier ----
   // Les liens <a data-don> de toutes les pages reçoivent cette adresse.
   var DON_URL = 'https://www.leetchi.com/fr/c/bivouac88-4670104';
@@ -13,6 +18,117 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+  // Un payload d'étapes reçu de l'API ressemble-t-il à ce qu'on attend ? (resume.html,
+  // etapes.html, stats.html partagent exactement cette vérification avant de l'utiliser)
+  function donneesValides(d) {
+    return !!d && typeof d === 'object' && !d.erreur && !!d.totaux && Array.isArray(d.etapes);
+  }
+  // Formats de nombres français, partagés par resume.html/etapes.html/stats.html
+  function fmt(n) { return Number(n || 0).toLocaleString('fr-FR'); }
+  function fmtDec(n, d) {
+    d = (d !== undefined) ? d : 1;
+    return Number(n || 0).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  // Anime un nombre de 0 à sa valeur finale (ou l'affiche directement si
+  // mouvement réduit). Partagé par resume.html/stats.html.
+  function compteur(el, val, suffixe, duree) {
+    var reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduit || !el) { if (el) el.textContent = fmt(val) + (suffixe || ''); return; }
+    var depart = null;
+    function pas(horodatage) {
+      if (!depart) depart = horodatage;
+      var p = Math.min(1, (horodatage - depart) / (duree || 1100));
+      var ease = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(val * ease)) + (suffixe || '');
+      if (p < 1) requestAnimationFrame(pas);
+    }
+    requestAnimationFrame(pas);
+  }
+  // Lit un temps écrit "5 h 42", "4 h 07", "4h30" ou "4:30" en minutes.
+  // Partagé par resume.html/stats.html.
+  function parseMinutes(str) {
+    if (!str) return 0;
+    var m = String(str).match(/(\d+)\s*(?:h|:)\s*(\d+)?/i);
+    if (m) return (parseInt(m[1], 10) || 0) * 60 + (parseInt(m[2], 10) || 0);
+    var num = parseFloat(str);
+    return isNaN(num) ? 0 : Math.round(num * 60);
+  }
+  // Charge des données JSON avec cache local « stale-while-revalidate » : affiche
+  // immédiatement la dernière version connue (si elle est valide), puis va chercher la
+  // version à jour en tâche de fond et ne redessine que si le texte a changé. Partagé par
+  // resume.html/etapes.html/stats.html, qui utilisent la MÊME clé de cache : naviguer de
+  // l'une à l'autre profite déjà du cache rempli par la première page visitée.
+  //   opts.cle           : clé localStorage
+  //   opts.url           : URL à charger (texte, parsé en JSON ensuite)
+  //   opts.valide(d)      : les données ont-elles la forme attendue ?
+  //   opts.afficher(d, estCache) : appelé pour dessiner les données (une fois pour la
+  //                         version en cache si elle existe, puis à nouveau pour la
+  //                         version fraîche si le texte a changé)
+  //   opts.messageErreur(affiche) : appelé si le chargement réseau échoue ; `affiche`
+  //                         indique si une version en cache a pu être montrée malgré tout
+  //   opts.sansDonnees()  : optionnel, appelé seulement si le réseau échoue ET qu'aucune
+  //                         version en cache n'existait
+  //   opts.verifTaille(txt) : optionnel, garde-fou appelé sur le texte brut avant de le
+  //                         parser ; renvoyer false fait échouer le chargement comme une
+  //                         erreur réseau (ex. résume.html refuse une réponse > 2 Mo)
+  function chargerAvecCache(opts) {
+    var affiche = null;
+    try {
+      var brut = localStorage.getItem(opts.cle);
+      if (brut) {
+        var c = JSON.parse(brut);
+        if (opts.valide(c)) { opts.afficher(c, true); affiche = brut; }
+      }
+    } catch (e) { affiche = null; }
+
+    fetch(opts.url)
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); })
+      .then(function (txt) {
+        if (opts.verifTaille && !opts.verifTaille(txt)) throw new Error('taille');
+        var d = JSON.parse(txt);
+        if (!opts.valide(d)) throw new Error('format');
+        try { localStorage.setItem(opts.cle, txt); } catch (e) {}
+        if (txt !== affiche) opts.afficher(d, false);
+      })
+      .catch(function () {
+        opts.messageErreur(!!affiche);
+        if (!affiche && opts.sansDonnees) opts.sansDonnees();
+      });
+  }
+  // Crée un activateur de révélation au scroll pour les éléments .reveal : observe une
+  // racine donnée et leur ajoute .in-vue dès qu'ils entrent dans la zone visible (ou
+  // immédiatement si mouvement réduit / pas d'IntersectionObserver). L'activateur
+  // retourné peut être appelé une seule fois sur tout le document (resume.html,
+  // stats.html) ou réutilisé à chaque nouveau rendu (etapes.html, qui réaffiche sa
+  // liste d'étapes au fur et à mesure que les données arrivent).
+  // Partagé par resume.html/etapes.html/stats.html.
+  function creerRevelateur(options) {
+    var reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var observateur = (!reduit && 'IntersectionObserver' in window)
+      ? new IntersectionObserver(function (entrees) {
+          entrees.forEach(function (ent) {
+            if (ent.isIntersecting) { ent.target.classList.add('in-vue'); observateur.unobserve(ent.target); }
+          });
+        }, options || { threshold: .1 })
+      : null;
+    return function (racine) {
+      var liste = (racine || document).querySelectorAll('.reveal');
+      if (observateur) liste.forEach(function (el) { observateur.observe(el); });
+      else liste.forEach(function (el) { el.classList.add('in-vue'); });
+    };
+  }
+  // Émoji résumant des conditions météo, partagé par etapes.html/stats.html
+  function iconeMeteo(conditions) {
+    var c = (conditions && conditions[0]) || '';
+    if (/dégagé/i.test(c)) return '☀️';
+    if (/peu nuageux/i.test(c)) return '🌤️';
+    if (/nuageux|couvert/i.test(c)) return '☁️';
+    if (/orage/i.test(c)) return '⛈️';
+    if (/neige/i.test(c)) return '❄️';
+    if (/brouillard|brume/i.test(c)) return '🌫️';
+    if (/pluie|averse/i.test(c)) return '🌧️';
+    return '🌡️';
   }
 function b88Cache(cle, fetcher, callback) {
   try {
@@ -132,12 +248,28 @@ accepter.focus();
   });
 }
 
+// Version du site : c'est la seule ligne à changer, elle s'affiche dans
+// le pied de page de toutes les pages.
+var VERSION = 'v1.1';
+
 window.B88 = Object.freeze({
+  API: API_URL,
+  VERSION: VERSION,
   DON_URL: DON_URL,
   racine: dossier,
   esc: esc,
   cache: b88Cache,
-  geo: b88Geo
+  geo: b88Geo,
+  donneesValides: donneesValides,
+  fmt: fmt,
+  fmtDec: fmtDec,
+  iconeMeteo: iconeMeteo,
+  compteur: compteur,
+  parseMinutes: parseMinutes,
+  creerRevelateur: creerRevelateur,
+  chargerAvecCache: chargerAvecCache,
+  // Bouton Partager : utilisé par l'en-tête commun et par le hub (index.html)
+  partager: partager
 });
 
    
@@ -288,7 +420,7 @@ if (/Instagram/.test(navigator.userAgent)) document.documentElement.classList.ad
     // ---- Liens de don ----    
      document.querySelectorAll('a[data-don]').forEach(lienDon);
     // ---- Menu commun ----
-   if (!document.querySelector('.menu-site') && document.body.dataset.page !== 'test') {
+   if (!document.querySelector('.menu-site') && document.body.dataset.page !== 'hub') {
    var PAGES = [
       { id: 'resume',    nom: 'Résumé',          url: 'resume.html' },
       { id: 'etapes',    nom: 'Étapes',          url: 'etapes.html' },
@@ -360,10 +492,10 @@ if (/Instagram/.test(navigator.userAgent)) document.documentElement.classList.ad
       var f = el('footer', 'pied');
       
 var home = el('a', null, 'Bivouac88');
-home.href = 'https://bivouac88.github.io/resume.html';
+home.href = dossier + 'resume.html';
 
 var marque = el('a');
-marque.href = 'https://bivouac88.github.io/index.html';
+marque.href = dossier + 'index.html';
 
 var logo = document.createElement('img');
 logo.src = dossier + 'images/lost_but_free.webp';
@@ -398,15 +530,38 @@ if (credit) {
 f.appendChild(document.createElement('br'));
 f.appendChild(document.createTextNode('Made with ♥ by Tito'));
 
+// Numéro de version, discret, dans le coin du pied de page
+var version = el('span', 'pied-version', VERSION);
+version.title = 'Version du site';
+f.appendChild(version);
+
       (document.querySelector('main') || document.body).appendChild(f);
+    }
+
+    // ---- Lien d'évitement : première tabulation d'une page ----
+    // Posé en dernier, et en tête du <body>, pour passer devant le menu
+    // commun qui s'insère lui aussi au début de la page. Il n'est visible
+    // qu'au clavier : sans lui, il faut traverser tout le menu avant
+    // d'atteindre le contenu.
+    var principal = document.querySelector('main');
+    if (principal && !document.querySelector('.saut-contenu')) {
+      if (!principal.id) principal.id = 'contenu';
+      if (!principal.hasAttribute('tabindex')) principal.setAttribute('tabindex', '-1');
+      var saut = el('a', 'saut-contenu', 'Aller au contenu');
+      saut.href = '#' + principal.id;
+      document.body.insertBefore(saut, document.body.firstChild);
     }
   });
   // ---- Apparition douce au scroll ----
   document.addEventListener('DOMContentLoaded', function () {
     if (!('IntersectionObserver' in window)) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var CIBLES = '.stat-boite, .stat-secondaire, .carte-stat, .carte-record, .hero, .graphique';
-    if (/etapes/.test(location.pathname)) CIBLES += ', #journal > .etape';
+    // .carte-record et .hero ne correspondent plus à rien dans le HTML actuel
+    // (classes renommées lors d'une refonte) ; #journal > .etape a été retiré
+    // d'ici car ces éléments portent déjà .reveal sur etapes.html et sont gérés
+    // par B88.creerRevelateur — les observer aussi ici les faisait apparaître
+    // deux fois, par deux mécanismes différents.
+    var CIBLES = '.stat-boite, .stat-secondaire, .carte-stat, .graphique';
     var obs = new IntersectionObserver(function (liste) {
       liste.forEach(function (it) {
         if (!it.isIntersecting) return;
@@ -432,4 +587,33 @@ f.appendChild(document.createTextNode('Made with ♥ by Tito'));
       if (!themeChoisi()) appliquer(e.matches ? 'light' : 'dark', false);
     });
   }
+})();
+
+// ---- Hors ligne ----
+// Le service worker (sw.js, à la racine) garde une copie des pages, des
+// bibliothèques et des dernières données reçues : le site s'ouvre même
+// sans réseau. Une pastille discrète prévient qu'on lit des données en cache.
+(function () {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register((window.B88 && B88.racine || '') + 'sw.js').catch(function () {});
+    });
+  }
+  var pastille = null;
+  function etat() {
+    var hors = navigator.onLine === false;
+    document.documentElement.classList.toggle('hors-ligne', hors);
+    if (hors && !pastille && document.body) {
+      pastille = document.createElement('div');
+      pastille.className = 'b88-hors-ligne';
+      pastille.setAttribute('role', 'status');
+      pastille.textContent = 'Hors ligne · dernières données connues';
+      document.body.appendChild(pastille);
+    }
+    if (pastille) pastille.hidden = !hors;
+  }
+  window.addEventListener('online', etat);
+  window.addEventListener('offline', etat);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', etat);
+  else etat();
 })();
