@@ -486,8 +486,12 @@ function afficherJournal(etapes, tout) {
       if (!photoCouverture) html += entete;
       html += '<div class="trajet"><span>' + esc(e.depart) + '</span><i>→</i><span>' + esc(e.arrivee) + '</span></div>';
 
-      // Km / dénivelé / temps : affichés pour les étapes faites ET pour la prochaine uniquement
-      if (e.fait || estProchaine) {
+      // Km / dénivelé / temps : étapes faites, ou prochaine si le serveur les
+      // envoie (il ne le fait plus depuis la refonte : pas de « 0,0 km »).
+      var aDesChiffres = e.km != null && e.km !== '';
+      if (estProchaine && !e.fait && !aDesChiffres) {
+        html += '<div class="meta"><span>Distance et dénivelé dévoilés à l’arrivée</span></div>';
+      } else if (e.fait || estProchaine) {
         html += '<div class="meta">' +
           '<span>' + fmtDec(e.km, 1) + ' km</span>' +
           '<span class="sep">·</span>' +

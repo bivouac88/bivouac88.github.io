@@ -10,7 +10,16 @@ const STOP_WORDS = new Set([
   "ou", "par", "pour", "sa", "se", "ses", "son",
   "sur", "ta", "te", "tes", "toi", "ton", "tu",
   "un", "une", "vos", "votre", "vous", "y", "donc",
-  "car"
+  "car",
+  // Mots de question et auxiliaires : présents partout, ils ne disent
+  // rien du sujet. « on est le combien » ne doit pas attraper « combien
+  // de km ». Les expressions entières (« ça va ») restent reconnues
+  // telles quelles par detectIntent.
+  "combien", "quel", "quelle", "quels", "quelles", "comment",
+  "pourquoi", "quand", "quoi", "qui", "que", "qu", "est", "sont",
+  "avez", "as", "ai", "etes", "es", "suis", "fait", "faites", "peux",
+  "peut", "pouvez", "ca", "cela", "ceci", "c", "j", "l", "d", "n", "s",
+  "deja", "actuellement", "moment", "aujourd", "hui"
 ]);
 
 // Synonymes centralisés.
@@ -57,6 +66,15 @@ const SYNONYMS = {
   ],
   peche: [
     "pecher", "pecheur", "pecheurs"
+  ],
+  solo: [
+    "seul", "seule", "tout seul", "toute seule"
+  ],
+  budget: [
+    "coute", "coutent", "cout", "argent", "prix"
+  ],
+  dejeuner: [
+    "dej", "petit dej"
   ]
 };
 
@@ -95,11 +113,12 @@ export function normalizeText(value = "") {
 }
 
 function normalizeWord(word) {
-  if (!word || word.length <= 3) return word;
-
-  if (SYNONYM_LOOKUP.has(word)) {
+  // Synonymes d'abord : « km » (2 lettres) doit devenir « kilometre ».
+  if (word && SYNONYM_LOOKUP.has(word)) {
     return SYNONYM_LOOKUP.get(word);
   }
+
+  if (!word || word.length <= 3) return word;
 
   if (WORD_EXCEPTIONS.has(word)) {
     return word;
@@ -283,6 +302,11 @@ export function detectIntent(question, intents = []) {
 
       if (!keywordTokens.length) continue;
 
+      // Une expression de plusieurs mots réduite à un seul mot utile
+      // (« parle-moi de toi » → « parle ») ne compte qu'entière : sinon
+      // « parle-moi de Verdun » répondait « qui je suis ».
+      if (keywordTokens.length === 1 && keyword.includes(" ")) continue;
+
       const keywordKey = keywordTokens.join(" ");
       if (processedKeywords.has(keywordKey)) continue;
       processedKeywords.add(keywordKey);
@@ -314,7 +338,10 @@ export function detectIntent(question, intents = []) {
     }
   }
 
-  scores.sort((a, b) => b.score - a.score);
+  // À score égal, la réponse écrite par Tito dans le classeur (plus
+  // précise) passe devant la description générique de knowledge.json.
+  const rang = item => (item.intent.source === "sheet" ? 0 : 1);
+  scores.sort((a, b) => (b.score - a.score) || (rang(a) - rang(b)));
 
   const suggestions = scores.slice(0, 3).map(item => ({
     id: item.intent.id,
@@ -337,12 +364,15 @@ export function detectIntent(question, intents = []) {
   if (
     second &&
     second.score >= 2.5 &&
-    best.score - second.score <= 1.5
+    rang(best) === rang(second) &&
+    // Vraie hésitation seulement : à score presque égal. Avant (écart de
+    // 1,5), « merci » ou « quel vélo » tombaient sur « tu peux préciser ? ».
+    best.score - second.score < 0.5
   ) {
     return {
       intent: null,
       ambiguous: scores
-        .filter(item => item.score >= best.score - 1.5)
+        .filter(item => item.score >= best.score - 0.5)
         .slice(0, 3)
         .map(item => ({
           id: item.intent.id,

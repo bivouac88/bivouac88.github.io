@@ -50,9 +50,25 @@
     return rect.width > 0 && rect.height > 0 ? element : null;
   }
 
+  // Coin du téléphone : là où Niamh se tient par défaut (bas droite).
+  const DOCK_DROITE_PX = 70;
+  const DOCK_BAS_PX = 6;
+
   function resolvePoint(point) {
     if (!point || typeof point !== 'object') {
       return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    }
+
+    // Point calculé à la volée (Niamh automatique : à côté d'un bloc).
+    if (typeof point.calc === 'function') {
+      return point.calc();
+    }
+
+    if (point.dock === true) {
+      return {
+        x: Math.max(DOCK_DROITE_PX, window.innerWidth - DOCK_DROITE_PX),
+        y: DOCK_BAS_PX
+      };
     }
 
     // Zone d'abord, ancien sélecteur ensuite, position d'écran en dernier.
@@ -428,7 +444,13 @@ if (!preview && !reprise && !canRun(scene)) return;
         item => String(item.id) === String(runningScene.id)
       );
 
+      // La visite passe avant tout : une scène de chargement « non
+      // interruptible » (qui tient la pose indéfiniment) ne doit pas
+      // bloquer Niamh pendant la visite.
+      const visitePrioritaire = tourActive && isTourScene(scene);
+
       if (
+        !visitePrioritaire &&
         currentDefinition &&
         currentDefinition.conditions?.interruptible === false
       ) {
@@ -894,20 +916,41 @@ function tryRun(scene) {
     const page = currentPage();
     const device = currentDevice();
 
-    scenes = data.scenes.filter(scene => {
-      return (
-        scene &&
-        scene.enabled === true &&
-        Array.isArray(scene.pages) &&
-        scene.pages.includes(page) &&
-        Array.isArray(scene.devices) &&
-        scene.devices.includes(device)
-      );
-    });
+    const surLaPage = scene => (
+      scene &&
+      scene.enabled === true &&
+      Array.isArray(scene.pages) &&
+      scene.pages.includes(page) &&
+      Array.isArray(scene.devices)
+    );
+
+    scenes = data.scenes.filter(
+      scene => surLaPage(scene) && scene.devices.includes(device)
+    );
+
+    // Téléphone : une scène PC sans équivalent mobile est jouée en
+    // version « coin d'écran » (voir versionMobileAuto). Une vraie scène
+    // mobile, enregistrée avec le même déclencheur, passe devant.
+    if (device === 'mobile') {
+      const declencheursMobiles = new Set(scenes.map(cleDeclencheur));
+
+      data.scenes
+        .filter(scene => (
+          surLaPage(scene) &&
+          scene.devices.includes('pc') &&
+          !scene.devices.includes('mobile') &&
+          // La visite sur téléphone est confiée à Niamh automatique.
+          !isTourScene(scene) &&
+          !declencheursMobiles.has(cleDeclencheur(scene))
+        ))
+        .forEach(scene => scenes.push(versionMobileAuto(scene)));
+    }
 
     scenes.sort((a, b) => {
       return (Number(b.priority) || 0) - (Number(a.priority) || 0);
     });
+
+    installerNiamhAuto();
 
 const attachAll = () => {
   scenes.forEach(attachTrigger);
@@ -919,6 +962,12 @@ const attachAll = () => {
   // Rejoue l'étape actuelle pour que Niamh adopte la bonne pose.
   if (tourActive && etatVisite.step) {
     document.dispatchEvent(new CustomEvent(etatVisite.step));
+
+    if (etatVisite.detail && etatVisite.detail.nom === etatVisite.step) {
+      document.dispatchEvent(new CustomEvent('b88:visite-etape', {
+        detail: etatVisite.detail
+      }));
+    }
   }
   console.info(
     `[scene-reader] ${scenes.length} scène(s) chargée(s) pour "${page}" / "${device}".`
@@ -935,6 +984,245 @@ const attachAll = () => {
         once: true
       });
     }
+  }
+
+  // ---------------------------------------------------------------
+  // NIAMH AUTOMATIQUE : VISITE ET COIN DE REPOS
+  // ---------------------------------------------------------------
+  //
+  // Sans aucune scène enregistrée, Niamh :
+  // - accompagne la visite guidée de chaque page (signal
+  //   « b88:visite-etape » de tour.js) : sur PC elle se tient à côté du
+  //   bloc présenté, sur téléphone elle se tient sur la carte de la visite ;
+  // - se pose ensuite dans le coin en bas à droite, prête à être
+  //   interrogée (au chargement et à la fin de la visite).
+  // Une scène enregistrée pour la même page, le même appareil et le même
+  // déclencheur passe toujours devant.
+
+  // Taille mesurée sur PC (environ 275 px de haut) ; character.js la
+  // réduit sur téléphone (window.characterScale).
+  const echelleNiamh = () => Number(window.characterScale) || 1;
+  const HAUTEUR_PC_PX = 290;
+  const DEMI_LARGEUR_PC_PX = 45;
+  const MARGE_PX = 12;
+  const hauteurNiamh = () => HAUTEUR_PC_PX * echelleNiamh();
+  const demiLargeur = () => DEMI_LARGEUR_PC_PX * echelleNiamh();
+
+  const POSES_VISITE = ['Classique_Pose', 'Reaching Out', 'Pose cool', 'Debout mains dos'];
+  const POSE_REPOS = 'Standing';
+
+  let niamhAutoInstallee = false;
+
+  function aUneSceneEnregistree(type, eventName) {
+    return scenes.some(scene => {
+      const t = scene.trigger || {};
+      return !scene.autoMobile
+        && !scene.autoNiamh
+        && t.type === type
+        && (eventName === undefined || t.eventName === eventName);
+    });
+  }
+
+  function borner(v, min, max) {
+    return Math.min(Math.max(v, min), Math.max(min, max));
+  }
+
+  // Coordonnées du moteur : x depuis la gauche, y depuis le BAS de l'écran
+  // (position des pieds). Les rectangles DOM ont leur y depuis le haut.
+  function versMoteur(x, piedsDepuisHaut) {
+    return { x, y: window.innerHeight - piedsDepuisHaut };
+  }
+
+  function rectCarte(carte) {
+    const el = carte && carte.isConnected ? carte : document.querySelector('.b88-tour-card');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 ? r : null;
+  }
+
+  // Sur la carte de la visite, côté droit : visible sans rien cacher.
+  function surLaCarte(c) {
+    return versMoteur(
+      borner(c.right - demiLargeur() - MARGE_PX, demiLargeur(), window.innerWidth - demiLargeur()),
+      Math.max(hauteurNiamh(), c.top + 4)
+    );
+  }
+
+  function placementVisite(cibles, carte) {
+    const L = window.innerWidth;
+    const H = window.innerHeight;
+    const c = rectCarte(carte);
+    const telephone = currentDevice() === 'mobile';
+
+    const cible = (cibles || [])
+      .filter(el => el && el.isConnected)
+      .map(el => el.getBoundingClientRect())
+      .find(r => r.width > 0 && r.height > 0);
+
+    if (telephone || !cible) {
+      if (c) {
+        // PC sans bloc : debout à côté de la carte, sinon dessus.
+        if (!telephone && c.right + 2 * demiLargeur() + MARGE_PX < L) {
+          return versMoteur(c.right + demiLargeur() + MARGE_PX, H - DOCK_BAS_PX);
+        }
+        return surLaCarte(c);
+      }
+      return { x: L - DOCK_DROITE_PX, y: DOCK_BAS_PX };
+    }
+
+    // PC : à gauche du bloc s'il y a la place, sinon à droite, sinon
+    // contre son bord droit, à l'intérieur.
+    const place = 2 * demiLargeur() + MARGE_PX;
+    let x;
+    let piedsVoulus = cible.bottom;
+    if (cible.left >= place) x = cible.left - demiLargeur() - MARGE_PX;
+    else if (L - cible.right >= place) x = cible.right + demiLargeur() + MARGE_PX;
+    else {
+      // Bloc pleine largeur : perchée sur son bord haut, côté droit,
+      // pour ne rien cacher. Faute de place au-dessus, contre son bas.
+      x = cible.right - demiLargeur() - MARGE_PX;
+      if (cible.top >= hauteurNiamh()) piedsVoulus = cible.top;
+    }
+
+    // La tête reste toujours à l'écran.
+    let pieds = borner(piedsVoulus, hauteurNiamh(), H - DOCK_BAS_PX);
+
+    // Jamais derrière la carte de la visite : elle monte dessus, ou
+    // se décale à côté si la carte est trop haute.
+    if (c && x > c.left - demiLargeur() && x < c.right + demiLargeur() && pieds > c.top) {
+      if (c.top + 4 >= hauteurNiamh()) {
+        pieds = c.top + 4;
+      } else if (c.left >= place) {
+        x = c.left - demiLargeur() - MARGE_PX;
+      } else {
+        x = c.right + demiLargeur() + MARGE_PX;
+      }
+    }
+
+    return versMoteur(borner(x, demiLargeur(), L - demiLargeur()), pieds);
+  }
+
+  function sceneAuto(id, eventName, calc, animation) {
+    const scene = {
+      id,
+      name: id,
+      enabled: true,
+      autoNiamh: true,
+      priority: 0,
+      pages: [currentPage()],
+      devices: [currentDevice()],
+      trigger: eventName ? { type: 'event', eventName, delay: 0 } : { type: 'load', delay: 0 },
+      conditions: { frequency: 'always', cooldownSeconds: 0, interruptible: true },
+      points: { A: { calc, mode: 'follow' } },
+      steps: [{
+        animation,
+        at: 'A',
+        duration: null,
+        pause: 0,
+        move: { type: 'instant' },
+        rotation: { x: 0, y: 0, z: 0 },
+        bubble: { x: 0, y: 0 },
+        form: { x: 0, y: 0 }
+      }],
+      end: { action: 'hold', next: null, repeat: 1 }
+    };
+
+    // Présente dans la liste pour que la reprise après le dialogue la
+    // retrouve ; une seule à la fois par identifiant.
+    scenes = scenes.filter(item => String(item.id) !== id);
+    scenes.push(scene);
+    return scene;
+  }
+
+  function niamhAuRepos() {
+    if (tourActive || aUneSceneEnregistree('load')) return;
+
+    runScene(sceneAuto(
+      'auto-repos',
+      null,
+      () => ({ x: Math.max(DOCK_DROITE_PX, window.innerWidth - DOCK_DROITE_PX), y: DOCK_BAS_PX }),
+      POSE_REPOS
+    ));
+  }
+
+  function installerNiamhAuto() {
+    // Au chargement (et à chaque init) : le coin de repos, si la page
+    // n'a pas sa propre scène de chargement.
+    const auChargement = () => setTimeout(niamhAuRepos, 0);
+
+    if (window.characterAnimations && window.characterAnimations.length) {
+      auChargement();
+    } else {
+      document.addEventListener('b88:animations-ready', auChargement, { once: true });
+    }
+
+    if (niamhAutoInstallee) return;
+    niamhAutoInstallee = true;
+
+    document.addEventListener('b88:visite-etape', event => {
+      const d = event.detail || {};
+      if (!d.nom || aUneSceneEnregistree('event', d.nom)) return;
+
+      const dernier = d.index === d.total - 1;
+      const animation = d.index === 0
+        ? 'Happy'
+        : dernier ? 'Thankfull' : POSES_VISITE[(d.index - 1) % POSES_VISITE.length];
+
+      runScene(sceneAuto(
+        'auto-visite',
+        d.nom,
+        () => placementVisite(d.cibles, d.carte),
+        animation
+      ));
+    });
+
+    // Fin ou abandon de la visite : retour au coin (ou à la scène de
+    // chargement enregistrée de la page, rejouée telle quelle).
+    document.addEventListener('b88:tour-end', () => {
+      setTimeout(() => {
+        if (tourActive) return;
+        const chargement = scenes.find(scene =>
+          !scene.autoNiamh && (scene.trigger || {}).type === 'load');
+        if (chargement) runScene(chargement, { reprise: true });
+        else niamhAuRepos();
+      }, 0);
+    });
+  }
+
+  // ---------------------------------------------------------------
+  // VERSION MOBILE AUTOMATIQUE
+  // ---------------------------------------------------------------
+
+  // Deux scènes « se remplacent » si elles partent du même déclencheur.
+  function cleDeclencheur(scene) {
+    const t = scene.trigger || {};
+    return [t.type || '', t.eventName || t.selector || ''].join('|');
+  }
+
+  // Les points PC visent des éléments placés pour un grand écran : sur
+  // téléphone, la mise en page empile tout et ces positions tombent
+  // n'importe où. La version auto garde la chorégraphie (animations,
+  // durées, pauses, orientation, enchaînements) et cale Niamh dans le
+  // coin, sans marche et avec les bulles à leur place par défaut.
+  function versionMobileAuto(scene) {
+    const points = {};
+
+    Object.keys(scene.points || {}).forEach(nom => {
+      points[nom] = { dock: true, mode: 'follow' };
+    });
+
+    return {
+      ...scene,
+      devices: ['mobile'],
+      autoMobile: true,
+      points,
+      steps: (scene.steps || []).map(step => ({
+        ...step,
+        move: { type: 'instant' },
+        bubble: { x: 0, y: 0 },
+        form: { x: 0, y: 0 }
+      }))
+    };
   }
 
   // ---------------------------------------------------------------

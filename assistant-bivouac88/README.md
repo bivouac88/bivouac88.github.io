@@ -5,14 +5,43 @@ abonnement. Trois briques indépendantes :
 
 - **Le personnage** (`js/character.js`) : l'avatar 3D, ses animations, sa
   position et sa zone cliquable. Le modèle est `Assets/Nouvelle_IA.glb`.
-- **Le dialogue** (`js/dialogue.js`, `js/engine.js`, `data/knowledge.json`) :
-  la bulle et le champ de saisie. C'est le seul endroit où Niamh parle.
+- **Le dialogue** (`js/dialogue.js`, `js/engine.js`, `js/knowledge.js`) :
+  la bulle et le champ de saisie. C'est le seul endroit où Niamh parle. Ses
+  réponses viennent de l'API publique (chiffres, position, mot du soir),
+  de `data/bibliotheque.json` (ce qu'elle sait) et de `data/knowledge.json`
+  (rubriques du site, politesse). Voir la section « Niamh » du README
+  principal.
+  **Sa mémoire** (`js/memoire.js`) reste dans le navigateur du visiteur :
+  la conversation le suit de page en page (sessionStorage), son prénom et
+  le nombre de visites restent d'une visite à l'autre (localStorage),
+  « oublie mon prénom » efface tout. Elle salue selon l'heure, propose
+  trois questions par page (`pages.*.suggestions` de la bibliothèque) et
+  sait agir : « emmène-moi à la météo » ouvre la page, « lance la visite »
+  démarre la visite guidée. Elle connaît aussi les records (trajet nommé
+  seulement pour une étape faite), le compte à rebours du départ et les
+  poissons d'eau douce du mois (`peche/poissons.json`).
+  Au retour d'un visiteur, elle dit ce qui a changé depuis son dernier
+  passage (étapes et km, instantané gardé dans `memoire.js`). Elle fait
+  un petit quiz chiffré sur le voyage (`js/quiz.js`, questions tirées des
+  étapes faites). Après 90 s sans rien faire sur une page, elle lance une
+  petite remarque, une seule fois par visite, jamais pendant la visite
+  guidée. Chaque réponse déclenche une animation d'humeur (table
+  `HUMEURS` de `js/dialogue.js` : bisou pour un compliment, colère pour
+  une insulte, pêche pour les poissons…), puis retour à `Standing`.
+  Certaines animations du GLB ont été exportées à 60 images/s et
+  paraissent au ralenti : la table `VITESSE` de `js/character.js` les
+  rejoue deux fois plus vite.
 - **Les scènes** (`js/scene-reader.js`, `js/scenes-v2.json`) : la mise en
   scène muette de l'avatar, pilotée par des déclencheurs.
 
 L'éditeur de scènes (`js/controller.js`) ne se charge qu'après la connexion
 GitHub vérifiée par le Worker Cloudflare (`js/admin-loader.js`), en ajoutant
 `?edit=bivouac88admin` à l'adresse d'une page.
+
+**Le ton de Niamh** (tutoiement, « on » pour le voyage, elfe espiègle et
+un peu cruche) est fixé dans `CHARTE-TON.md` : à relire avant d'écrire une
+réplique, dans le code comme dans la bibliothèque. Banc d'essai : `node assistant-bivouac88/tests/banc-questions.mjs`
+(questions dans `tests/banc-questions.json`).
 
 ## Ce qu'est une scène
 
@@ -23,6 +52,34 @@ orientation, une zone cliquable et la place des champs de dialogue.
 Niamh ne parle jamais pendant une scène. Si le visiteur clique sur elle, le
 dialogue s'ouvre : la scène s'interrompt à l'étape en cours et reprend
 exactement à cette étape quand le visiteur ferme le dialogue.
+
+**Sur téléphone** (moins de 768 px), une scène réglée pour PC seulement
+est jouée en version automatique (`versionMobileAuto` dans
+`scene-reader.js`) : mêmes animations, durées et enchaînements, mais
+Niamh reste dans le coin en bas à droite, sans marche, et les bulles
+gardent leur place par défaut. Une scène enregistrée pour mobile avec le
+même déclencheur (même type, même événement) la remplace.
+
+## Niamh automatique (sans scène enregistrée)
+
+`scene-reader.js` fait vivre Niamh même quand aucune scène n'est prévue :
+
+- **Pendant la visite guidée**, sur chaque page, `tour.js` émet
+  `b88:visite-etape` (blocs présentés, carte de la visite). Sur PC, Niamh
+  se tient à gauche du bloc, sinon à droite, sinon perchée sur son bord
+  haut (bloc pleine largeur), jamais derrière la carte de la visite. Sur
+  téléphone, elle se tient sur la carte de la visite. Poses : `Happy` à la
+  première étape, `Thankfull` à la dernière, et entre les deux
+  `Classique_Pose`, `Reaching Out`, `Pose cool`, `Debout mains dos`.
+- **Au chargement et à la fin de la visite**, elle se pose en bas à droite
+  (`Standing`), prête à être interrogée. Si la page a sa propre scène de
+  chargement, c'est elle qui est rejouée.
+- Une scène enregistrée pour la même page, le même appareil et le même
+  déclencheur (`b88:NsurM`, chargement) passe toujours devant. La visite
+  interrompt une scène de chargement même « non interruptible ».
+
+Les réglages (hauteur de Niamh, marges, poses) sont en tête de la section
+« NIAMH AUTOMATIQUE » de `scene-reader.js`.
 
 ## Zones — le repère à utiliser
 
