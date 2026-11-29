@@ -57,7 +57,7 @@
   const r2 = (value) => Math.round(value * 100) / 100;
 
   const PAGES = [
-    ['test', 'Index'],
+    ['hub', 'Accueil'],
     ['resume', 'Résumé'],
     ['stats', 'Stats'],
     ['etapes', 'Étapes'],
@@ -371,10 +371,41 @@
     }
     return parts.join(' > ');
   }
+  // ---------------------------------------------------------------
+  // Zones : repères posés dans les pages (data-niamh="carte").
+  // Une zone survit aux retouches de mise en page, contrairement à un
+  // sélecteur enregistré du genre « main > div:nth-of-type(6) ».
+  // ---------------------------------------------------------------
+  function zonesDeLaPage() {
+    return [...document.querySelectorAll('[data-niamh]')]
+      .filter((n) => !isIgnored(n))
+      .map((n) => n.dataset.niamh)
+      .filter((nom, i, tous) => nom && tous.indexOf(nom) === i)
+      .sort();
+  }
+  function elementDeZone(nom) {
+    if (!nom) return null;
+    try {
+      return document.querySelector(`[data-niamh="${CSS.escape(nom)}"]`);
+    } catch (e) {
+      return null;
+    }
+  }
+  // La zone d'un élément : la sienne, sinon celle du bloc qui le contient.
+  function zoneDe(node) {
+    const porteur = node && node.closest ? node.closest('[data-niamh]') : null;
+    return porteur && !isIgnored(porteur) ? porteur.dataset.niamh : null;
+  }
+  function libelleZone(nom) {
+    const texte = String(nom || '').replace(/-/g, ' ');
+    return texte.charAt(0).toUpperCase() + texte.slice(1);
+  }
+
   // Position réelle d'un point (même formule que scene-reader.js).
   // Retourne des coordonnées avatar : x depuis la gauche, y depuis le bas.
   function resolvePoint(p) {
-    const el = p.selector ? document.querySelector(p.selector) : null;
+    const el = elementDeZone(p.zone)
+      || (p.selector ? document.querySelector(p.selector) : null);
     if (el) {
       const rect = el.getBoundingClientRect();
       const x = rect.left + (p.ax / 100) * rect.width + (p.offsetX || 0);
@@ -604,19 +635,62 @@
     let target = forcedElement || elementAt(clientX, clientY);
     if (target === document.body || target === document.documentElement) target = null;
     const point = {
+      zone: null,
       selector: null, ax: null, ay: null, offsetX: 0, offsetY: 0,
       mode: pointMode.value,
       fallback: { xPct: r2((pos.x / innerWidth) * 100), yPct: r2((pos.y / innerHeight) * 100) },
     };
-    if (target) {
-      const rect = target.getBoundingClientRect();
+
+    // Si l'endroit visé est dans une zone repérée, on s'accroche à la zone :
+    // elle ne bouge pas quand la page est retouchée.
+    const nomZone = zoneDe(target);
+    const ancre = nomZone ? elementDeZone(nomZone) : target;
+
+    if (ancre) {
+      const rect = ancre.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
-        point.selector = cssPath(target);
+        point.zone = nomZone;
+        point.selector = nomZone ? null : cssPath(ancre);
         point.ax = r2(((clientX - rect.left) / rect.width) * 100);
         point.ay = r2(((clientY - rect.top) / rect.height) * 100);
       }
     }
     return point;
+  }
+
+  // Point posé au centre d'une zone : l'avatar s'y rend, le point s'y accroche.
+  function createPointDansZone(nom) {
+    const cible = elementDeZone(nom);
+    if (!cible) { setStatus(`La zone « ${nom} » n’est pas visible sur cette page.`); return; }
+
+    const rect = cible.getBoundingClientRect();
+    if (!rect.width || !rect.height) {
+      setStatus(`La zone « ${nom} » est masquée sur cette page : impossible d’y poser un point.`);
+      return;
+    }
+
+    const key = nextPointKey();
+    draftPoints[key] = {
+      zone: nom,
+      selector: null,
+      ax: 50,
+      ay: 50,
+      offsetX: 0,
+      offsetY: 0,
+      mode: pointMode.value,
+      fallback: {
+        xPct: r2(((rect.left + rect.width / 2) / innerWidth) * 100),
+        yPct: r2(((innerHeight - (rect.top + rect.height / 2)) / innerHeight) * 100),
+      },
+    };
+
+    activePointKey = key;
+    const pos = resolvePoint(draftPoints[key]);
+    doMove(pos.x, pos.y);
+    refreshPointsUI();
+    stepPoint.value = key;
+    markEditorDirty();
+    setStatus(`Point ${key} posé au centre de la zone « ${libelleZone(nom)} ». Fais glisser l’avatar pour l’ajuster.`);
   }
 
   function createPoint(forcedElement) {
@@ -647,8 +721,20 @@
     keys.forEach((key) => {
       const p = draftPoints[key];
       const item = listItem();
-      const label = el('span', `${key === activePointKey ? '● ' : ''}${key} — ${p.selector || 'écran'} (${p.selector ? (p.mode === 'follow' ? 'suit le scroll' : 'capturé une fois') : 'position fixe'})`);
-      label.title = p.selector || 'position écran uniquement';
+      const ancre = p.zone
+        ? `zone « ${libelleZone(p.zone)} »`
+        : (p.selector || 'écran');
+      const attache = (p.zone || p.selector)
+        ? (p.mode === 'follow' ? 'suit le scroll' : 'capturé une fois')
+        : 'position fixe';
+      const label = el('span', `${key === activePointKey ? '● ' : ''}${key} — ${ancre} (${attache})`);
+      label.title = p.zone
+        ? `Accroché à la zone « ${p.zone} » : la position suit ce bloc même si la page est retouchée.`
+        : (p.selector || 'position écran uniquement');
+      if (!p.zone && p.selector) {
+        label.style.color = '#e58e26';
+        label.title += '\n⚠ Ancien repère, fragile : recrée ce point dans une zone.';
+      }
       const edit = miniButton('↔', '#e58e26', 'Sélectionner ce point et y déplacer l’avatar');
       edit.addEventListener('click', () => {
         activePointKey = key;
@@ -936,8 +1022,13 @@
     editorDirty = false;
     nameInput.value = '';
     priorityInput.value = '0';
-    Object.keys(pageChecks).forEach((k) => { pageChecks[k] = k === 'test'; });
-    Object.keys(deviceChecks).forEach((k) => { deviceChecks[k] = k === 'pc'; });
+    // Par défaut : la page où l'on se trouve, et les deux appareils.
+    // Les points sont accrochés à des zones en pourcentage : une scène
+    // construite sur grand écran vaut aussi sur téléphone, et la plupart
+    // des visiteurs arrivent d'Instagram, donc en mobile.
+    const pageIci = document.body.dataset.page || '';
+    Object.keys(pageChecks).forEach((k) => { pageChecks[k] = k === pageIci; });
+    Object.keys(deviceChecks).forEach((k) => { deviceChecks[k] = true; });
     applyTriggerToUI({ type: 'load', delay: 0 });
     frequency.value = 'always';
     cooldown.value = '0';
@@ -1022,6 +1113,17 @@
     if (!(s.pages || []).length) errors.push(`${label} : aucune page sélectionnée.`);
     if (!(s.devices || []).length) errors.push(`${label} : aucun appareil sélectionné.`);
     if (!Object.keys(s.points || {}).length) errors.push(`${label} : aucun point défini.`);
+
+    // Un point accroché à un chemin CSS enregistré casse dès que la page
+    // est retouchée. Accroché à une zone, il survit.
+    Object.entries(s.points || {}).forEach(([cle, pt]) => {
+      if (!pt || pt.zone) return;
+      if (pt.selector) warnings.push(`${label} : le point ${cle} est accroché à un chemin CSS enregistré (${pt.selector}), fragile. Recrée-le dans une zone.`);
+      else warnings.push(`${label} : le point ${cle} est une position d’écran fixe ; il ne suivra aucun bloc de la page.`);
+    });
+    if ((s.devices || []).length === 1 && s.devices[0] === 'pc') {
+      warnings.push(`${label} : scène réservée au PC. La plupart des visiteurs arrivent d’Instagram, donc en mobile.`);
+    }
 
     const trigger = s.trigger || {};
     if (!TRIGGERS.some(([t]) => t === trigger.type)) errors.push(`${label} : type de déclencheur inconnu.`);
@@ -1291,8 +1393,9 @@
     view.append(field('Priorité (si plusieurs départs concurrents)', priorityInput));
 
     view.append(heading('1. Où et quand ça démarre'));
-    view.append(field('Pages concernées', makeCheckGrid(PAGES, pageChecks, 'test')));
-    view.append(field('Appareils', makeCheckGrid(DEVICES, deviceChecks, 'pc')));
+    view.append(field('Pages concernées', makeCheckGrid(PAGES, pageChecks, document.body.dataset.page || '')));
+    view.append(field('Appareils', makeCheckGrid(DEVICES, deviceChecks, null)));
+    view.append(help('Laisse les deux appareils cochés sauf raison précise : la plupart des visiteurs arrivent d’Instagram, donc en mobile.'));
     view.append(field('Déclencheur', triggerType));
     view.append(triggerHelp);
     view.append(field('Délai avant démarrage (secondes)', triggerDelay));
@@ -1309,7 +1412,26 @@
       button('📌 Créer un point ici', () => createPoint(null)),
       button('🎯 Créer un point sur un élément', () => pickElement((node) => createPoint(node)))
     );
-    view.append(pointActions, pointsHost);
+    view.append(pointActions);
+
+    // Création depuis la liste des zones de la page : le plus sûr, car
+    // une zone ne bouge pas quand la mise en page est retouchée.
+    const noms = zonesDeLaPage();
+    if (noms.length) {
+      const choixZone = select(noms.map((n) => [n, libelleZone(n)]), noms[0]);
+      const ligneZone = el('div');
+      ligneZone.className = 'row';
+      ligneZone.append(
+        choixZone,
+        button('➕ Point dans cette zone', () => createPointDansZone(choixZone.value), 'primary')
+      );
+      view.append(field('Zones repérées sur cette page', ligneZone));
+      view.append(help('Le point se place au centre de la zone, puis tu l’ajustes en faisant glisser l’avatar : il reste accroché à la zone.'));
+    } else {
+      view.append(help('Aucune zone repérée sur cette page. Les points créés ici s’accrocheront à un chemin CSS, plus fragile.'));
+    }
+
+    view.append(pointsHost);
     
     view.append(heading('3. Construire le déroulement'));
     view.append(field('Point où se joue l’étape', stepPoint));
@@ -1360,6 +1482,32 @@
 
     view.append(testStepBtn, addStepBtn);
     view.append(timelineHost);
+
+    // Relecture de la séquence complète avant d'enregistrer : c'est là
+    // qu'on voit si les étapes s'enchaînent vraiment.
+    const relecture = el('div');
+    relecture.className = 'row';
+    relecture.append(
+      button('▶ Rejouer toute la séquence', () => {
+        const brouillon = buildDraftScene();
+        if (!brouillon.steps.length) { setStatus('Ajoute au moins une étape avant de rejouer la séquence.'); return; }
+        if (typeof window.b88PlayScene !== 'function') {
+          setStatus('scene-reader.js (b88PlayScene) n’est pas chargé sur cette page.');
+          return;
+        }
+        // La relecture ne boucle jamais, même si la scène est réglée en boucle.
+        brouillon.end = { ...(brouillon.end || {}), repeat: 1 };
+        window.b88PlayScene(clone(brouillon));
+        setStatus(`Relecture des ${brouillon.steps.length} étape(s) en cours…`);
+      }, 'primary'),
+      button('■ Arrêter', () => {
+        if (typeof window.b88StopScene === 'function') window.b88StopScene();
+        setStatus('Relecture arrêtée.');
+      })
+    );
+    view.append(relecture);
+    view.append(help('La relecture joue le brouillon tel quel, sans l’enregistrer, et ne boucle pas.'));
+
     view.append(stepsHost);
 
     view.append(heading('4. Fin du scénario'));
@@ -1411,6 +1559,30 @@
     view.replaceChildren();
     view.append(heading('Vérification du JSON v2'));
     const result = validate();
+
+    // Couverture : quelles pages ont des scènes, et sur quel appareil.
+    // C'est le point aveugle le plus courant : tout est fait sur PC et
+    // le mobile reste vide alors que la plupart des visiteurs sont dessus.
+    const couverture = el('div');
+    couverture.append(heading('Couverture par page'));
+    PAGES.forEach(([id, nom]) => {
+      const pourPage = scenes.filter((sc) => sc.enabled !== false && (sc.pages || []).includes(id));
+      const surPC = pourPage.filter((sc) => (sc.devices || []).includes('pc')).length;
+      const surMobile = pourPage.filter((sc) => (sc.devices || []).includes('mobile')).length;
+      const ligne = listItem();
+      const etat = (surPC || surMobile)
+        ? `PC : ${surPC} · Mobile : ${surMobile}`
+        : 'aucune scène';
+      const texte = el('span', `${nom} — ${etat}`);
+      if (!surPC && !surMobile) texte.style.color = '#9c907b';
+      else if (!surMobile) texte.style.color = '#e9bd7c';
+      else texte.style.color = '#9fe3b4';
+      ligne.append(texte);
+      couverture.append(ligne);
+    });
+    view.append(couverture);
+
+    view.append(heading('Erreurs et avertissements'));
 
     const summary = el('div');
     summary.className = 'row';

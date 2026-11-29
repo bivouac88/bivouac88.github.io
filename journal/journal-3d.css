@@ -12,7 +12,8 @@
 [data-theme="light"] .lampe { opacity: 0.45; }
 .poussiere { z-index: 4; }
 
-@media (min-width: 1100px) {
+/* Le livre existe à toutes les tailles : ces règles aussi.
+   (Avant, elles étaient réservées aux grands écrans.) */
   /* Courbure : ombre dans le creux, reflet sur le dos de la page qui se soulève (intensité = --lum, pilotée par le script du livre) */
   .livre .face.d::after {
     background: linear-gradient(90deg, rgba(20, 10, 0, 0.6) 0%, rgba(20, 10, 0, 0.12) 28%, rgba(255, 246, 225, 0.38) 54%, transparent 80%);
@@ -35,4 +36,3 @@
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 88%);
     mask-image: linear-gradient(to bottom, transparent, #000 88%);
   }
-}
