@@ -170,6 +170,10 @@ async function initDialogue(character) {
     dialogue.classList.add("active");
     choices.replaceChildren();
 
+    // Niamh ne parle pas pendant ses animations : dès que le visiteur
+    // ouvre le dialogue, la scène en cours s'arrête (scene-reader.js).
+    document.dispatchEvent(new CustomEvent("b88:dialogue-open"));
+
     if (!engine) {
       showBubble(
         "Oups... Mon cerveau est encore dans mes sacoches. Réessaie dans un instant !"

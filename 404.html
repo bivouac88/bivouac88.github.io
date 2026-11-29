@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e58e26">
+<title>Page introuvable · Bivouac88</title>
+<!-- Page autonome : elle peut être servie à n'importe quelle profondeur
+     d'URL, donc elle n'a ni feuille de style ni script externes. -->
+<style>
+  :root {
+    --fond: #241810;
+    --papier: #ded2bd;
+    --accent: #e58e26;
+    --trait: #3a2b1e;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    background:
+      radial-gradient(ellipse at 50% 0%, #38281b 0%, transparent 62%),
+      repeating-linear-gradient(92deg, #251a11 0 7px, #2a1d13 7px 15px),
+      var(--fond);
+    color: var(--papier);
+    font-family: var(--mono);
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    width: min(540px, 100%);
+    text-align: center;
+  }
+  .boussole {
+    width: clamp(92px, 26vw, 132px);
+    height: auto;
+    margin-bottom: 22px;
+    opacity: 0.55;
+  }
+  .code {
+    margin: 0;
+    font-size: clamp(54px, 15vw, 86px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+  h1 {
+    margin: 14px 0 0;
+    font-size: clamp(15px, 3.4vw, 18px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  p {
+    margin: 16px auto 0;
+    max-width: 38ch;
+    font-size: clamp(12.5px, 2.6vw, 13.5px);
+    line-height: 1.8;
+    letter-spacing: 0.04em;
+    opacity: 0.78;
+  }
+  .liens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 30px;
+  }
+  .liens a {
+    padding: 10px 18px;
+    border: 1px solid var(--trait);
+    border-radius: 999px;
+    color: var(--papier);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .liens a:hover, .liens a:focus-visible {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: rgba(229, 142, 38, 0.1);
+  }
+  .liens a.premier {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #1b1208;
+  }
+  .liens a.premier:hover, .liens a.premier:focus-visible {
+    background: #f0a344;
+    border-color: #f0a344;
+    color: #1b1208;
+  }
+  .pied {
+    max-width: none;
+    margin-top: 34px;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    opacity: 0.34;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .liens a { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <main>
+    <svg class="boussole" viewBox="0 0 120 120" fill="none" stroke="#e58e26" stroke-width="1.4" aria-hidden="true">
+      <circle cx="60" cy="60" r="50"/>
+      <circle cx="60" cy="60" r="40"/>
+      <path d="M60 4V17 M60 103V116 M4 60H17 M103 60H116"/>
+      <path d="M60 22L70 60L60 98L50 60Z"/>
+      <circle cx="60" cy="60" r="4"/>
+    </svg>
+    <p class="code">404</p>
+    <h1>Hors de la trace</h1>
+    <p>Cette page n'existe pas, ou plus. Ça arrive, même avec une bonne carte.</p>
+    <div class="liens">
+      <a class="premier" id="lien-accueil" href="/">Retour à l'accueil</a>
+      <a id="lien-resume" href="/resume.html">Suivi en direct</a>
+      <a id="lien-journal" href="/journal.html">Journal de bord</a>
+    </div>
+    <p class="pied">BIVOUAC88 · TOUR D'EUROPE À VÉLO</p>
+  </main>
+<script>
+  /* GitHub Pages sert ce fichier pour n'importe quelle URL introuvable.
+     Sur le dépôt de développement, le site vit dans un sous-dossier :
+     on recale les liens pour ne pas renvoyer vers la racine du domaine. */
+  (function () {
+    var DEV = '/bivouac88-claude/';
+    var base = location.pathname.indexOf(DEV) === 0 ? DEV : '/';
+    if (base === '/') return;
+    document.getElementById('lien-accueil').href = base;
+    document.getElementById('lien-resume').href = base + 'resume.html';
+    document.getElementById('lien-journal').href = base + 'journal.html';
+  })();
+</script>
+</body>
+</html>

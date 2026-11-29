@@ -3,20 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- CSP : mêmes règles que l'accueil, plus cdnjs (Leaflet et markercluster). Si Leaflet est un jour copié dans le dossier, retirer cdnjs. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://cdnjs.cloudflare.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org; connect-src 'self' https://bivouac88-auth.antonista04.workers.dev https://cdn.jsdelivr.net https://www.gstatic.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; connect-src 'self' https://bivouac88-auth.antonista04.workers.dev https://cdn.jsdelivr.net https://www.gstatic.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="robots" content="noindex, nofollow">
-<title>Bivouac88 • Points d'Intérêt</title>
+<!-- Page outil : utile depuis le menu, sans intérêt dans un moteur de
+     recherche. On la garde hors de l'index, mais ses liens restent suivis. -->
+<meta name="robots" content="noindex">
+<title>Points d'intérêt · Bivouac88</title>
 <link rel="icon" href="images/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16x16.png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#e58e26">
 <script src="commun.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
+<link rel="stylesheet" href="lib/leaflet.min.css">
+<link rel="stylesheet" href="lib/MarkerCluster.min.css">
+<link rel="stylesheet" href="lib/MarkerCluster.Default.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -24,178 +26,286 @@
 :root { --largeur: 1700px; }
 main { padding-bottom: 80px; }
 @media (min-width: 768px) { main { padding: 14px 20px 8px; } }
-@media (max-width: 600px) { main { padding: 14px 12px 64px; } }
+@media (max-width: 767px) { main { padding: 14px 12px 64px; } }
 
-/* En-tête : identique à l'accueil */
-.ligne-haut { display: block; padding-right: 0; margin-bottom: 0; }
-.marque { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 12px; padding-right: 52px; }
-.marque small { font: 400 12px var(--mono); color: var(--discret); letter-spacing: .04em; margin-left: 6px; white-space: nowrap; }
-@media (min-width: 900px) {
-  .ligne-haut { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 12px; padding-right: 52px; min-height: 56px; }
-  .ligne-haut .marque { margin-bottom: 0; padding-right: 0; flex-shrink: 0; }
-  .bouton-theme { top: 18px; }
-}
-@media (max-width: 600px) {
-  .marque small { white-space: normal; flex: 1 1 100%; margin-left: 0; }
-  .bouton-theme { top: 14px; right: 12px; }
-}
-.pied { margin-top: 14px; padding-bottom: 6px; }
-.pied a { color: inherit; text-decoration: none; }
-
-.intro { margin: 0 0 12px; font: 400 12px var(--mono); color: var(--discret); line-height: 1.5; }
+.intro { margin: 0; font: 400 12px var(--mono); color: var(--discret); line-height: 1.5; }
 .erreur { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--trait); border-radius: 10px; color: var(--discret); font: 400 12px var(--mono); }
 
-/* Disposition */
-#app { display: flex; gap: 12px; }
-#panneau {
-  width: 310px; flex: none; height: 76vh; min-height: 420px; display: flex; flex-direction: column;
-  background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 10px;
-}
+.ligne-haut { margin-bottom: 4px; }
+.titre-page { margin-bottom: 2px; }
+.sous-titre-page { margin: 0 0 16px; font-variant-numeric: tabular-nums; }
 
-/* Fallback si pas de rangee-recherche (ancien HTML) */
+/* ================= Carte plein cadre + panneau flottant ================= */
+#app {
+  position: relative;
+  height: 84vh; height: 84dvh; min-height: 560px;
+  border-radius: 20px; overflow: hidden;
+  border: 1px solid var(--trait);
+  box-shadow: 0 18px 50px rgba(0,0,0,.22);
+  background: var(--fond-carte-leaflet);
+}
+#cadre { position: absolute; inset: 0; }
+#carte { position: absolute; inset: 0; background: var(--fond-carte-leaflet); z-index: 1; }
+.leaflet-tile-pane { filter: var(--filtre-tuiles); transition: filter .3s ease; }
+.leaflet-container { background: var(--fond-carte-leaflet); font-family: var(--mono); }
+#cadre.plein { position: fixed; inset: 0; z-index: 9999; border-radius: 0; }
+#app:has(#cadre.plein) { position: static; height: auto; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
+
+/* ---- Panneau flottant : vraie carte "poste de pilotage" posée sur la carte ---- */
+#panneau {
+  position: absolute; z-index: 1200; top: 16px; left: 16px; bottom: 16px;
+  width: 320px; max-width: calc(100% - 32px);
+  display: flex; flex-direction: column; overflow: hidden;
+  background: color-mix(in srgb, var(--carte) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  border: 1px solid var(--trait); border-radius: 18px;
+  box-shadow: 0 16px 44px rgba(0,0,0,.3);
+  transition: max-height .3s cubic-bezier(.16,1,.3,1), height .3s cubic-bezier(.16,1,.3,1);
+}
+.panneau-entete {
+  display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px; flex: none;
+  border-bottom: 1px solid var(--trait-subtil);
+}
+.panneau-entete .ic-filtre { width: 17px; height: 17px; color: var(--accent); flex: none; }
+.panneau-entete strong { font: 600 13px var(--serif); color: var(--papier); flex: 1; }
+.panneau-entete .pastille-nb {
+  font: 600 11px var(--mono); color: var(--accent); background: var(--accent-fond);
+  border: 1px solid var(--accent-trait); border-radius: 999px; padding: 2px 8px; flex: none;
+}
+#panneau-toggle {
+  flex: none; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+  background: none; border: 1px solid var(--trait); border-radius: 8px; color: var(--discret); cursor: pointer;
+  transition: transform .3s cubic-bezier(.16,1,.3,1), color .15s ease, border-color .15s ease;
+}
+#panneau-toggle:hover { color: var(--accent); border-color: var(--accent-trait); }
+#panneau-toggle svg { width: 13px; height: 13px; }
+#panneau.replie #panneau-toggle svg { transform: rotate(-90deg); }
+#panneau.replie .panneau-corps { display: none; }
+#panneau.replie { bottom: auto; }
+
+.panneau-corps { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 12px 14px 14px; overflow: hidden; }
+
 .champ-recherche { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
+.champ-recherche svg.ic-recherche { position: absolute; left: 10px; width: 15px; height: 15px; color: var(--discret); pointer-events: none; }
 .rangee input[type=search] {
-  flex: 1; min-width: 0; padding: 6px 26px 6px 8px;
+  flex: 1; min-width: 0; padding: 9px 30px 9px 32px;
   background: var(--fond); color: var(--papier);
-  border: 1px solid var(--trait); border-radius: 8px;
-  font: 400 12px var(--mono);
+  border: 1px solid var(--trait); border-radius: 10px;
+  font: 400 13px var(--mono); transition: border-color .15s ease, box-shadow .15s ease;
 }
 .rangee input[type=search]::placeholder { color: var(--discret); }
-.rangee input[type=search]:focus { border-color: var(--accent-trait); outline: none; }
+.rangee input[type=search]:focus { border-color: var(--accent-trait); outline: none; box-shadow: 0 0 0 3px var(--accent-fond); }
 .rangee input[type=search]::-webkit-search-cancel-button { display: none; }
 #effacer-recherche {
-  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
-  width: 18px; height: 18px; display: flex; align-items: center; justify-content: center;
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
   background: none; border: 0; border-radius: 50%; color: var(--discret);
-  font-size: 14px; line-height: 1; cursor: pointer; padding: 0;
+  font-size: 15px; line-height: 1; cursor: pointer; padding: 0; transition: color .15s ease, background-color .15s ease;
 }
 #effacer-recherche:hover { color: var(--accent); background: var(--carte-hover); }
 #effacer-recherche:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.rangee { display: flex; gap: 6px; margin: 2px 0 4px; }
+.rangee { display: flex; gap: 7px; margin: 0 0 9px; flex: none; }
 .rangee button {
-  flex: 1; padding: 5px; font: 500 11px var(--mono); letter-spacing: 0.04em;
-  color: var(--papier-doux); background: none;
-  border: 1px solid var(--trait); border-radius: 8px; cursor: pointer;
-  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+  flex: 1; padding: 8px 6px; font: 500 11px var(--mono); letter-spacing: 0.04em;
+  color: var(--papier-doux); background: var(--fond);
+  border: 1px solid var(--trait); border-radius: 9px; cursor: pointer;
+  transition: color .15s ease, border-color .15s ease, background-color .15s ease, transform .15s ease;
 }
-.rangee button:hover { color: var(--accent); border-color: var(--accent-trait); background: var(--carte-hover); }
+.rangee button:hover { color: var(--accent); border-color: var(--accent-trait); background: var(--carte-hover); transform: translateY(-1px); }
+.rangee button:active { transform: scale(.97); }
+#tout-toggle { background: var(--accent-fond); border-color: var(--accent-trait); color: var(--accent); font-weight: 600; }
 .rangee button:focus-visible, .btn-plein:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-#titre-liste { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--discret); margin: 4px 0 3px; }
-#liste { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+
+#aucun-resultat { margin: 2px 0 8px; padding: 8px 10px; border: 1px dashed var(--trait-actif); border-radius: 9px; flex: none; }
+
+#titre-liste {
+  font: 500 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--discret);
+  margin: 2px 0 8px; padding-top: 8px; border-top: 1px solid var(--trait-subtil); flex: none;
+}
+
+/* ---- Catégories en grille de chips (pas une liste de cases à cocher) ---- */
+#liste { list-style: none; margin: 0; padding: 0 2px 2px 0; overflow-y: auto; flex: 1; min-height: 0;
+  display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
 #liste li { margin: 0; }
 #liste label {
-  display: flex; align-items: center; gap: 8px; padding: 5px 4px; border-radius: 6px;
-  cursor: pointer; font-size: 14px; color: var(--papier);
+  --teinte: var(--accent);
+  display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 6px; border-radius: 999px;
+  cursor: pointer; font-size: 12px; color: var(--discret); position: relative;
+  background: var(--fond); border: 1px solid var(--trait);
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .1s ease;
 }
-#liste label:hover { background: var(--carte-hover); }
-#liste input[type=checkbox] { accent-color: var(--accent); }
-.nom-cat { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nb-cat { color: var(--discret); font: 400 12px var(--mono); font-variant-numeric: tabular-nums; }
+#liste label:hover { transform: translateY(-1px); border-color: var(--trait-actif); }
+#liste li:has(input:checked) label {
+  color: var(--papier); border-color: var(--teinte);
+  background: color-mix(in srgb, var(--teinte) 20%, var(--carte));
+}
+#liste li:not(:has(input:checked)) label { opacity: .55; }
+#liste input[type=checkbox] {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.nom-cat { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-cat {
+  color: var(--discret); font: 600 10.5px var(--mono); font-variant-numeric: tabular-nums;
+  background: var(--trait-subtil); border-radius: 999px; padding: 1px 6px; flex: none;
+}
+#liste li:has(input:checked) .nb-cat { background: color-mix(in srgb, var(--teinte) 45%, transparent); color: var(--papier); }
 
 .pin-wrap { background: none; border: 0; }
 .pin {
   display: flex; align-items: center; justify-content: center; flex: none;
-  width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff;
-  font-size: 13px; line-height: 1; box-shadow: 0 1px 3px rgba(0,0,0,.55);
+  width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff;
+  font-size: 13px; line-height: 1; box-shadow: 0 2px 6px rgba(0,0,0,.45);
 }
+#liste .pin { width: 20px; height: 20px; font-size: 11px; box-shadow: none; border-width: 1px; }
 
-/* Carte */
-#cadre {
-  position: relative; flex: 1; min-width: 0; height: 76vh; min-height: 420px;
-  border: 1px solid var(--trait); border-radius: 14px; overflow: hidden;
-  background: var(--fond-carte-leaflet);
+/* ---- Pied de panneau : compteur en direct ---- */
+#pied-panneau {
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--trait-subtil); flex: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font: 400 11px var(--mono); color: var(--discret);
 }
-#carte { position: absolute; inset: 0; background: var(--fond-carte-leaflet); z-index: 1; }
-.leaflet-tile-pane { filter: var(--filtre-tuiles); transition: filter .3s ease; }
-.leaflet-container { background: var(--fond-carte-leaflet); font-family: var(--mono); }
+#compteur-panneau { color: var(--papier); font-weight: 600; font-variant-numeric: tabular-nums; }
+#compteur-panneau b { color: var(--accent); font-weight: 600; }
+.piste-filtre { position: relative; flex: 1; max-width: 90px; height: 5px; background: var(--trait-subtil); border: 1px solid var(--trait); border-radius: 999px; overflow: hidden; }
+.piste-filtre i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#c97519,#f09a34); border-radius: 999px; transition: width .4s cubic-bezier(.16,1,.3,1); }
 
+/* ---- Statut flottant + contrôles carte ---- */
 #etat {
-  position: absolute; z-index: 1000; left: 50%; top: 10px; transform: translateX(-50%);
-  background: var(--carte); color: var(--papier);
-  border: 1px solid var(--trait); padding: 6px 14px; border-radius: 8px;
-  font: 400 12px var(--mono); max-width: 85%; text-align: center; pointer-events: none;
-  box-shadow: 0 4px 12px rgba(0,0,0,.2);
+  position: absolute; z-index: 1000; left: 16px; bottom: 16px;
+  display: inline-flex; align-items: center; gap: 7px;
+  background: color-mix(in srgb, var(--carte) 90%, transparent); color: var(--papier);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--trait); padding: 8px 15px 8px 12px; border-radius: 999px;
+  font: 500 12px var(--mono); max-width: 70%; pointer-events: none;
+  box-shadow: 0 8px 22px rgba(0,0,0,.26);
 }
+#etat::before {
+  content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none;
+  animation: b88-pouls-poi 1.8s ease-in-out infinite;
+}
+@keyframes b88-pouls-poi { 0%,100% { opacity: 1; box-shadow: 0 0 0 0 var(--accent-trait); } 50% { opacity: .7; box-shadow: 0 0 0 5px transparent; } }
+@media (prefers-reduced-motion: reduce) { #etat::before { animation: none; } }
+
 .btn-plein {
-  background: var(--carte); color: var(--papier-doux);
-  border: 1px solid var(--trait); border-radius: 8px;
-  padding: 7px 11px; font: 500 12px var(--mono); cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0,0,0,.2);
-  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+  background: color-mix(in srgb, var(--carte) 92%, transparent); color: var(--papier-doux);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--trait); border-radius: 10px;
+  padding: 8px 13px; font: 500 12px var(--mono); cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0,0,0,.22);
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .15s ease;
 }
-.btn-plein:hover { background: var(--carte-hover); border-color: var(--accent); color: var(--papier); }
+.btn-plein:hover { background: var(--carte-hover); border-color: var(--accent); color: var(--papier); transform: translateY(-1px); }
+.leaflet-top.leaflet-right { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.leaflet-top.leaflet-right .leaflet-control { margin: 0 16px 0 0; }
 
 /* Éléments Leaflet aux couleurs du site */
 .leaflet-popup-content-wrapper, .leaflet-popup-tip {
   background: var(--carte); color: var(--papier); border: 1px solid var(--trait);
-  font-family: var(--mono); font-size: 12px; box-shadow: 0 4px 20px rgba(0,0,0,.2);
+  font-family: var(--mono); font-size: 12px; box-shadow: 0 8px 26px rgba(0,0,0,.26);
 }
-.leaflet-popup-content-wrapper { border-radius: 8px; }
+.leaflet-popup-content-wrapper { border-radius: 12px; }
+.leaflet-popup-content { margin: 12px 14px; }
 .leaflet-container a.leaflet-popup-close-button { color: var(--discret); }
 .leaflet-bar a { background: var(--carte); color: var(--papier); border-bottom-color: var(--trait); }
 .leaflet-bar a:hover { background: var(--carte-hover); color: var(--accent); }
-.leaflet-bar { border: 1px solid var(--trait); box-shadow: none; }
+.leaflet-bar { border: 1px solid var(--trait); box-shadow: 0 6px 16px rgba(0,0,0,.18); border-radius: 10px; overflow: hidden; }
 .leaflet-control-attribution { background: color-mix(in srgb, var(--fond) 75%, transparent) !important; color: var(--discret); }
 .leaflet-control-attribution a { color: var(--discret); }
-.popup-nom { font: 600 14px var(--serif); margin-bottom: 4px; }
-.popup-ligne { font: 400 12px var(--mono); color: var(--papier-doux); margin: 2px 0; }
+.leaflet-control-scale-line { background: color-mix(in srgb, var(--carte) 85%, transparent); border-color: var(--trait); color: var(--papier-doux); }
+
+.popup-tete { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.popup-puce { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; flex: none; display: flex; align-items: center; justify-content: center; font-size: 11px; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+.popup-nom { font: 600 15px var(--serif); color: var(--papier); line-height: 1.2; }
+.popup-ligne { font: 400 12px var(--mono); color: var(--papier-doux); margin: 4px 0; }
+.popup-ligne.popup-id { color: var(--discret-sombre); font-size: 10.5px; }
+.popup-actions { display: flex; gap: 6px; margin-top: 8px; }
 .leaflet-container a.popup-go, .leaflet-container button.popup-go {
-  display: inline-block; margin-left: 6px; padding: 2px 10px;
-  background: var(--accent); color: #111; border: 0; border-radius: 6px;
-  font: 600 12px var(--mono); text-decoration: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px;
+  background: var(--accent); color: #1b1410; border: 0; border-radius: 999px;
+  font: 600 11.5px var(--mono); text-decoration: none; cursor: pointer; transition: filter .15s ease, transform .15s ease;
 }
-.leaflet-container a.popup-go:hover, .leaflet-container button.popup-go:hover { filter: brightness(1.12); }
+.leaflet-container button.popup-go.secondaire { background: var(--trait-subtil); color: var(--papier-doux); }
+.leaflet-container a.popup-go:hover, .leaflet-container button.popup-go:hover { filter: brightness(1.12); transform: translateY(-1px); }
 .leaflet-container a.popup-go:focus-visible, .leaflet-container button.popup-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* Grappes aux couleurs du site */
-.marker-cluster-small, .marker-cluster-medium, .marker-cluster-large { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+
+/* Grappes aux couleurs du site, avec un peu plus de relief */
+.marker-cluster-small, .marker-cluster-medium, .marker-cluster-large {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  transition: transform .15s ease;
+}
 .marker-cluster-small div, .marker-cluster-medium div, .marker-cluster-large div {
-  background: color-mix(in srgb, var(--accent) 90%, transparent); color: #111; font: 600 12px var(--mono);
+  background: color-mix(in srgb, var(--accent) 92%, transparent); color: #1b1410; font: 700 12px var(--mono);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
+.leaflet-marker-icon.marker-cluster:hover { transform: scale(1.08); z-index: 1000 !important; }
+
+/* ---- Mobile : le panneau flottant devient une feuille ancrée en bas ---- */
 @media (max-width: 800px) {
-  #app { flex-direction: column; }
-  #panneau { width: 100%; height: 40vh; height: 40dvh; min-height: 260px; flex: none; }
-  #cadre { flex: none; height: 65vh; height: 65dvh; min-height: 320px; }
+  #app { height: 78vh; height: 78dvh; min-height: 480px; }
+  #panneau {
+    left: 10px; right: 10px; bottom: 10px; top: auto; width: auto; max-width: none;
+    max-height: 56%;
+  }
+  #panneau.replie { max-height: none; bottom: 10px; }
+  .leaflet-top.leaflet-right { margin-top: 10px; }
+  .leaflet-top.leaflet-right .leaflet-control { margin: 0 10px 0 0; }
 }
-  #cadre.plein { position: fixed; inset: 0; z-index: 9999; height: 100%; min-height: 0; border-radius: 0; border: 0; }
 </style>
 </head>
-<body>
+<body data-page="poi">
 <main data-credit="Données : OpenStreetMap">
-<h1 class="sr-only">Bivouac88 · Points d'Intérêt</h1>
 <noscript><p class="erreur" style="display:block">JavaScript est nécessaire pour afficher la carte.</p></noscript>
 <button id="btn-theme" class="bouton-theme" type="button" aria-label="Changer de thème" title="Thème"></button>
-<div class="ligne-haut"><div id="entete-site"></div></div>
-<div id="statut" class="intro" role="status" aria-live="polite">Chargement des données…</div>
+<div class="ligne-haut" data-niamh="banniere"><div id="entete-site"></div></div>
+<h1 class="titre-page">Points d'intérêt</h1>
+<p id="statut" class="sous-titre-page" role="status" aria-live="polite">Chargement des données…</p>
 <div id="consentement-gps"></div>
 
 <div id="app">
-  <aside id="panneau" aria-label="Filtres">
-  <div class="rangee">
-    <div class="champ-recherche">
-      <input type="search" id="rech-lieu" placeholder="Lieu…" aria-label="Rechercher un lieu par nom">
-      <button type="button" id="effacer-recherche" aria-label="Effacer la recherche" style="display:none">×</button>
-    </div>
-    <button type="button" id="tout-toggle">✓ Tout</button>
-  </div>
-  <div id="aucun-resultat" class="intro" style="display:none">Aucun lieu ne correspond à la recherche.</div>
-  <div class="rangee">
-    <button type="button" id="tri-az">A → Z</button>
-    <button type="button" id="tri-nb">9 → 1</button>
-  </div>
-  <div id="titre-liste">Catégories</div>
-  <ul id="liste"></ul>
-</aside>
   <div id="cadre">
+    <div id="carte" data-niamh="carte" role="region" aria-label="Carte des points d'intérêt"></div>
     <div id="etat" aria-live="polite">Chargement…</div>
-    <div id="carte" role="region" aria-label="Carte des points d'intérêt"></div>
   </div>
+
+  <aside id="panneau" data-niamh="panneau" aria-label="Filtres">
+    <div class="panneau-entete">
+      <svg class="ic-filtre" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M7 12h10M10 19h4"/></svg>
+      <strong>Filtres</strong>
+      <span class="pastille-nb" id="titre-liste">–</span>
+      <button type="button" id="panneau-toggle" aria-label="Replier le panneau" aria-expanded="true" title="Replier/déplier">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="panneau-corps">
+      <div class="rangee">
+        <div class="champ-recherche">
+          <svg class="ic-recherche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="search" id="rech-lieu" placeholder="Lieu…" aria-label="Rechercher un lieu par nom">
+          <button type="button" id="effacer-recherche" aria-label="Effacer la recherche" style="display:none">×</button>
+        </div>
+        <button type="button" id="tout-toggle">✓ Tout</button>
+      </div>
+      <div id="aucun-resultat" class="intro" style="display:none">Aucun lieu ne correspond à la recherche.</div>
+      <div class="rangee">
+        <button type="button" id="tri-az">A → Z</button>
+        <button type="button" id="tri-nb">9 → 1</button>
+      </div>
+      <ul id="liste" data-niamh="liste"></ul>
+      <div id="pied-panneau">
+        <span id="compteur-panneau">–</span>
+        <div class="piste-filtre"><i id="piste-filtre-barre"></i></div>
+      </div>
+    </div>
+  </aside>
 </div>
 <!-- Le pied de page est ajouté par commun.js -->
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
+<script src="lib/leaflet.min.js"></script>
+<script src="lib/leaflet.markercluster.min.js"></script>
 <script>
 (function () {
   const DOSSIER = 'poi/';
@@ -221,6 +331,28 @@ new ResizeObserver(function () { carte.invalidateSize(); }).observe(cadre);
     disableClusteringAtZoom: 15
   }).addTo(carte);
 
+  // ----- Panneau flottant : replier/déplier (purement visuel) -----
+  (function () {
+    var panneau = document.getElementById('panneau');
+    var toggle = document.getElementById('panneau-toggle');
+    if (!panneau || !toggle) return;
+    function majToggle(replie) {
+      toggle.setAttribute('aria-expanded', String(!replie));
+      toggle.setAttribute('aria-label', replie ? 'Déplier le panneau' : 'Replier le panneau');
+    }
+    // Téléphone (Instagram compris) : la carte d'abord, les filtres repliés
+    // en bas ; un toucher sur la flèche les déplie.
+    if (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
+      panneau.classList.add('replie');
+      majToggle(true);
+    }
+    toggle.addEventListener('click', function () {
+      var replie = panneau.classList.toggle('replie');
+      majToggle(replie);
+      setTimeout(function () { carte.invalidateSize(); }, 320);
+    });
+  })();
+
 let positionUtilisateur = null;
 let marqueurPosition = null;
 function appliquerPosition(pos) {
@@ -240,11 +372,11 @@ function appliquerPosition(pos) {
     direction: 'top',
     offset: [0, -8]
   });
-}  
+}
   const points = [];             // {nom, groupes, lat, lon, id, cat}
   const cats = {};               // nom -> {n, actif, groupe, couleur, emoji, libelle, icone, li, cb}
   let recherche = '';
-  
+
   function echapper(t) {
     return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -363,6 +495,7 @@ const TEINTES = {
       c.icone = L.divIcon({ html: html, className: 'pin-wrap', iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -12] });
       const li = document.createElement('li');
       const label = document.createElement('label');
+      label.style.setProperty('--teinte', c.couleur); // habillage visuel uniquement : la puce chip prend la teinte de sa catégorie
       const cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.checked = true;
@@ -384,7 +517,7 @@ const TEINTES = {
       c.li = li;
       c.cb = cb;
     });
-    document.getElementById('titre-liste').textContent = 'Catégories (' + noms.length + ')';
+    document.getElementById('titre-liste').textContent = noms.length;
   }
 
   var modeAz = 'az';
@@ -464,37 +597,49 @@ document.getElementById('tout-toggle').addEventListener('click', function () {
           const c = cats[p.cat];
           const boite = document.createElement('div');
 
+          const tete = document.createElement('div');
+          tete.className = 'popup-tete';
+          const puce = document.createElement('span');
+          puce.className = 'popup-puce';
+          puce.style.background = c.couleur;
+          puce.textContent = c.emoji;
           const nom = document.createElement('div');
           nom.className = 'popup-nom';
           nom.textContent = p.nom;
-          boite.appendChild(nom);
+          tete.append(puce, nom);
+          boite.appendChild(tete);
 
-          // Ligne catégorie : émoji + libellé, puis bouton « Y aller »
-          const ligne = document.createElement('div');
-          ligne.className = 'popup-ligne';
-          ligne.appendChild(document.createTextNode(p.cat + ' '));
-          const aller = document.createElement('a');
-          aller.className = 'popup-go';
-          aller.textContent = 'Y aller';
-          aller.href = 'https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lon;
-          aller.target = '_blank';
-          aller.rel = 'noopener';
-          ligne.appendChild(aller);
-          const partager = document.createElement('button');
-          partager.type = 'button';
-          partager.className = 'popup-go';
-          partager.textContent = 'Partager';
-          partager.addEventListener('click', function () { partagerLieu(p, partager); });
-          ligne.appendChild(partager);
-          boite.appendChild(ligne);
+          const ligneCat = document.createElement('div');
+          ligneCat.className = 'popup-ligne';
+          ligneCat.textContent = p.cat;
+          boite.appendChild(ligneCat);
+
           if (p.groupes) {
             const g = document.createElement('div');
             g.className = 'popup-ligne';
             g.textContent = p.groupes;
             boite.appendChild(g);
           }
+
+          const actions = document.createElement('div');
+          actions.className = 'popup-actions';
+          const aller = document.createElement('a');
+          aller.className = 'popup-go';
+          aller.textContent = 'Y aller';
+          aller.href = 'https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lon;
+          aller.target = '_blank';
+          aller.rel = 'noopener';
+          actions.appendChild(aller);
+          const partager = document.createElement('button');
+          partager.type = 'button';
+          partager.className = 'popup-go secondaire';
+          partager.textContent = 'Partager';
+          partager.addEventListener('click', function () { partagerLieu(p, partager); });
+          actions.appendChild(partager);
+          boite.appendChild(actions);
+
           const id = document.createElement('div');
-          id.className = 'popup-ligne';
+          id.className = 'popup-ligne popup-id';
           id.textContent = 'ID ' + p.id;
           boite.appendChild(id);
 
@@ -504,6 +649,15 @@ document.getElementById('tout-toggle').addEventListener('click', function () {
       return p.m;
     }));
     etat.textContent = retenus.length.toLocaleString('fr-FR') + ' lieu(x) sélectionné(s)';
+    // Compteur du panneau, purement un reflet de ce qui est déjà affiché
+    var compteurEl = document.getElementById('compteur-panneau');
+    if (compteurEl) {
+      compteurEl.innerHTML = '<b>' + retenus.length.toLocaleString('fr-FR') + '</b> / ' + points.length.toLocaleString('fr-FR') + ' lieux';
+    }
+    var pisteEl = document.getElementById('piste-filtre-barre');
+    if (pisteEl) {
+      pisteEl.style.width = (points.length ? Math.round(retenus.length / points.length * 100) : 0) + '%';
+    }
   }
 
   // ----- Chargement -----

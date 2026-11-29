@@ -2,34 +2,46 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://bivouac88-auth.antonista04.workers.dev https://cdn.jsdelivr.net https://www.gstatic.com blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://bivouac88-auth.antonista04.workers.dev https://cdn.jsdelivr.net https://www.gstatic.com blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="canonical" href="https://bivouac88.github.io/stats.html">
   <title>Stats · Bivouac88</title>
 <link rel="icon" href="images/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16x16.png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#e58e26">
   <meta name="description" content="Toutes les statistiques du Tour d'Europe à vélo de Bivouac88 : kilomètres, dénivelé, temps de roulage et météo.">
   <meta property="og:title" content="Stats · Bivouac88">
   <meta property="og:description" content="Kilomètres, dénivelé, temps de roulage et météo du Tour d'Europe à vélo.">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Bivouac88">
+  <meta property="og:locale" content="fr_FR">
   <meta property="og:url" content="https://bivouac88.github.io/stats.html">
-  <meta property="og:image" content="https://bivouac88.github.io/og-image.png">
-  <meta name="twitter:card" content="summary_large_image">  
+  <meta property="og:image" content="https://bivouac88.github.io/images/og-image.png">
+  <meta property="og:image:alt" content="Bivouac88, tour d'Europe à vélo">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Stats · Bivouac88">
+  <meta name="twitter:description" content="Kilomètres, dénivelé, temps de roulage et météo du Tour d'Europe à vélo.">
+  <meta name="twitter:image" content="https://bivouac88.github.io/images/og-image.png">
   <script src="commun.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="style.css">
   <style>
     :root { --largeur: 1700px; }
-    /* Sections */
-    .section { margin-bottom: 30px; }
+
+    /* Révélation au scroll : mécanisme commun dans style.css (valeurs par défaut déjà
+       celles utilisées ici, aucun changement visuel) */
+
+    .section { margin-bottom: 40px; }
     h2.titre-section {
-      font-size: clamp(16px, 2.5vw, 19px);
+      font-size: clamp(17px, 2.2vw, 21px);
       font-weight: 600;
-      margin: 0 0 12px;
-      padding-bottom: 8px;
+      margin: 0 0 16px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--trait-subtil);
       display: flex;
       align-items: baseline;
@@ -37,245 +49,225 @@
       gap: 12px;
     }
     h2.titre-section small { font: 400 12px var(--mono); color: var(--discret); }
-    .grille {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-    @media (min-width: 640px) {
-      .grille { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    }
-    /* Deux sections côte à côte sur PC */
-    .duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; margin-bottom: 30px; }
-    .duo .section { margin-bottom: 0; min-width: 0; }
-    .duo .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    @media (min-width: 1000px) {
-      .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-    }
-    /* Cases de stats */
-    .stat-boite, .carte-stat, .carte-record {
-      background: var(--carte);
-      border: 1px solid var(--trait);
-      border-radius: 12px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 84px;
-      text-decoration: none;
-      color: inherit;
-    }
-    .carte-stat { padding: 12px 14px; min-height: 80px; }
-    .stat-boite small, .carte-stat small, .carte-record small {
-      font: 400 11px var(--mono);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--discret);
-      margin-bottom: 4px;
-      display: block;
-    }
-    .stat-boite b, .carte-stat b, .carte-record b {
-      display: block;
-      font-weight: 600;
-      color: var(--papier);
-      font-variant-numeric: tabular-nums;
-      line-height: 1.15;
-    }
-    .stat-boite b { font-size: clamp(22px, 3.5vw, 28px); }
-    .carte-stat b { font-size: clamp(18px, 2.5vw, 22px); }
-    .stat-boite .detail, .carte-stat .detail {
-      font: 400 11px var(--mono);
-      color: var(--discret);
-      margin-top: 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .stat-boite.multi .detail { white-space: normal; line-height: 1.4; }
-    a.stat-boite { position: relative; transition: border-color 0.2s ease, background-color 0.2s ease; }
-    a.stat-boite:hover { border-color: var(--accent-trait); background: var(--carte-hover); }
-    a.stat-boite::after {
-      content: '›';
-      position: absolute;
-      top: 10px;
-      right: 14px;
-      font: 400 16px var(--mono);
-      color: var(--discret-sombre);
-    }
-    a.stat-boite:hover::after { color: var(--accent); }
-    a.stat-boite:focus-visible, .bouton-lien:focus-visible, .barre-col:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
 
-    /* Progression : grande case + 3 petites */
-    .progression {
+    /* ================= HERO : dial façon altimètre ================= */
+    .hero-stats {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 12px;
+      gap: 28px;
+      background:
+        radial-gradient(circle at var(--sx, 30%) var(--sy, 20%), var(--lueur), transparent 55%),
+        var(--carte);
+      border: 1px solid var(--accent-trait);
+      border-radius: 22px;
+      padding: 34px 24px;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .hero-stats::before {
+      content: '';
+      position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      opacity: 0.08;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'><g fill='none' stroke='%23e58e26' stroke-width='1'><path d='M-20 60 C 40 20, 100 110, 170 70 S 290 30, 340 80'/><path d='M-20 120 C 40 90, 100 170, 170 130 S 290 100, 340 140'/><path d='M-20 220 C 50 180, 110 270, 180 230 S 280 190, 340 240'/></g></svg>");
+      background-size: 420px 420px;
+      animation: derive 60s linear infinite;
+    }
+    @keyframes derive { from { background-position: 0 0; } to { background-position: -420px -420px; } }
+    /* Tablette : anneau et chiffres côte à côte, « ça représente » dessous */
+    @media (min-width: 768px) and (max-width: 899px) {
+      .hero-stats { grid-template-columns: auto minmax(0, 1fr); align-items: center; padding: 32px 32px; }
+      .hero-stats .equivalences { grid-column: 1 / -1; }
     }
     @media (min-width: 900px) {
-      .progression { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+      .hero-stats { grid-template-columns: auto minmax(0, 1fr) minmax(220px, 300px); align-items: center; padding: 40px 48px; gap: 40px; }
     }
-    .hero {
+
+    .badge-enroute {
+      display: inline-flex; align-items: center; gap: 7px; font: 500 11px var(--mono); letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--accent); background: var(--accent-fond); border: 1px solid var(--accent-trait);
+      border-radius: 999px; padding: 4px 11px 4px 9px; margin-bottom: 14px;
+    }
+    .badge-enroute i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; animation: pouls 1.8s ease-in-out infinite; }
+    @keyframes pouls { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 var(--accent-trait); } 50% { opacity: 0.7; box-shadow: 0 0 0 5px transparent; } }
+
+    .anneau-zone { display: flex; justify-content: center; position: relative; }
+    .anneau-svg { width: clamp(180px, 20vw, 258px); height: clamp(180px, 20vw, 258px); display: block; transform: rotate(-90deg); }
+    .anneau-bezel { fill: none; stroke: var(--trait-subtil); stroke-width: 1; stroke-dasharray: 1 7; }
+    .anneau-fond { fill: none; stroke: var(--trait-subtil); stroke-width: 10; }
+    .anneau-avance {
+      fill: none; stroke: url(#degradeAnneau); stroke-width: 10; stroke-linecap: round;
+      transition: stroke-dashoffset 1.6s cubic-bezier(0.16,1,0.3,1);
+      filter: drop-shadow(0 0 7px var(--lueur));
+    }
+    .anneau-tick { stroke: var(--discret-sombre); stroke-width: 2; }
+    .anneau-centre {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; pointer-events: none;
+    }
+    .anneau-pct { font: 600 clamp(30px,4vw,44px) var(--serif); color: var(--papier); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .anneau-label { font: 500 11px var(--mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-top: 3px; }
+
+    .hero-texte small.eyebrow {
+      font: 500 12px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 8px;
+    }
+    .hero-km {
+      font: 600 clamp(48px, 7vw, 86px) var(--serif); color: var(--papier); line-height: 0.98; letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-sur { font: 400 15px var(--mono); color: var(--discret); margin-top: 6px; }
+    .hero-puces { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 22px; }
+    .hero-puce { display: flex; flex-direction: column; gap: 2px; }
+    .hero-puce b { font: 600 22px var(--serif); color: var(--papier); font-variant-numeric: tabular-nums; }
+    .hero-puce small { font: 400 11px var(--mono); color: var(--discret); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* Encart équivalences façon carnet de bord */
+    .equivalences {
+      display: flex; flex-direction: column; gap: 12px; background: var(--fond); border: 1px dashed var(--trait-actif);
+      border-radius: 14px; padding: 16px 18px; align-self: stretch; justify-content: center;
+    }
+    .equivalences .ligne-eq { display: flex; align-items: flex-start; gap: 10px; font: 400 13px var(--mono); color: var(--papier-doux); line-height: 1.45; }
+    .equivalences .ligne-eq .ic { font-size: 17px; flex: 0 0 auto; }
+    .equivalences .ligne-eq b { color: var(--accent); font-weight: 600; }
+    .equivalences .titre-eq { font: 500 10px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--discret); margin-bottom: -2px; }
+
+    /* ================= RECORDS : cartes trophées ================= */
+    .records-rail {
+      display: flex; gap: 14px; overflow-x: auto; padding: 4px 4px 10px; scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+    }
+    /* Tablette et PC : les records tiennent tous sur une ligne, sans défilement */
+    @media (min-width: 768px) {
+      .records-rail { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); overflow-x: visible; }
+      .records-rail .record { width: auto; }
+    }
+    .records-rail::-webkit-scrollbar { height: 6px; }
+    .records-rail::-webkit-scrollbar-thumb { background: var(--trait-actif); border-radius: 99px; }
+    .record {
+      scroll-snap-align: start;
+      flex: 0 0 auto;
+      width: 220px;
       background: var(--carte);
-      border: 1px solid var(--accent-trait);
-      border-radius: 14px;
-      padding: 22px 24px;
+      border: 1px solid var(--trait);
+      border-radius: 16px;
+      padding: 20px 20px 18px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      gap: 8px;
+      transition: border-color 0.2s ease, transform 0.25s cubic-bezier(0.16,1,0.3,1), box-shadow 0.25s ease, background-color 0.2s ease;
     }
-    .hero small {
-      font: 500 12px var(--mono);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
+    .record:hover { border-color: var(--accent-trait); background: var(--carte-hover); transform: translateY(-5px); box-shadow: 0 14px 30px -14px rgba(0,0,0,0.55), 0 0 0 1px var(--accent-trait); }
+    .record .icone {
+      font-size: 24px; line-height: 1; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+      background: var(--accent-fond); border-radius: 12px; margin-bottom: 4px;
     }
-    .hero b {
-      display: block;
-      margin: 6px 0 2px;
-      font-size: clamp(40px, 7vw, 64px);
-      font-weight: 600;
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-      color: var(--papier);
-      font-variant-numeric: tabular-nums;
-    }
-    .hero .hero-detail { font: 400 13px var(--mono); color: var(--discret); }
-    .progression-cote { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-    @media (min-width: 640px) and (max-width: 899px) {
-      .progression-cote { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    /* Barre */
-    .piste-avance {
-      height: 8px;
-      background: var(--trait-subtil);
-      border: 1px solid var(--trait);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 18px;
-    }
-    .barre-progression {
-      display: block;
-      height: 100%;
-      width: 0;
-      background: linear-gradient(90deg, #c97519, #f09a34);
-      border-radius: 999px;
-      transition: width 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .avance-infos {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 6px;
-      font: 400 12px var(--mono);
-      color: var(--discret);
-      font-variant-numeric: tabular-nums;
-    }
+    .record small { font: 500 11px var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--discret); }
+    .record b { font: 600 clamp(24px,3vw,30px) var(--serif); color: var(--papier); font-variant-numeric: tabular-nums; }
+    .record .trajet { font: 500 12px var(--mono); color: var(--accent); line-height: 1.35; }
 
-    /* Records : cases plus grosses, trajet lisible */
-    .carte-record { padding: 16px 18px; min-height: 112px; gap: 6px; }
-    .carte-record b { font-size: clamp(24px, 3.2vw, 32px); }
-    .carte-record .detail {
-      font: 500 14px var(--serif);
-      color: var(--papier-doux);
-      margin-top: 6px;
-      line-height: 1.3;
-    }
+    /* ================= FIL DU VOYAGE (courbe cumulée) ================= */
+    .fil-boite { background: var(--carte); border: 1px solid var(--trait); border-radius: 16px; padding: 22px 22px 16px; }
+    .fil-svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .fil-legende { display: flex; gap: 20px; margin-top: 12px; font: 400 11px var(--mono); color: var(--discret); flex-wrap: wrap; }
+    .fil-legende span { display: inline-flex; align-items: center; gap: 6px; }
+    .fil-legende i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+    .fil-point-info { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--trait-subtil); font: 400 13px var(--mono); color: var(--discret); min-height: 20px; }
+    .fil-point-info strong { color: var(--papier); font-weight: 500; }
 
-    /* Graphiques en barres */
-    .graphique {
-      background: var(--carte);
-      border: 1px solid var(--trait);
-      border-radius: 12px;
-      padding: 14px 14px 10px;
+    /* ================= RYTHME : bandeau d'étapes + marqueur ================= */
+    .rythme-piste { position: relative; padding-top: 30px; }
+    .rythme-marqueur {
+      position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center;
+      font: 500 11px var(--mono); color: var(--accent); white-space: nowrap; transition: left 0.5s ease;
     }
+    .rythme-marqueur .drapeau { font-size: 15px; line-height: 1; }
+    .rythme-marqueur::after { content: ''; width: 1px; height: 10px; background: var(--accent-trait); margin-top: 1px; }
+    .rythme-bande { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 4px; }
+    .rythme-case {
+      flex: 1 0 9px; min-width: 9px; height: 38px; border-radius: 3px; border: 0; padding: 0; cursor: pointer;
+      background: var(--trait-subtil); touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      transition: transform 0.12s ease;
+    }
+    .rythme-case.fait { background: var(--accent); }
+    .rythme-case.fait.i1 { opacity: 0.4; } .rythme-case.fait.i2 { opacity: 0.6; } .rythme-case.fait.i3 { opacity: 0.8; } .rythme-case.fait.i4 { opacity: 1; }
+    .rythme-case.fait.actif, .rythme-case.fait:hover { opacity: 1; }
+    .rythme-case:not(.fait):hover, .rythme-case:not(.fait).actif { background: var(--trait-actif); }
+    .rythme-case:hover { transform: scaleY(1.15); }
+    .rythme-case.secrete { background: repeating-linear-gradient(135deg, var(--trait-subtil) 0 4px, transparent 4px 8px); cursor: default; }
+
+    /* ================= GRAPHIQUES à onglets ================= */
+    .onglets { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .onglet {
+      font: 500 12px var(--mono); letter-spacing: 0.03em; color: var(--discret);
+      background: none; border: 1px solid var(--trait); border-radius: 8px; padding: 8px 15px; cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .onglet.actif { color: var(--papier); border-color: var(--accent-trait); background: var(--accent-fond); }
+    .onglet:hover { color: var(--papier); }
+    .panneau-graph { display: none; }
+    .panneau-graph.actif { display: block; }
+    .graphique { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 16px 16px 12px; }
     .barres-defilement { overflow-x: auto; padding-bottom: 4px; }
-    .barres {
-      display: flex;
-      gap: 3px;
-      min-width: 100%;
-      width: max-content;
-    }
+    .barres { display: flex; gap: 3px; min-width: 100%; width: max-content; }
     .barre-col {
-      flex: 1 0 18px;
-      min-width: 18px;
-      background: none;
-      border: 0;
-      padding: 0;
-      cursor: pointer;
-      color: inherit;
-      font: inherit;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
+      flex: 1 0 20px; min-width: 20px; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; font: inherit;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
     }
-    .barre-zone {
-      height: 140px;
-      display: flex;
-      align-items: flex-end;
-    }
-    .barre-val {
-      display: block;
-      width: 100%;
-      border-radius: 3px 3px 0 0;
-      background: var(--trait-actif);
-      opacity: 0.55;
-      transition: opacity 0.15s ease;
-    }
-    .barre-col.fait .barre-val { background: var(--accent); opacity: 0.9; }
+    .barre-zone { height: 170px; display: flex; align-items: flex-end; }
+    .barre-val { display: block; width: 100%; border-radius: 4px 4px 0 0; background: var(--trait-actif); opacity: 0.55; transition: opacity 0.15s ease, height 0.6s cubic-bezier(0.16,1,0.3,1); }
+    .barre-col.fait .barre-val { background: linear-gradient(180deg, var(--accent-hover), var(--accent)); opacity: 0.92; }
     .barre-col:hover .barre-val, .barre-col.actif .barre-val { opacity: 1; }
     .barre-col.actif .barre-val { box-shadow: 0 0 0 2px var(--papier); }
-    .barre-num {
-      display: block;
-      margin-top: 4px;
-      font: 400 10px var(--mono);
-      color: var(--discret);
-      text-align: center;
-    }
-    .graphique-info {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--trait-subtil);
-      font: 400 12px var(--mono);
-      color: var(--discret);
-      min-height: 30px;
-    }
+    .barre-col.secrete .barre-val { background: repeating-linear-gradient(135deg, var(--trait-subtil) 0 4px, transparent 4px 8px); opacity: 0.6; }
+    .barre-col.secrete:hover .barre-val, .barre-col.secrete.actif .barre-val { opacity: 0.6; box-shadow: none; }
+    .barre-num { display: block; margin-top: 5px; font: 400 10px var(--mono); color: var(--discret); text-align: center; }
+    .graphique-info { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--trait-subtil); font: 400 13px var(--mono); color: var(--discret); min-height: 30px; }
     .graphique-info strong { color: var(--papier); font-weight: 500; }
-    .legende {
-      display: flex;
-      gap: 14px;
-      margin-top: 10px;
-      font: 400 11px var(--mono);
-      color: var(--discret);
+    .legende { display: flex; gap: 14px; margin-top: 10px; font: 400 11px var(--mono); color: var(--discret); }
+    .legende i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: baseline; }
+
+    /* ================= GRILLE générique (moyennes / temps) ================= */
+    .grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 768px) { .grille { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
+    .duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    /* côte à côte seulement sur PC : en dessous, 8 cartes sur une ligne sont trop serrées */
+    @media (min-width: 1100px) { .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .carte-stat {
+      background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 14px 16px; min-height: 86px;
+      display: flex; flex-direction: column; justify-content: space-between;
     }
-    .legende i {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 2px;
-      margin-right: 5px;
-      vertical-align: baseline;
+    .carte-stat small { font: 400 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--discret); margin-bottom: 4px; display: block; }
+    .carte-stat b { display: block; font-weight: 600; color: var(--papier); font-variant-numeric: tabular-nums; line-height: 1.15; font-size: clamp(19px, 2.3vw, 24px); }
+    .carte-stat .detail { font: 400 11px var(--mono); color: var(--discret); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ================= MÉTÉO ================= */
+    .meteo-grille { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    @media (min-width: 768px) { .meteo-grille { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; } }
+    @media (min-width: 1300px) { .meteo-grille { grid-template-columns: repeat(8, minmax(0,1fr)); } }
+    .meteo-carte {
+      background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 16px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
+    .meteo-carte:hover { transform: translateY(-3px); border-color: var(--accent-trait); }
+    .meteo-carte .icone { font-size: 26px; }
+    .meteo-carte b { font: 600 clamp(19px,2.3vw,24px) var(--serif); color: var(--papier); font-variant-numeric: tabular-nums; }
+    .meteo-carte small { font: 400 11px var(--mono); color: var(--discret); text-transform: uppercase; letter-spacing: 0.04em; }
+    .meteo-carte .trajet { font: 500 11px var(--mono); color: var(--accent); }
 
     .bouton-lien {
-      display: block;
-      width: 100%;
-      max-width: 420px;
-      margin: 0 auto;
-      padding: 13px 20px;
-      text-align: center;
-      text-decoration: none;
-      background: var(--carte);
-      border: 1px solid var(--trait);
-      border-radius: 10px;
-      color: var(--papier);
-      font: 500 13px var(--mono);
-      letter-spacing: 0.04em;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      display: block; width: 100%; max-width: 440px; margin: 10px auto 0; padding: 15px 20px; text-align: center;
+      text-decoration: none; background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; color: var(--papier);
+      font: 500 13px var(--mono); letter-spacing: 0.04em; transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     }
-    .bouton-lien:hover { background: var(--carte-hover); border-color: var(--trait-actif); }
+    .bouton-lien:hover { background: var(--carte-hover); border-color: var(--accent-trait); transform: translateY(-2px); }
+    .bouton-lien .fleche { color: var(--accent); margin-left: 6px; }
+
     @media (prefers-reduced-motion: reduce) {
-      .barre-progression { transition: none; }
+      .anneau-avance { transition: none; }
+      .barre-val { transition: none; }
+      .hero-stats::before { animation: none; }
+      .badge-enroute i { animation: none; }
     }
   </style>
 </head>
@@ -288,124 +280,167 @@
   <p class="sous-titre-page" id="sous-titre">chargement…</p>
   <div id="erreur"></div>
 
-  <!-- 1. Progression -->
-  <section class="section">
-    <h2 class="titre-section">Progression</h2>
-    <div class="progression">
-      <div class="hero">
-        <small>Km parcourus</small>
-        <b id="h-km">–</b>
-        <div class="hero-detail" id="h-detail"></div>
-        <div class="piste-avance"><i id="barre" class="barre-progression"></i></div>
-        <div class="avance-infos">
-          <span id="pct">0 %</span>
-          <span id="avance-resume"></span>
+  <!-- 0. HERO : dial + gros chiffre + équivalences -->
+  <section class="section reveal" id="hero-section" data-niamh="banniere">
+    <div class="hero-stats" id="hero-stats">
+      <div class="anneau-zone">
+        <svg class="anneau-svg" viewBox="0 0 220 220">
+          <defs>
+            <linearGradient id="degradeAnneau" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="var(--accent-hover)"/>
+              <stop offset="100%" stop-color="var(--accent)"/>
+            </linearGradient>
+          </defs>
+          <circle class="anneau-bezel" cx="110" cy="110" r="104"/>
+          <line class="anneau-tick" x1="110" y1="4" x2="110" y2="14"/>
+          <line class="anneau-tick" x1="110" y1="206" x2="110" y2="216"/>
+          <line class="anneau-tick" x1="4" y1="110" x2="14" y2="110"/>
+          <line class="anneau-tick" x1="206" y1="110" x2="216" y2="110"/>
+          <circle class="anneau-fond" cx="110" cy="110" r="96"/>
+          <circle class="anneau-avance" id="anneau" data-niamh="anneau" cx="110" cy="110" r="96" stroke-dasharray="603" stroke-dashoffset="603"/>
+        </svg>
+        <div class="anneau-centre">
+          <span class="anneau-pct" id="anneau-pct">0 %</span>
+          <span class="anneau-label">parcourus</span>
         </div>
       </div>
-      <div class="progression-cote" id="grille-principales"></div>
+      <div class="hero-texte">
+        <span class="badge-enroute" id="badge-enroute"><i></i>En route</span>
+        <small class="eyebrow">Progression du tour</small>
+        <div class="hero-km" id="h-km">0 km</div>
+        <div class="hero-sur" id="h-detail"></div>
+        <div class="hero-puces">
+          <div class="hero-puce"><b id="hp-etapes">–</b><small>Étapes faites</small></div>
+          <div class="hero-puce"><b id="hp-restantes">–</b><small>Km restants</small></div>
+          <div class="hero-puce"><b id="hp-denivele">–</b><small>Dénivelé +</small></div>
+          <div class="hero-puce"><b id="hp-everest">–</b><small>× l'Everest</small></div>
+        </div>
+      </div>
+      <div class="equivalences">
+        <div class="titre-eq">Ça représente…</div>
+        <div class="ligne-eq"><span class="ic">🛣️</span><span id="eq-distance"></span></div>
+        <div class="ligne-eq"><span class="ic">🗼</span><span id="eq-denivele"></span></div>
+        <div class="ligne-eq"><span class="ic">⏱️</span><span id="eq-temps"></span></div>
+      </div>
     </div>
   </section>
 
-  <!-- 2. Records -->
-  <section class="section">
-    <h2 class="titre-section">Records</h2>
-    <div class="grille" id="grille-records"></div>
+  <!-- 1. Records -->
+  <section class="section reveal">
+    <h2 class="titre-section">Records <small>les étapes qui marquent</small></h2>
+    <div class="records-rail" id="rail-records"></div>
   </section>
 
-  <!-- 3. Moyennes + Temps côte à côte -->
-  <div class="duo">
-    <section class="section">
-      <h2 class="titre-section">Moyennes</h2>
-      <div class="grille" id="grille-moyennes"></div>
-    </section>
-    <section class="section">
-      <h2 class="titre-section">Temps de roulage</h2>
-      <div class="grille" id="grille-temps"></div>
-    </section>
-  </div>
-
-  <!-- 4. Météo -->
-  <section class="section" id="section-meteo" style="display: none;">
-    <h2 class="titre-section">Météo <small id="meteo-compteur"></small></h2>
-    <div class="grille" id="grille-meteo"></div>
+  <!-- 2. Fil du voyage -->
+  <section class="section reveal">
+    <h2 class="titre-section">Le fil du voyage <small>km cumulés</small></h2>
+    <div class="fil-boite">
+      <svg class="fil-svg" id="fil-svg" viewBox="0 0 1400 260" preserveAspectRatio="none"></svg>
+      <div class="fil-legende">
+        <span><i style="background:var(--accent)"></i>Parcouru</span>
+        <span><i style="background:var(--trait-actif)"></i>Reste à faire</span>
+      </div>
+      <div class="fil-point-info" id="fil-info">Touche ou survole la courbe pour voir une étape.</div>
+    </div>
   </section>
 
-  <!-- 5. Graphiques côte à côte -->
-  <div class="duo">
-    <section class="section">
-      <h2 class="titre-section">Distance par étape <small>km</small></h2>
+  <!-- 3. Rythme -->
+  <section class="section reveal">
+    <h2 class="titre-section">Rythme du voyage <small id="rythme-sous"></small></h2>
+    <div class="rythme-piste">
+      <div class="rythme-marqueur" id="rythme-marqueur" style="left:0%;"><span class="drapeau">📍</span>Toi, ici</div>
+      <div class="rythme-bande" id="rythme"></div>
+    </div>
+    <div class="graphique-info" id="rythme-info">Chaque case est une étape — plus elle est large, plus elle compte de kilomètres.</div>
+  </section>
+
+  <!-- 4. Graphiques à onglets -->
+  <section class="section reveal">
+    <h2 class="titre-section">Étape par étape</h2>
+    <div class="onglets" role="tablist">
+      <button class="onglet actif" data-cible="g-km" type="button">Distance (km)</button>
+      <button class="onglet" data-cible="g-d" type="button">Dénivelé (m)</button>
+      <button class="onglet" data-cible="g-t" type="button" id="onglet-temp" style="display:none;">Température (°C)</button>
+    </div>
+    <div class="panneau-graph actif" id="g-km">
       <div class="graphique">
-        <div class="barres-defilement"><div class="barres" id="graph-km"></div></div>
+        <div class="barres-defilement"><div class="barres" id="graph-km" data-niamh="graphiques"></div></div>
         <div class="graphique-info" id="info-km">Touche ou survole une barre pour voir l'étape.</div>
         <div class="legende"><span><i style="background: var(--accent)"></i>Faite</span><span><i style="background: var(--trait-actif)"></i>À venir</span></div>
       </div>
-    </section>
-    <section class="section">
-      <h2 class="titre-section">Dénivelé par étape <small>m</small></h2>
+    </div>
+    <div class="panneau-graph" id="g-d">
       <div class="graphique">
         <div class="barres-defilement"><div class="barres" id="graph-d"></div></div>
         <div class="graphique-info" id="info-d">Touche ou survole une barre pour voir l'étape.</div>
         <div class="legende"><span><i style="background: var(--accent)"></i>Faite</span><span><i style="background: var(--trait-actif)"></i>À venir</span></div>
       </div>
-    </section>
-  </div>
-
-  <section class="section" id="section-graph-temp" style="display: none;">
-    <h2 class="titre-section">Température max par étape <small>°C</small></h2>
-    <div class="graphique">
-      <div class="barres-defilement"><div class="barres" id="graph-t"></div></div>
-      <div class="graphique-info" id="info-t">Touche ou survole une barre pour voir l'étape.</div>
+    </div>
+    <div class="panneau-graph" id="g-t">
+      <div class="graphique">
+        <div class="barres-defilement"><div class="barres" id="graph-t"></div></div>
+        <div class="graphique-info" id="info-t">Touche ou survole une barre pour voir l'étape.</div>
+      </div>
     </div>
   </section>
 
-  <a class="bouton-lien" href="etapes.html">Voir toutes les étapes</a>
+  <!-- 5. Moyennes + Temps -->
+  <div class="duo section reveal">
+    <section>
+      <h2 class="titre-section">Moyennes</h2>
+      <div class="grille" id="grille-moyennes" data-niamh="moyennes"></div>
+    </section>
+    <section>
+      <h2 class="titre-section">Temps de roulage</h2>
+      <div class="grille" id="grille-temps"></div>
+    </section>
+  </div>
+
+  <!-- 6. Météo -->
+  <section class="section reveal" id="section-meteo" style="display: none;">
+    <h2 class="titre-section">Météo <small id="meteo-compteur"></small></h2>
+    <div class="meteo-grille" id="grille-meteo" data-niamh="meteo"></div>
+  </section>
+
+  <a class="bouton-lien" href="etapes.html">Voir toutes les étapes <span class="fleche">→</span></a>
 </main>
 <script>
   // ---- Outils ----
-  var API = 'https://script.google.com/macros/s/AKfycbyptX2-OXsxh8yXqk9Hi_ygvcxP1_4vD0AT-KzZPcTFzR9AfEKHbQnBvgi3Pvw5a-LL/exec';
+  var API = B88.API;
   var EVEREST = 8849;
+  var EVEREST = 8849;
+  var NORDKAPP_TARIFA = 6000; // extrêmes nord/sud de l'Europe, distance approximative à vélo
+  var REDUIT = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var TACTILE = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   var $ = function (id) { return document.getElementById(id); };
-  var fmt = function (n) { return Number(n || 0).toLocaleString('fr-FR'); };
-  var fmtDec = function (n, d) {
-    return Number(n || 0).toLocaleString('fr-FR', {
-      minimumFractionDigits: d !== undefined ? d : 1,
-      maximumFractionDigits: d !== undefined ? d : 1
-    });
-  };
+  // ---- SÉCURITÉ DE POSITION : ne jamais afficher, dans un graphique, un
+  // classement ou une bulle d'info, le trajet (villes) ni l'ampleur réelle
+  // (km/dénivelé/durée) d'une étape au-delà de la toute prochaine. Même
+  // règle que etapes.html/resume.html : une seule étape d'avance visible,
+  // le reste reste « secret ». Ne pas modifier cette logique. ----
+  var premierAVenir = null;
+  function visible(e) { return !!e && (e.fait || e.jour === premierAVenir); }
+  var fmt = B88.fmt;
+  var fmtDec = B88.fmtDec;
   var pluriel = function (n, mot) { return n + ' ' + mot + (n > 1 ? 's' : ''); };
-  function parseMinutes(str) {
-    if (!str) return 0;
-    var m = String(str).match(/(\d+)\s*(?:h|:)\s*(\d+)?/i);
-    if (m) return (parseInt(m[1], 10) || 0) * 60 + (parseInt(m[2], 10) || 0);
-    var num = parseFloat(str);
-    return isNaN(num) ? 0 : Math.round(num * 60);
-  }
+  var parseMinutes = B88.parseMinutes;
   function formaterDuree(min) {
     min = Math.round(min);
     var h = Math.floor(min / 60), r = min % 60;
     if (r === 0) return h + ' h';
     return h + ' h ' + (r < 10 ? '0' : '') + r;
   }
-
   function creer(tag, classe, texte) {
     var el = document.createElement(tag);
     if (classe) el.className = classe;
     if (texte !== undefined) el.textContent = texte;
     return el;
   }
-  // Une case de stats (href => la case devient un lien)
-  function carte(label, valeur, detail, classe, href) {
-    var el = creer(href ? 'a' : 'div', classe);
-    if (href) el.href = href;
-    el.appendChild(creer('small', '', label));
-    el.appendChild(creer('b', '', valeur));
-    el.appendChild(creer('div', 'detail', detail || ''));
-    return el;
-  }
   function trajet(e) {
-    return e ? ('Étape ' + e.jour + ' · ' + e.depart + ' → ' + e.arrivee) : '';
+    if (!e) return '';
+    if (!visible(e)) return 'Étape ' + e.jour + ' · secrète';
+    return 'Étape ' + e.jour + ' · ' + e.depart + ' → ' + e.arrivee;
   }
-  // Étape avec la plus grande (ou petite) valeur > 0
   function extreme(etapes, f, plusGrand) {
     var meilleure = null;
     etapes.forEach(function (e) {
@@ -419,53 +454,122 @@
   var denDe = function (e) { return Number(e.denivele) || 0; };
   var minDe = function (e) { return parseMinutes(e.temps); };
   var somme = function (liste, f) { return liste.reduce(function (a, e) { return a + f(e); }, 0); };
+
+  var iconeMeteo = B88.iconeMeteo;
+
+  var compteur = B88.compteur;
+
+  function carte(label, valeur, detail, classe, href) {
+    var el = creer(href ? 'a' : 'div', classe);
+    if (href) el.href = href;
+    el.appendChild(creer('small', '', label));
+    el.appendChild(creer('b', '', valeur));
+    el.appendChild(creer('div', 'detail', detail || ''));
+    return el;
+  }
+
+  function record(icone, label, valeur, etape) {
+    var el = creer('div', 'record');
+    var ic = creer('div', 'icone', icone);
+    ic.setAttribute('aria-hidden', 'true');
+    el.appendChild(ic);
+    el.appendChild(creer('small', '', label));
+    el.appendChild(creer('b', '', valeur));
+    el.appendChild(creer('div', 'trajet', trajet(etape)));
+    return el;
+  }
+
+  // Lueur qui suit la souris dans le hero (désactivée au tactile / reduced-motion)
+  (function () {
+    var zone = $('hero-stats');
+    if (!zone || REDUIT || TACTILE) return;
+    zone.addEventListener('mousemove', function (e) {
+      var r = zone.getBoundingClientRect();
+      zone.style.setProperty('--sx', ((e.clientX - r.left) / r.width * 100) + '%');
+      zone.style.setProperty('--sy', ((e.clientY - r.top) / r.height * 100) + '%');
+    });
+  })();
+
   function afficherStats(t, etapes) {
     var total = t.jours || etapes.length;
     var faits = t.jours_faits || 0;
     var restants = Math.max(0, total - faits);
     $('sous-titre').textContent = faits + ' / ' + total + ' étapes · ' + t.avancement + ' % du parcours';
-    // --- Progression ---
-    $('h-km').textContent = fmt(t.km_faits) + ' km';
+    $('badge-enroute').style.display = restants > 0 ? '' : 'none';
+
+    // --- Hero / dial ---
+    var anneau = $('anneau');
+    var circonference = 2 * Math.PI * 96;
+    anneau.setAttribute('stroke-dasharray', circonference.toFixed(1));
+    var pct = Math.max(0, Math.min(100, Number(t.avancement) || 0));
+    requestAnimationFrame(function () {
+      anneau.setAttribute('stroke-dashoffset', (circonference * (1 - pct / 100)).toFixed(1));
+    });
+    compteur($('anneau-pct'), pct, ' %', 1200);
+    compteur($('h-km'), t.km_faits, ' km', 1400);
     $('h-detail').textContent = t.km_total ? 'sur ' + fmt(t.km_total) + ' km au total' : '';
-    var gp = $('grille-principales');
-    gp.appendChild(carte('Étapes', faits + ' / ' + total, pluriel(restants, 'restante'), 'stat-boite', 'etapes.html'));
-    gp.appendChild(carte('Km restants', fmt(t.km_restants) + ' km', pluriel(restants, 'étape'), 'stat-boite'));
-    var detailDen = t.denivele_total
-      ? 'sur +' + fmt(t.denivele_total) + ' m · soit ' + fmtDec(t.denivele_total / EVEREST, 1) + ' × l’Everest (' + fmt(EVEREST) + ' m)'
-      : '';
-    gp.appendChild(carte('Dénivelé', '+' + fmt(t.denivele_fait) + ' m', detailDen, 'stat-boite multi'));
-    $('pct').textContent = t.avancement + ' %';
-    if (t.km_total) $('avance-resume').textContent = fmt(t.km_faits) + ' / ' + fmt(t.km_total) + ' km';
-    setTimeout(function () { $('barre').style.width = t.avancement + '%'; }, 100);
+    $('hp-etapes').textContent = faits + ' / ' + total;
+    $('hp-restantes').textContent = fmt(t.km_restants) + ' km';
+    $('hp-denivele').textContent = '+' + fmt(t.denivele_fait) + ' m';
+    $('hp-everest').textContent = t.denivele_total ? fmtDec(t.denivele_total / EVEREST, 1) : '0';
+
+    // --- Équivalences ---
+    var kmFaits = Number(t.km_faits) || 0;
+    var denFait = Number(t.denivele_fait) || 0;
+    $('eq-distance').innerHTML = kmFaits >= NORDKAPP_TARIFA
+      ? 'Déjà l’équivalent de <b>' + fmtDec(kmFaits / NORDKAPP_TARIFA, 1) + '×</b> un Nordkapp → Tarifa à vélo'
+      : fmtDec(kmFaits / NORDKAPP_TARIFA * 100, 0) + '<b> %</b> d’un Nordkapp → Tarifa (les extrêmes nord et sud de l’Europe), déjà avalé';
+    $('eq-denivele').innerHTML = denFait >= EVEREST
+      ? 'Soit <b>' + fmtDec(denFait / EVEREST, 1) + '×</b> la hauteur de l’Everest grimpée'
+      : fmtDec(denFait / EVEREST * 100, 0) + '<b> %</b> d’un Everest, en dénivelé cumulé';
+
     if (!etapes.length) return;
+    var etapesTriees = etapes.slice().sort(function (a, b) { return (Number(a.jour) || 0) - (Number(b.jour) || 0); });
+    premierAVenir = null;
+    for (var pv = 0; pv < etapesTriees.length; pv++) { if (!etapesTriees[pv].fait) { premierAVenir = etapesTriees[pv].jour; break; } }
+    var etapesVisibles = etapesTriees.filter(visible);
     var kmTotal = somme(etapes, kmDe);
     var denTotal = somme(etapes, denDe);
     var minTotal = somme(etapes, minDe);
     var faites = etapes.filter(function (e) { return e.fait; });
     var minFait = somme(faites, minDe);
+    $('eq-temps').innerHTML = minFait > 0
+      ? 'Soit <b>' + formaterDuree(minFait) + '</b> passées en selle depuis le départ'
+      : 'Le compteur de temps en selle démarre à la première étape';
+
     // --- Records ---
-    var gr = $('grille-records');
-    var plusLongue = extreme(etapes, kmDe, true);
-    var plusCourte = extreme(etapes, kmDe, false);
-    var plusGrosD = extreme(etapes, denDe, true);
-    var plusPetitD = extreme(etapes, denDe, false);
-    if (plusLongue) gr.appendChild(carte('Plus longue étape', fmtDec(plusLongue.km, 1) + ' km', trajet(plusLongue), 'carte-record'));
-    if (plusCourte) gr.appendChild(carte('Plus courte étape', fmtDec(plusCourte.km, 1) + ' km', trajet(plusCourte), 'carte-record'));
-    if (plusGrosD) gr.appendChild(carte('Plus gros dénivelé', '+' + fmt(plusGrosD.denivele) + ' m', trajet(plusGrosD), 'carte-record'));
-    if (plusPetitD) gr.appendChild(carte('Plus petit dénivelé', '+' + fmt(plusPetitD.denivele) + ' m', trajet(plusPetitD), 'carte-record'));
+    var rail = $('rail-records');
+    var plusLongue = extreme(etapesVisibles, kmDe, true);
+    var plusCourte = extreme(etapesVisibles, kmDe, false);
+    var plusGrosD = extreme(etapesVisibles, denDe, true);
+    var plusVite = extreme(faites, function (e) { return minDe(e) ? kmDe(e) / (minDe(e) / 60) : 0; }, true);
+    if (plusLongue) rail.appendChild(record('🚴', 'Plus longue étape', fmtDec(plusLongue.km, 1) + ' km', plusLongue));
+    if (plusGrosD) rail.appendChild(record('⛰️', 'Plus gros dénivelé', '+' + fmt(plusGrosD.denivele) + ' m', plusGrosD));
+    if (plusCourte) rail.appendChild(record('🏕️', 'Plus courte étape', fmtDec(plusCourte.km, 1) + ' km', plusCourte));
+    if (plusVite) rail.appendChild(record('⚡', 'Meilleure moyenne', fmtDec(kmDe(plusVite) / (minDe(plusVite) / 60), 1) + ' km/h', plusVite));
+
+    // --- Fil du voyage ---
+    dessinerFil(etapesTriees, kmTotal);
+
+    // --- Rythme ---
+    dessinerRythme(etapesTriees);
+    $('rythme-sous').textContent = pluriel(etapes.length, 'étape') + ' au total';
+
     // --- Moyennes ---
     var gm = $('grille-moyennes');
     gm.appendChild(carte('Km / étape', fmtDec(kmTotal / etapes.length, 1) + ' km', 'sur ' + etapes.length + ' étapes', 'carte-stat'));
     gm.appendChild(carte('Dénivelé / étape', '+' + fmt(Math.round(denTotal / etapes.length)) + ' m', 'sur ' + etapes.length + ' étapes', 'carte-stat'));
     gm.appendChild(carte('Durée / étape', formaterDuree(minTotal / etapes.length), 'temps estimé', 'carte-stat'));
     gm.appendChild(carte('Dénivelé / 100 km', '+' + fmt(kmTotal ? Math.round(denTotal / kmTotal * 100) : 0) + ' m', 'sur tout le parcours', 'carte-stat'));
+
     // --- Temps ---
     var gt = $('grille-temps');
-    var plusLongueDuree = extreme(etapes, minDe, true);
+    var plusLongueDuree = extreme(etapesVisibles, minDe, true);
     gt.appendChild(carte('Temps total estimé', formaterDuree(minTotal), pluriel(etapes.length, 'étape'), 'carte-stat'));
     gt.appendChild(carte('Déjà roulé', formaterDuree(minFait), pluriel(faites.length, 'étape') + ' faite' + (faites.length > 1 ? 's' : ''), 'carte-stat'));
     gt.appendChild(carte('Reste à rouler', formaterDuree(minTotal - minFait), pluriel(restants, 'étape') + ' restante' + (restants > 1 ? 's' : ''), 'carte-stat'));
     if (plusLongueDuree) gt.appendChild(carte('Plus longue durée', formaterDuree(minDe(plusLongueDuree)), trajet(plusLongueDuree), 'carte-stat'));
+
     // --- Météo ---
     var avecMeteo = etapes.filter(function (e) { return e.fait && e.meteo; });
     if (avecMeteo.length) {
@@ -487,27 +591,166 @@
       }).length;
       var plusPluvieux = extreme(avecMeteo, pluieDe, true);
       var plusVenteux = extreme(avecMeteo, rafDe, true);
-      gme.appendChild(carte('Température moyenne', fmtDec(tMoy, 1) + '°', sur, 'carte-stat'));
-      gme.appendChild(carte('Jour le plus chaud', fmtDec(tmax(plusChaud), 0) + '°', trajet(plusChaud), 'carte-stat'));
-      gme.appendChild(carte('Jour le plus froid', fmtDec(tmin(plusFroid), 0) + '°', trajet(plusFroid), 'carte-stat'));
-      gme.appendChild(carte('Pluie totale', fmtDec(somme(avecMeteo, pluieDe), 1) + ' mm', sur, 'carte-stat'));
-      gme.appendChild(carte('Jours de pluie', String(joursPluie), sur, 'carte-stat'));
-      gme.appendChild(carte('Jours ensoleillés', String(joursSoleil), sur, 'carte-stat'));
-      if (plusPluvieux) gme.appendChild(carte('Jour le plus pluvieux', fmtDec(pluieDe(plusPluvieux), 1) + ' mm', trajet(plusPluvieux), 'carte-stat'));
-      if (plusVenteux) gme.appendChild(carte('Rafales max', fmtDec(rafDe(plusVenteux), 0) + ' km/h', trajet(plusVenteux), 'carte-stat'));
-      $('section-graph-temp').style.display = '';
-      graphique('graph-t', 'info-t', etapes,
+      function carteMeteo(icone, label, valeur, detail) {
+        var el = creer('div', 'meteo-carte');
+        var ic = creer('div', 'icone', icone);
+        ic.setAttribute('aria-hidden', 'true');
+        el.appendChild(ic);
+        el.appendChild(creer('b', '', valeur));
+        el.appendChild(creer('small', '', label));
+        if (detail) el.appendChild(creer('div', 'trajet', detail));
+        return el;
+      }
+      gme.appendChild(carteMeteo('🌡️', 'Moyenne', fmtDec(tMoy, 1) + '°', sur));
+      gme.appendChild(carteMeteo(iconeMeteo(plusChaud.meteo.conditions), 'Jour le + chaud', fmtDec(tmax(plusChaud), 0) + '°', trajet(plusChaud)));
+      gme.appendChild(carteMeteo('🥶', 'Jour le + froid', fmtDec(tmin(plusFroid), 0) + '°', trajet(plusFroid)));
+      gme.appendChild(carteMeteo('☔', 'Pluie totale', fmtDec(somme(avecMeteo, pluieDe), 1) + ' mm', sur));
+      gme.appendChild(carteMeteo('🌧️', 'Jours de pluie', String(joursPluie), sur));
+      gme.appendChild(carteMeteo('☀️', 'Jours ensoleillés', String(joursSoleil), sur));
+      if (plusPluvieux) gme.appendChild(carteMeteo('⛈️', 'Jour + pluvieux', fmtDec(pluieDe(plusPluvieux), 1) + ' mm', trajet(plusPluvieux)));
+      if (plusVenteux) gme.appendChild(carteMeteo('🌬️', 'Rafales max', fmtDec(rafDe(plusVenteux), 0) + ' km/h', trajet(plusVenteux)));
+      $('onglet-temp').style.display = '';
+      graphique('graph-t', 'info-t', etapesTriees,
         function (e) { return (e.fait && e.meteo) ? Number(e.meteo.tmax) : null; },
         function (v) { return v === null ? 'pas encore de météo' : fmtDec(v, 0) + '°'; });
     }
-    // --- Graphiques ---
-    graphique('graph-km', 'info-km', etapes, kmDe, function (v) { return fmtDec(v, 1) + ' km'; });
-    graphique('graph-d', 'info-d', etapes, denDe, function (v) { return '+' + fmt(v) + ' m'; });
+
+    // --- Graphiques étape par étape ---
+    graphique('graph-km', 'info-km', etapesTriees, kmDe, function (v) { return fmtDec(v, 1) + ' km'; });
+    graphique('graph-d', 'info-d', etapesTriees, denDe, function (v) { return '+' + fmt(v) + ' m'; });
   }
+
+  // ---- Courbe cumulée "fil du voyage", qui se dessine à l'écran ----
+  function dessinerFil(etapes, kmTotal) {
+    var svg = $('fil-svg');
+    svg.textContent = '';
+    var W = 1400, H = 260, PAD = 10;
+    var n = etapes.length;
+    if (n < 2 || !kmTotal) return;
+    // Sécurité de position : la forme réelle jour par jour (pentes) n'est
+    // tracée que jusqu'à la dernière étape visible (faite + la prochaine) ;
+    // au-delà, on relie en ligne droite jusqu'au total connu, sans jamais
+    // dessiner le relief réel des étapes encore secrètes.
+    var dernierVisibleIdx = -1;
+    etapes.forEach(function (e, i) { if (visible(e)) dernierVisibleIdx = i; });
+    var cumul = 0, cumulVisible = dernierVisibleIdx >= 0 ? 0 : null;
+    var pts = etapes.map(function (e, i) {
+      cumul += kmDe(e);
+      var cum;
+      if (i <= dernierVisibleIdx) { cumulVisible = cumul; cum = cumul; }
+      else {
+        var base = cumulVisible || 0;
+        var t = (dernierVisibleIdx >= 0) ? (i - dernierVisibleIdx) / (n - 1 - dernierVisibleIdx) : (i / (n - 1));
+        cum = base + (kmTotal - base) * t;
+      }
+      return { x: PAD + (i / (n - 1)) * (W - PAD * 2), y: H - PAD - (cum / kmTotal) * (H - PAD * 2), e: e, cumul: cum };
+    });
+    var dernierFaitIdx = -1;
+    etapes.forEach(function (e, i) { if (e.fait) dernierFaitIdx = i; });
+    function chemin(points) {
+      return points.map(function (p, i) { return (i === 0 ? 'M' : 'L') + p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+    }
+    var ns = 'http://www.w3.org/2000/svg';
+    function creerSvg(tag, attrs) {
+      var el = document.createElementNS(ns, tag);
+      for (var k in attrs) el.setAttribute(k, attrs[k]);
+      return el;
+    }
+    var aireReste = creerSvg('path', {
+      d: chemin(pts) + ' L' + pts[pts.length - 1].x.toFixed(1) + ',' + H + ' L' + pts[0].x.toFixed(1) + ',' + H + ' Z',
+      fill: 'var(--trait-subtil)', stroke: 'none'
+    });
+    var ligneReste = creerSvg('path', { d: chemin(pts), fill: 'none', stroke: 'var(--trait-actif)', 'stroke-width': 2, 'stroke-dasharray': '5 5' });
+    svg.appendChild(aireReste);
+    svg.appendChild(ligneReste);
+    if (dernierFaitIdx >= 0) {
+      var defs = creerSvg('defs', {});
+      var grad = creerSvg('linearGradient', { id: 'degradeFil', x1: '0', y1: '0', x2: '0', y2: '1' });
+      var s1 = creerSvg('stop', { offset: '0%', 'stop-color': 'var(--accent)', 'stop-opacity': '0.4' });
+      var s2 = creerSvg('stop', { offset: '100%', 'stop-color': 'var(--accent)', 'stop-opacity': '0' });
+      grad.appendChild(s1); grad.appendChild(s2); defs.appendChild(grad); svg.appendChild(defs);
+      var ptsFaits = pts.slice(0, dernierFaitIdx + 1);
+      var aireFaite = creerSvg('path', {
+        d: chemin(ptsFaits) + ' L' + ptsFaits[ptsFaits.length - 1].x.toFixed(1) + ',' + H + ' L' + ptsFaits[0].x.toFixed(1) + ',' + H + ' Z',
+        fill: 'url(#degradeFil)', stroke: 'none'
+      });
+      var ligneFaite = creerSvg('path', {
+        d: chemin(ptsFaits), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 3.5, 'stroke-linecap': 'round',
+        style: 'filter: drop-shadow(0 0 6px var(--lueur));'
+      });
+      svg.appendChild(aireFaite);
+      svg.appendChild(ligneFaite);
+      // Animation "dessin" de la ligne faite
+      if (!REDUIT) {
+        var longueur = ligneFaite.getTotalLength();
+        ligneFaite.style.strokeDasharray = longueur;
+        ligneFaite.style.strokeDashoffset = longueur;
+        ligneFaite.style.transition = 'stroke-dashoffset 1.6s cubic-bezier(0.16,1,0.3,1)';
+        requestAnimationFrame(function () { requestAnimationFrame(function () { ligneFaite.style.strokeDashoffset = 0; }); });
+      }
+      var pAuj = pts[dernierFaitIdx];
+      var halo = creerSvg('circle', { cx: pAuj.x, cy: pAuj.y, r: 10, fill: 'var(--accent)', opacity: '0.25' });
+      var point = creerSvg('circle', { cx: pAuj.x, cy: pAuj.y, r: 5, fill: 'var(--accent)', stroke: 'var(--carte)', 'stroke-width': 2.5 });
+      if (!REDUIT) halo.style.animation = 'pouls 1.8s ease-in-out infinite';
+      svg.appendChild(halo);
+      svg.appendChild(point);
+    }
+    var infoEl = $('fil-info');
+    pts.forEach(function (p) {
+      var zone = creerSvg('circle', { cx: p.x, cy: p.y, r: 16, fill: 'transparent', style: 'cursor:pointer' });
+      zone.addEventListener('mouseenter', function () { montrer(p); });
+      zone.addEventListener('click', function () { montrer(p); });
+      svg.appendChild(zone);
+    });
+    function montrer(p) {
+      infoEl.textContent = '';
+      infoEl.appendChild(creer('strong', '', trajet(p.e)));
+      if (visible(p.e)) infoEl.appendChild(document.createTextNode(' · ' + fmt(Math.round(p.cumul)) + ' km cumulés' + (p.e.fait ? ' · faite' : ' · à venir')));
+    }
+  }
+
+  // ---- Rythme : bandeau proportionnel aux km + marqueur "Toi, ici" ----
+  function dessinerRythme(etapes) {
+    var zone = $('rythme');
+    var info = $('rythme-info');
+    var max = 0;
+    etapes.forEach(function (e) { if (visible(e) && kmDe(e) > max) max = kmDe(e); });
+    var dernierFaitIdx = -1;
+    etapes.forEach(function (e, i) { if (e.fait) dernierFaitIdx = i; });
+    etapes.forEach(function (e) {
+      var vis = visible(e);
+      var largeur = (vis && max) ? Math.max(0.5, kmDe(e) / max) : 0.5;
+      var intensite = (vis && max) ? (Math.ceil(kmDe(e) / max * 4) || 1) : 1;
+      var btn = creer('button', 'rythme-case' + (e.fait ? ' fait i' + Math.min(4, intensite) : '') + (vis ? '' : ' secrete'));
+      btn.type = 'button';
+      btn.style.flexGrow = String(largeur * 3 + 0.3);
+      btn.title = vis ? (trajet(e) + ' · ' + fmtDec(kmDe(e), 1) + ' km') : trajet(e);
+      function montrer() {
+        zone.querySelectorAll('.actif').forEach(function (c) { c.classList.remove('actif'); });
+        btn.classList.add('actif');
+        info.textContent = '';
+        info.appendChild(creer('strong', '', trajet(e)));
+        if (vis) info.appendChild(document.createTextNode(' · ' + fmtDec(kmDe(e), 1) + ' km' + (e.fait ? ' · faite' : ' · à venir')));
+      }
+      btn.addEventListener('click', montrer);
+      btn.addEventListener('mouseenter', montrer);
+      zone.appendChild(btn);
+    });
+    var marqueur = $('rythme-marqueur');
+    if (dernierFaitIdx >= 0 && etapes.length > 1) {
+      var pos = ((dernierFaitIdx + 1) / etapes.length) * 100;
+      marqueur.style.left = Math.min(96, Math.max(4, pos)) + '%';
+      marqueur.style.display = '';
+    } else {
+      marqueur.style.display = 'none';
+    }
+  }
+
   function graphique(idBarres, idInfo, etapes, valeurDe, formater) {
     var zone = $(idBarres), info = $(idInfo);
+    zone.textContent = '';
     var max = 0;
-    etapes.forEach(function (e) { if (valeurDe(e) > max) max = valeurDe(e); });
+    etapes.forEach(function (e) { if (visible(e) && valeurDe(e) > max) max = valeurDe(e); });
     var colActive = null;
     function afficherInfo(e, col) {
       if (colActive) colActive.classList.remove('actif');
@@ -515,28 +758,44 @@
       col.classList.add('actif');
       info.textContent = '';
       info.appendChild(creer('strong', '', trajet(e)));
-      info.appendChild(document.createTextNode(' · ' + formater(valeurDe(e)) + (e.fait ? ' · faite' : ' · à venir')));
+      if (visible(e)) info.appendChild(document.createTextNode(' · ' + formater(valeurDe(e)) + (e.fait ? ' · faite' : ' · à venir')));
     }
     etapes.forEach(function (e) {
-      var col = creer('button', 'barre-col' + (e.fait ? ' fait' : ''));
+      var vis = visible(e);
+      var col = creer('button', 'barre-col' + (e.fait ? ' fait' : '') + (vis ? '' : ' secrete'));
       col.type = 'button';
-      col.title = trajet(e) + ' · ' + formater(valeurDe(e));
+      col.title = vis ? (trajet(e) + ' · ' + formater(valeurDe(e))) : trajet(e);
       var z = creer('span', 'barre-zone');
       var b = creer('span', 'barre-val');
-      b.style.height = (max ? Math.max(2, valeurDe(e) / max * 100) : 0) + '%';
+      b.style.height = '0%';
       z.appendChild(b);
       col.appendChild(z);
       col.appendChild(creer('span', 'barre-num', e.jour));
       col.addEventListener('click', function () { afficherInfo(e, col); });
       col.addEventListener('mouseenter', function () { afficherInfo(e, col); });
       zone.appendChild(col);
+      requestAnimationFrame(function () {
+        b.style.height = (vis && max ? Math.max(2, valeurDe(e) / max * 100) : 2) + '%';
+      });
     });
   }
+
+  document.querySelectorAll('.onglet').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.onglet').forEach(function (b) { b.classList.remove('actif'); });
+      document.querySelectorAll('.panneau-graph').forEach(function (p) { p.classList.remove('actif'); });
+      btn.classList.add('actif');
+      $(btn.dataset.cible).classList.add('actif');
+    });
+  });
+
+  B88.creerRevelateur({ threshold: 0.12 })(document);
+
   // ---- Cache local (partagé avec l'accueil) : affichage immédiat, puis mise à jour ----
   var CLE_CACHE = 'b88-cache-v1';
-  function valide(d) { return !!d && typeof d === 'object' && !d.erreur && !!d.totaux && Array.isArray(d.etapes); }
+  var valide = B88.donneesValides;
   function vider() {
-    ['grille-principales', 'grille-moyennes', 'grille-records', 'grille-temps', 'grille-meteo', 'graph-km', 'graph-d', 'graph-t']
+    ['rail-records', 'grille-moyennes', 'grille-temps', 'grille-meteo', 'graph-km', 'graph-d', 'graph-t', 'rythme']
       .forEach(function (id) { $(id).textContent = ''; });
   }
   function message(txt) {
@@ -545,30 +804,22 @@
     errEl.style.display = txt ? 'block' : 'none';
   }
 
-  var affiche = null;
-  try {
-    var brut = localStorage.getItem(CLE_CACHE);
-    if (brut) {
-      var c = JSON.parse(brut);
-      if (valide(c)) { afficherStats(c.totaux, c.etapes); affiche = brut; }
-    }
-  } catch (e) { affiche = null; }
-
-  fetch(API + '?public=1')
-    .then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); })
-    .then(function (txt) {
-      var d = JSON.parse(txt);
-      if (!valide(d)) throw new Error('format');
-      try { localStorage.setItem(CLE_CACHE, txt); } catch (e) {}
-      if (txt !== affiche) { vider(); afficherStats(d.totaux, d.etapes); }
+  B88.chargerAvecCache({
+    cle: CLE_CACHE,
+    url: API + '?public=1',
+    valide: valide,
+    afficher: function (d, estCache) {
+      if (!estCache) vider();
+      afficherStats(d.totaux, d.etapes);
       message('');
-    })
-    .catch(function () {
+    },
+    messageErreur: function (affiche) {
       message(affiche
         ? 'Connexion impossible : affichage de la dernière version enregistrée.'
         : 'Données indisponibles pour le moment.');
-      if (!affiche) $('sous-titre').textContent = '';
-    });
+    },
+    sansDonnees: function () { $('sous-titre').textContent = ''; }
+  });
 </script>
 </body>
 </html>

@@ -1,7 +1,8 @@
-/* journal-3d.js · lampe, ombre dynamique et poussière (grand écran, sans librairie) */
+/* journal-3d.js · lampe, ombre dynamique et poussière (sans librairie) */
 (function () {
   'use strict';
-  if (!window.matchMedia('(min-width: 1100px)').matches) return;
+  // La lampe et la poussière valent pour tous les écrans : c'est la
+  // matière de la page, pas un bonus de grand écran.
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   var lampe = document.createElement('div');

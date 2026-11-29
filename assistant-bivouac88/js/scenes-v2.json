@@ -16,7 +16,7 @@
       "enabled": true,
       "priority": 0,
       "pages": [
-        "test"
+        "hub"
       ],
       "devices": [
         "pc"
@@ -32,7 +32,7 @@
       },
       "points": {
         "A": {
-          "selector": "div.test-page:nth-of-type(1) > main.test-main",
+          "selector": "div.hub-page:nth-of-type(1) > main.hub-main",
           "ax": 82.93,
           "ay": 2.69,
           "offsetX": 0,
@@ -90,7 +90,7 @@
       "enabled": true,
       "priority": 0,
       "pages": [
-        "test"
+        "hub"
       ],
       "devices": [
         "pc"
@@ -106,7 +106,7 @@
       },
       "points": {
         "A": {
-          "selector": "div.test-page:nth-of-type(1) > main.test-main",
+          "selector": "div.hub-page:nth-of-type(1) > main.hub-main",
           "ax": 82.93,
           "ay": 2.69,
           "offsetX": 0,
@@ -1153,7 +1153,7 @@
       "trigger": {
         "type": "event",
         "delay": 0,
-        "eventName": "b88:10sur9"
+        "eventName": "b88:visite-fin"
       },
       "conditions": {
         "frequency": "always",

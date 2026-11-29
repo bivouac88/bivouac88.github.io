@@ -1,0 +1,28 @@
+name: Photos des espèces (pêche)
+
+# Lancé à la main uniquement : récupère photos libres et liens des espèces
+# depuis Wikidata / Wikimedia Commons. Voir .github/scripts/especes-wiki.py
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - run: python .github/scripts/especes-wiki.py
+      - name: Commit si changement
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add peche/photos/wiki peche/especes-infos.json
+          git diff --cached --quiet || git commit -m "Photos et liens des espèces (Wikidata, Commons)"
+          git pull --rebase
+          git push

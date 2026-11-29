@@ -2,64 +2,139 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://bivouac88-auth.antonista04.workers.dev https://cdn.jsdelivr.net https://www.gstatic.com blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://bivouac88-auth.antonista04.workers.dev https://cdn.jsdelivr.net https://www.gstatic.com blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="canonical" href="https://bivouac88.github.io/etapes.html">
   <title>Étapes · Bivouac88</title>
 <link rel="icon" href="images/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16x16.png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#e58e26">
   <meta name="description" content="Toutes les étapes du Tour d'Europe à vélo de Bivouac88 : trajets, distances, dénivelés et avancement.">
   <meta property="og:title" content="Toutes les étapes · Bivouac88">
   <meta property="og:description" content="Toutes les étapes du Tour d'Europe à vélo : trajets, distances, dénivelés.">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Bivouac88">
+  <meta property="og:locale" content="fr_FR">
   <meta property="og:url" content="https://bivouac88.github.io/etapes.html">
-  <meta property="og:image" content="https://bivouac88.github.io/og-image.png">
+  <meta property="og:image" content="https://bivouac88.github.io/images/og-image.png">
+  <meta property="og:image:alt" content="Bivouac88, tour d'Europe à vélo">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Toutes les étapes · Bivouac88">
+  <meta name="twitter:description" content="Toutes les étapes du Tour d'Europe à vélo : trajets, distances, dénivelés.">
+  <meta name="twitter:image" content="https://bivouac88.github.io/images/og-image.png">
   <script src="commun.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="style.css">
 <style>
 :root { --largeur: 1700px; }
+
+/* Révélation au scroll : mécanisme commun dans style.css, distance/durée propres à
+   cette page (plus rapide que la valeur par défaut) */
+.reveal { --reveal-decalage: 18px; --reveal-duree: .6s; }
+
+/* ---------- En-tête récap ---------- */
+.recap-piste {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 22px; padding: 14px 18px;
+  background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; flex-wrap: wrap;
+}
+.recap-anneau { flex: 0 0 auto; width: 46px; height: 46px; transform: rotate(-90deg); }
+.recap-fond { fill: none; stroke: var(--trait-subtil); stroke-width: 5; }
+.recap-avance { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(0.16,1,0.3,1); }
+.recap-texte b { font: 600 15px var(--serif); color: var(--papier); }
+.recap-texte div { font: 400 12px var(--mono); color: var(--discret); margin-top: 2px; }
+.recap-badge {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 7px; font: 500 11px var(--mono); letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--accent); background: var(--accent-fond); border: 1px solid var(--accent-trait);
+  border-radius: 999px; padding: 5px 12px 5px 10px;
+}
+.recap-badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; animation: b88-pouls 1.8s ease-in-out infinite; }
+@keyframes b88-pouls { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .recap-badge i { animation: none; } }
+
 #journal {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  /* min(…, 100%) : une seule colonne sur téléphone au lieu de déborder */
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 18px;
 }
-/* Cartes à venir : sobres */
+
+/* ---------- Carte étape : rectangulaire, jamais carrée ---------- */
 .etape {
   background: var(--carte);
   border: 1px solid var(--trait);
-  border-radius: 14px;
-  padding: 16px 18px;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
+.etape:hover { transform: translateY(-3px); border-color: var(--accent-trait); box-shadow: 0 16px 34px -18px rgba(0,0,0,0.5); }
 .etape.fait { border-color: var(--accent-trait); }
+.etape-corps { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+
+/* Bandeau photo de couverture (étapes faites avec photo) : format panoramique */
+.etape-couverture {
+  position: relative; aspect-ratio: 20 / 7; min-height: 110px; overflow: hidden; background: var(--carte-hover);
+}
+.etape-couverture img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+.etape:hover .etape-couverture img { transform: scale(1.05); }
+.etape-couverture::after {
+  content: ''; position: absolute; inset: auto 0 0 0; height: 70%;
+  background: linear-gradient(0deg, var(--carte) 0%, rgba(27,22,18,0.1) 100%);
+}
+.etape-couverture .etape-entete { position: absolute; left: 14px; right: 14px; bottom: 8px; z-index: 2; margin: 0; }
+.etape-couverture .jour, .etape-couverture .badge { color: var(--papier) !important; text-shadow: 0 1px 6px rgba(0,0,0,0.6); }
 
 .etape-entete {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
+  gap: 8px;
 }
 .etape .jour {
   font: 500 11px var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--discret);
+  display: flex; align-items: center; gap: 6px;
 }
+.etape .jour .point { width: 7px; height: 7px; border-radius: 50%; background: var(--trait-actif); flex: 0 0 auto; }
+.etape.fait .jour .point { background: var(--accent); }
 .etape.fait .jour { color: var(--accent); }
 .etape .badge {
-  font: 400 11px var(--mono);
+  font: 500 10px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--discret-sombre);
+  background: var(--trait-subtil);
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
 }
-.etape.fait .badge { color: var(--accent); font-weight: 500; }
+.etape.fait .badge { color: #1a1208; background: var(--accent); font-weight: 600; }
+.etape.prochaine .badge { color: var(--accent); background: var(--accent-fond); border: 1px solid var(--accent-trait); display: inline-flex; align-items: center; gap: 5px; }
+.etape.prochaine .badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: b88-pouls 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .etape.prochaine .badge i { animation: none; } }
+
 .etape .trajet {
   font-size: clamp(16px, 2vw, 19px);
   font-weight: 600;
-  margin: 4px 0 6px;
+  margin: 2px 0 8px;
+  line-height: 1.25;
+}
+.etape .trajet span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .etape .trajet i {
   color: var(--accent);
@@ -77,37 +152,28 @@
 }
 .etape .meta span.sep { color: var(--trait-actif); }
 
-/* Étapes secrètes : case vide, rien ne doit filtrer */
-.etape.mystere {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 108px;
-  border-style: dashed;
-  opacity: 0.7;
-}
+/* ---------- Étapes secrètes : cachet de carnet d'expédition, rien ne doit filtrer ----------
+   Habillage partagé (.mystere, .mystere-contenu, .mystere-sceau, .mystere-sous) centralisé
+   dans style.css. Ne reste ici que la nuance propre à cette page. */
 .etape.mystere .badge { color: var(--discret-sombre); }
-.mystere-contenu {
-  text-align: center;
-  font: 500 15px var(--mono);
-  letter-spacing: 0.08em;
-  color: var(--discret);
-  padding: 14px 0 4px;
-}
 
-/* Météo */
+/* ---------- Météo ---------- */
 .meteo-bloc {
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--trait-subtil);
+  display: flex; align-items: center; gap: 10px;
 }
+.meteo-icone { font-size: 22px; flex: 0 0 auto; }
+.meteo-texte { min-width: 0; }
 .meteo-conditions {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
+  color: var(--papier);
 }
 
-/* Avis + photos */
+/* ---------- Avis + photos ---------- */
 .avis-bloc {
   margin-top: 12px;
   padding-top: 12px;
@@ -116,60 +182,82 @@
   gap: 10px;
   align-items: flex-start;
 }
-.avis-smiley { font-size: 26px; line-height: 1; flex-shrink: 0; }
+.avis-smiley { font-size: 24px; line-height: 1; flex-shrink: 0; }
 .avis-texte { flex: 1; min-width: 0; }
 .avis-commentaire {
-  color: var(--papier);
-  font-size: 13px;
+  color: var(--papier-doux);
+  font: 400 13px var(--serif);
   line-height: 1.5;
+  font-style: italic;
 }
 
-/* Galerie 2x2 */
+/* Galerie (quand pas de couverture, ou photos supplémentaires) : s'adapte
+   proprement à 1, 2 ou 3 photos restantes, sans case vide bancale */
 .galerie-photos {
   margin-top: 10px;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
   gap: 6px;
 }
 .galerie-photos .avis-photo {
   width: 100%;
-  height: 110px;
+  height: 100px;
   object-fit: cover;
   border-radius: 8px;
   border: 1px solid var(--trait);
   cursor: pointer;
-  transition: opacity 0.15s ease;
+  transition: opacity 0.15s ease, transform 0.15s ease;
   display: block;
 }
-.galerie-photos .avis-photo:hover { opacity: 0.8; }
+.galerie-photos .avis-photo:hover { opacity: 0.86; transform: scale(1.02); }
 
-/* Lightbox */
+/* ---------- Lightbox ---------- */
 .lightbox {
   display: none;
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: rgba(0,0,0,0.88);
+  background: rgba(10,8,6,0.9);
   align-items: center;
   justify-content: center;
   cursor: zoom-out;
+  opacity: 0; transition: opacity 0.2s ease;
 }
-.lightbox.active { display: flex; }
+.lightbox.active { display: flex; opacity: 1; }
 .lightbox img {
   max-width: 90vw;
   max-height: 90vh;
+  max-height: 90dvh;
   border-radius: 10px;
-  box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+  box-shadow: 0 8px 50px rgba(0,0,0,0.65);
 }
 
-/* Zone sociale */
+/* ---------- Zone sociale ---------- */
 .social-bloc {
   margin-top: 14px;
   padding-top: 14px;
   border-top: 1px solid var(--trait-subtil);
 }
+.comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.comment {
+  font: 13px var(--mono);
+  color: var(--discret);
+  line-height: 1.4;
+  background: var(--fond);
+  border: 1px solid var(--trait-subtil);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+.comment strong {
+  color: var(--papier);
+  margin-right: 4px;
+}
 
-/* Like */
 .like-bloc {
   display: flex;
   align-items: center;
@@ -179,47 +267,29 @@
 .like-btn {
   background: none;
   border: 1px solid var(--trait);
-  border-radius: 6px;
-  padding: 4px 10px;
+  border-radius: 999px;
+  padding: 5px 12px;
   color: var(--discret);
   cursor: pointer;
   font: 500 12px var(--mono);
-  transition: color 0.15s, border-color 0.15s;
+  transition: color 0.15s, border-color 0.15s, transform 0.1s;
 }
+.like-btn:active { transform: scale(0.94); }
 .like-btn.vote {
   color: var(--accent);
   border-color: var(--accent-trait);
+  background: var(--accent-fond);
 }
 .like-count {
   font: 500 12px var(--mono);
   color: var(--discret);
 }
 
-/* Commentaires */
-.comments-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-.comment {
-  font: 13px var(--mono);
-  color: var(--discret);
-  line-height: 1.4;
-}
-.comment strong {
-  color: var(--papier);
-  margin-right: 4px;
-}
-
-/* Formulaire */
 .comment-form {
   display: grid;
   grid-template-columns: 1fr 2fr;
   gap: 6px;
 }
-
-/* Honeypot anti-robots : invisible pour les visiteurs */
 .comment-honeypot {
   position: absolute !important;
   left: -10000px !important;
@@ -236,10 +306,15 @@
   color: var(--papier);
   font: 13px var(--mono);
   width: 100%;
+  min-width: 0;
+}
+/* Écran tactile : 16px évite le zoom automatique d'iOS/Instagram au focus */
+@media (pointer: coarse) {
+  .comment-form input { font-size: 16px; }
 }
 .comment-form input:focus {
   outline: none;
-  border-color: var(--trait-actif);
+  border-color: var(--accent-trait);
 }
 .comment-form button {
   grid-column: 1;
@@ -247,7 +322,7 @@
   background: var(--accent);
   color: #1a1208;
   border: none;
-  border-radius: 8px;
+  border-radius: 999px;
   padding: 8px 18px;
   font: 600 12px var(--mono);
   letter-spacing: 0.04em;
@@ -260,36 +335,52 @@
   font: 12px var(--mono);
   margin-top: 6px;
 }
-  .etape .trajet span {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+
+/* ---------- Bouton "voir plus" ---------- */
+.bouton-plus {
+  grid-column: 1/-1; display: flex; justify-content: center; padding: 6px 0;
 }
+.bouton-plus button {
+  background: var(--carte); border: 1px solid var(--trait); border-radius: 999px; padding: 11px 26px;
+  color: var(--papier); font: 500 13px var(--mono); cursor: pointer; letter-spacing: 0.04em;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.bouton-plus button:hover { background: var(--carte-hover); border-color: var(--accent-trait); transform: translateY(-2px); }
 </style>
 </head>
 <body data-page="etapes">
   <main>
-  <div class="ligne-haut">
+  <div class="ligne-haut" data-niamh="banniere">
     <div id="entete-site"></div>
   </div>
   <h1 class="titre-page">Toutes les étapes</h1>
-  <p class="sous-titre-page" id="compteur-page">chargement…</p>
+  <p class="sous-titre-page" id="compteur-page" data-niamh="compteur">chargement…</p>
 
   <div id="erreur"></div>
-  <ol id="journal"></ol>
+
+  <div class="recap-piste reveal" id="recap-piste" data-niamh="recap" style="display:none;">
+    <svg class="recap-anneau" viewBox="0 0 52 52">
+      <circle class="recap-fond" cx="26" cy="26" r="22"/>
+      <circle class="recap-avance" id="recap-anneau-trait" cx="26" cy="26" r="22" stroke-dasharray="138" stroke-dashoffset="138"/>
+    </svg>
+    <div class="recap-texte">
+      <b id="recap-pct">0 %</b>
+      <div id="recap-detail">chargement…</div>
+    </div>
+    <span class="recap-badge" id="recap-badge"><i></i>En route</span>
+  </div>
+
+  <ol id="journal" data-niamh="etapes"></ol>
 <div id="lightbox" class="lightbox">
   <img id="lightbox-img" src="" alt="">
 </div>
 </main>
 <script>
   // ---- Données ----
-  var API = 'https://script.google.com/macros/s/AKfycbyptX2-OXsxh8yXqk9Hi_ygvcxP1_4vD0AT-KzZPcTFzR9AfEKHbQnBvgi3Pvw5a-LL/exec';
+  var API = B88.API;
   var $ = function (id) { return document.getElementById(id); };
-  var fmtDec = function (n, d) {
-    return Number(n || 0).toLocaleString('fr-FR', { minimumFractionDigits: d !== undefined ? d : 1, maximumFractionDigits: d !== undefined ? d : 1 });
-  };
-  var fmt = function (n) { return Number(n || 0).toLocaleString('fr-FR'); };
+  var fmtDec = B88.fmtDec;
+  var fmt = B88.fmt;
   var esc = B88.esc;
   var toutesEtapes = [];
   var totalJours = 0;
@@ -298,14 +389,33 @@
     if (!avis) return '';
     var a = String(avis).trim();
     if (SMILEYS[a]) return SMILEYS[a];
-    // Si l'avis est déjà un emoji ou un texte, on l'affiche tel quel
     return a;
+  }
+  var iconeMeteo = B88.iconeMeteo;
+
+  // ---- Observateur de révélation au scroll (ré-appliqué à chaque rendu) ----
+  var observerRevelations = B88.creerRevelateur({ threshold: 0.1 });
+
+  // ---- Récapitulatif en tête de page (uniquement à partir de ce qui est déjà visible/connu) ----
+  function afficherRecap(etapesConnues, total) {
+    var faites = etapesConnues.filter(function (e) { return e.fait; }).length;
+    var pct = total ? Math.round(faites / total * 100) : 0;
+    var p = $('recap-piste');
+    p.style.display = '';
+    var c = 2 * Math.PI * 22;
+    var trait = $('recap-anneau-trait');
+    trait.setAttribute('stroke-dasharray', c.toFixed(1));
+    requestAnimationFrame(function () { trait.setAttribute('stroke-dashoffset', (c * (1 - pct / 100)).toFixed(1)); });
+    $('recap-pct').textContent = pct + ' %';
+    $('recap-detail').textContent = faites + ' / ' + total + ' étapes parcourues';
+    $('recap-badge').style.display = faites < total ? '' : 'none';
   }
 
 function afficherJournal(etapes, tout) {
     var ol = $('journal');
     ol.innerHTML = '';
     $('compteur-page').textContent = totalJours + ' étapes au total';
+    afficherRecap(etapes, totalJours);
 
     // On complète avec des étapes "fantômes" tant qu'on n'a pas assez
     // de lignes connues pour remplir les cases (6, ou tout si demandé)
@@ -316,43 +426,68 @@ function afficherJournal(etapes, tout) {
       liste.push({ jour: j, fait: false });
     }
 
+    // ---- SÉCURITÉ DE POSITION : ne JAMAIS afficher plus d'une étape
+    // d'avance sur la dernière validée. Seule la toute prochaine étape
+    // (premierAVenir) montre son trajet ; tout le reste au-delà reste
+    // une case "mystère" sans aucune donnée (ni dans le HTML, ni cachée
+    // dans le DOM). Ne pas modifier cette logique. ----
     var premierAVenir = null;
     for (var i = 0; i < liste.length; i++) {
       if (!liste[i].fait) { premierAVenir = liste[i].jour; break; }
     }
 
-    liste.forEach(function (e) {
+    liste.forEach(function (e, index) {
       var li = document.createElement('li');
       var estSecrete = !e.fait && e.jour !== premierAVenir;
+      var estProchaine = !e.fait && e.jour === premierAVenir;
 
-      var classe = 'etape';
+      var classe = 'etape reveal';
       if (e.fait) classe += ' fait';
+      if (estProchaine) classe += ' prochaine';
       if (estSecrete) classe += ' mystere';
       li.className = classe;
+      // Petite cascade façon carnet qu'on feuillette (plafonnée pour rester vive)
+      li.style.transitionDelay = (Math.min(index, 8) * 70) + 'ms';
 
       // Étape secrète : case "vide", aucune donnée ne doit filtrer
       if (estSecrete) {
         li.innerHTML =
+          '<div class="etape-corps">' +
           '<div class="etape-entete">' +
-          '<span class="jour">Étape ' + esc(e.jour) + '</span>' +
+          '<span class="jour"><span class="point"></span>Étape ' + esc(e.jour) + '</span>' +
           '<span class="badge">Secret</span>' +
           '</div>' +
-          '<div class="mystere-contenu">🔒 **** → ****</div>';
+          '<div class="mystere-contenu">' +
+          '<div class="mystere-sceau"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="4.5"/></svg></div>' +
+          '<div>Destination tenue secrète</div>' +
+          '<div class="mystere-sous">Révélée une fois validée</div>' +
+          '</div>' +
+          '</div>';
         ol.appendChild(li);
         return;
       }
 
-      var badgeText = e.fait ? 'Faite' : 'À venir';
+      var badgeText = e.fait ? 'Faite' : (estProchaine ? '<i></i>Prochaine' : 'À venir');
+      var photoCouverture = (e.fait && e.note && e.note.photo && /^https:\/\//.test(e.note.photo))
+        ? e.note.photo.split('=')[0] + '=w700'
+        : null;
 
-      var html =
+      var entete =
         '<div class="etape-entete">' +
-        '<span class="jour">Étape ' + esc(e.jour) + '</span>' +
+        '<span class="jour"><span class="point"></span>Étape ' + esc(e.jour) + '</span>' +
         '<span class="badge">' + badgeText + '</span>' +
-        '</div>' +
-        '<div class="trajet"><span>' + esc(e.depart) + '</span><i>→</i><span>' + esc(e.arrivee) + '</span></div>';
+        '</div>';
 
-      // Km / dénivelé / temps : affichés pour les étapes faites ET pour la prochaine
-      if (e.fait || e.jour === premierAVenir) {
+      var html = '';
+      if (photoCouverture) {
+        html += '<div class="etape-couverture"><img src="' + esc(photoCouverture) + '" alt="" loading="lazy">' + entete + '</div>';
+      }
+      html += '<div class="etape-corps">';
+      if (!photoCouverture) html += entete;
+      html += '<div class="trajet"><span>' + esc(e.depart) + '</span><i>→</i><span>' + esc(e.arrivee) + '</span></div>';
+
+      // Km / dénivelé / temps : affichés pour les étapes faites ET pour la prochaine uniquement
+      if (e.fait || estProchaine) {
         html += '<div class="meta">' +
           '<span>' + fmtDec(e.km, 1) + ' km</span>' +
           '<span class="sep">·</span>' +
@@ -362,79 +497,82 @@ function afficherJournal(etapes, tout) {
         '</div>';
       }
 
-        if (e.fait && e.meteo) {
+      if (e.fait && e.meteo) {
         var m = e.meteo;
         html += '<div class="meteo-bloc">' +
+          '<div class="meteo-icone">' + iconeMeteo(m.conditions) + '</div>' +
+          '<div class="meteo-texte">' +
           '<div class="meteo-conditions">' + esc((m.conditions || []).join(' · ')) + '</div>' +
           '<div class="meta">' +
           '<span>' + fmtDec(m.tmin, 0) + '° / ' + fmtDec(m.tmax, 0) + '°</span>' +
           '<span class="sep">·</span>' +
           '<span>' + fmtDec(m.pluie, 1) + ' mm</span>' +
-          '</div>' +
-          '<div class="meta">' +
-            '<span>Vent ' + fmtDec(m.vent, 0) + ' km/h (Rafales ' + fmtDec(m.rafales, 0) + ')</span>' +
-          '</div></div>';
+          '<span class="sep">·</span>' +
+          '<span>Vent ' + fmtDec(m.vent, 0) + ' (raf. ' + fmtDec(m.rafales, 0) + ') km/h</span>' +
+          '</div></div></div>';
       }
 
       if (e.fait && e.note && (e.note.avis || e.note.commentaire || e.note.photo)) {
         html += '<div class="avis-bloc">';
         if (e.note.avis) {
-        html += '<div class="avis-smiley">' + esc(smileyPour(e.note.avis)) + '</div>';
+          html += '<div class="avis-smiley">' + esc(smileyPour(e.note.avis)) + '</div>';
         }
         html += '<div class="avis-texte">';
         if (e.note.commentaire) {
           var commentaire = String(e.note.commentaire);
-if (commentaire.length > 125) {
-  commentaire = commentaire.substring(0, 125).trimEnd() + '...';
-}
-    html += '<div class="avis-commentaire">' + esc(commentaire) + '</div>';
-}
-        var photos = [e.note.photo, e.note.photo2, e.note.photo3, e.note.photo4].filter(Boolean);
-if (photos.length) {
-  html += '<div class="galerie-photos">';
-  photos.forEach(function (url, i) {
-  if (!/^https:\/\//.test(url)) return;
-  var miniature = url.split('=')[0] + '=w200';
-  html += '<img class="avis-photo" src="' + esc(miniature) + '" alt="Photo ' + (i + 1) + '" loading="lazy" style="cursor:pointer" onclick="ouvrirLightbox(this.dataset.original)" data-original="' + esc(url) + '">';});
-  html += '</div>';
-}
-                if (e.fait) {
-html += '<div class="comments-side">';
-html += '<div class="comments-inline">';
-html += '<div class="comments-list" id="comments-' + e.jour + '"></div>';
-html += '<a class="comments-more" href="#">···</a>';
-html += '</div>';
-                  var aDejaVote = false;
-try { aDejaVote = localStorage.getItem('like-' + e.jour) === '1'; } catch(e2) {}
-html += '<div class="like-bloc">';
-html += '<button class="like-btn' + (aDejaVote ? ' vote' : '') + '" onclick="toggleLike(' + e.jour + ', this)">👍</button>';
-html += '<span id="like-count-' + e.jour + '" style="color:var(--discret)">–</span>';
-html += '</div>';
-html += '<div class="comment-form">';
-html += '<input type="text" placeholder="Nom" id="nom-' + e.jour + '" maxlength="30">';
-html += '<input type="text" placeholder="Commentaire" id="comment-' + e.jour + '" maxlength="200">';
-html += '<div class="comment-honeypot" aria-hidden="true">';
-html += '<label for="website-' + e.jour + '">Site web</label>';
-html += '<input type="text" id="website-' + e.jour + '" name="website" tabindex="-1" autocomplete="off">';
-html += '</div>';
-html += '<button onclick="postComment(' + e.jour + ')">Envoyer</button>';
-html += '</div></div>';
-}
+          if (commentaire.length > 125) commentaire = commentaire.substring(0, 125).trimEnd() + '...';
+          html += '<div class="avis-commentaire">« ' + esc(commentaire) + ' »</div>';
+        }
+        // Galerie : toutes les photos si pas de couverture, sinon les suivantes seulement
+        var photosBrutes = [e.note.photo, e.note.photo2, e.note.photo3, e.note.photo4].filter(Boolean);
+        var photos = photoCouverture ? photosBrutes.slice(1) : photosBrutes;
+        if (photos.length) {
+          html += '<div class="galerie-photos">';
+          photos.forEach(function (url, i) {
+            if (!/^https:\/\//.test(url)) return;
+            var miniature = url.split('=')[0] + '=w300';
+            html += '<img class="avis-photo" src="' + esc(miniature) + '" alt="Photo ' + (i + 1) + '" loading="lazy" onclick="ouvrirLightbox(this.dataset.original)" data-original="' + esc(url) + '">';
+          });
+          html += '</div>';
+        }
         html += '</div></div>';
       }
+
+      if (e.fait) {
+        var aDejaVote = false;
+        try { aDejaVote = localStorage.getItem('like-' + e.jour) === '1'; } catch (e2) {}
+        html += '<div class="social-bloc">';
+        html += '<div class="comments-list" id="comments-' + e.jour + '"></div>';
+        html += '<div class="like-bloc">';
+        html += '<button class="like-btn' + (aDejaVote ? ' vote' : '') + '" onclick="toggleLike(' + e.jour + ', this)">👍</button>';
+        html += '<span id="like-count-' + e.jour + '" class="like-count">–</span>';
+        html += '</div>';
+        html += '<div class="comment-form">';
+        html += '<input type="text" placeholder="Nom" id="nom-' + e.jour + '" maxlength="30">';
+        html += '<input type="text" placeholder="Commentaire" id="comment-' + e.jour + '" maxlength="200">';
+        html += '<div class="comment-honeypot" aria-hidden="true">';
+        html += '<label for="website-' + e.jour + '">Site web</label>';
+        html += '<input type="text" id="website-' + e.jour + '" name="website" tabindex="-1" autocomplete="off">';
+        html += '</div>';
+        html += '<button onclick="postComment(' + e.jour + ')">Envoyer</button>';
+        html += '</div></div>';
+      }
+
+      html += '</div>'; // .etape-corps
       li.innerHTML = html;
       ol.appendChild(li);
     });
-   if (!tout && totalJours > 6) {
-     var btnPlus = document.createElement('li');
-  btnPlus.style.cssText = 'grid-column:1/-1;display:flex;justify-content:center;padding:8px 0;';
-  btnPlus.innerHTML = '<button onclick="toutAfficher()" style="background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:10px 24px;color:var(--discret);font:500 13px var(--mono);cursor:pointer;letter-spacing:0.04em;">↓ Voir toutes les étapes</button>';
-  ol.appendChild(btnPlus);
-} 
+    if (!tout && totalJours > 6) {
+      var btnPlus = document.createElement('li');
+      btnPlus.className = 'bouton-plus';
+      btnPlus.innerHTML = '<button onclick="toutAfficher()">↓ Voir toutes les étapes</button>';
+      ol.appendChild(btnPlus);
+    }
+    observerRevelations(ol);
   }
   // ---- Cache local (partagé avec l'accueil et les stats) : affichage immédiat, puis mise à jour ----
   var CLE_CACHE = 'b88-cache-v1';
-  function valide(d) { return !!d && typeof d === 'object' && !d.erreur && !!d.totaux && Array.isArray(d.etapes); }
+  var valide = B88.donneesValides;
   function message(txt) {
     var errEl = $('erreur');
     errEl.textContent = txt || '';
@@ -447,31 +585,22 @@ function rendre(d, tout) {
     d.etapes.forEach(function (e) { if (e.fait) loadComments(e.jour); });
   }
 
-  var affiche = null;
-  try {
-    var brut = localStorage.getItem(CLE_CACHE);
-    if (brut) {
-      var c = JSON.parse(brut);
-      if (valide(c)) { rendre(c, false); affiche = brut; }
-    }
-  } catch (e) { affiche = null; }
-
-  fetch(API + '?public=1')
-    .then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); })
-    .then(function (txt) {
-      var d = JSON.parse(txt);
-      if (!valide(d)) throw new Error('format');
-      try { localStorage.setItem(CLE_CACHE, txt); } catch (e) {}
-      // On ne redessine que si les données ont changé (garde l'état « Voir toutes »)
-      if (txt !== affiche) rendre(d, $('journal').querySelectorAll('.etape').length > 6);
+  B88.chargerAvecCache({
+    cle: CLE_CACHE,
+    url: API + '?public=1',
+    valide: valide,
+    // On ne redessine que si les données ont changé (garde l'état « Voir toutes »)
+    afficher: function (d, estCache) {
+      rendre(d, estCache ? false : $('journal').querySelectorAll('.etape').length > 6);
       message('');
-    })
-    .catch(function () {
+    },
+    messageErreur: function (affiche) {
       message(affiche
         ? 'Connexion impossible : affichage de la dernière version enregistrée.'
         : 'Données indisponibles pour le moment.');
-      if (!affiche) $('compteur-page').textContent = '';
-    });
+    },
+    sansDonnees: function () { $('compteur-page').textContent = ''; }
+  });
 function ouvrirLightbox(url) {
   if (!/^https:\/\//.test(url)) return;
   var img = document.getElementById('lightbox-img');
@@ -541,7 +670,7 @@ function postComment(jour) {
 
     var notif = document.createElement('div');
     notif.textContent = '✓ Commentaire envoyé !';
-    notif.style.cssText = 'color:var(--accent);font:12px var(--mono);margin-top:6px;';
+    notif.className = 'notif-envoi';
     if (btn && btn.parentNode) {
   btn.parentNode.appendChild(notif);
 }

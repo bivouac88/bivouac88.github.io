@@ -3,21 +3,30 @@
 <head>
 <meta charset="utf-8">
   <!-- Politique de sécurité (CSP) : seules les ressources de ce site, Google Fonts et les images https sont autorisées -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net https://www.gstatic.com https://bivouac88-auth.antonista04.workers.dev blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net https://www.gstatic.com https://bivouac88-auth.antonista04.workers.dev blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="canonical" href="https://bivouac88.github.io/journal.html">
   <title>Journal de bord · Bivouac88</title>
   <link rel="icon" href="images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16x16.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#e58e26">
   <meta name="description" content="Le journal de bord du Tour d'Europe à vélo de Bivouac88 : préparatifs, route et coulisses.">
   <meta property="og:title" content="Journal de bord · Bivouac88">
   <meta property="og:description" content="Préparatifs, route et coulisses du Tour d'Europe à vélo.">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Bivouac88">
+  <meta property="og:locale" content="fr_FR">
   <meta property="og:url" content="https://bivouac88.github.io/journal.html">
   <meta property="og:image" content="https://bivouac88.github.io/images/og-image.png">
+  <meta property="og:image:alt" content="Bivouac88, tour d'Europe à vélo">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Journal de bord · Bivouac88">
+  <meta name="twitter:description" content="Préparatifs, route et coulisses du Tour d'Europe à vélo.">
+  <meta name="twitter:image" content="https://bivouac88.github.io/images/og-image.png">
   <script src="commun.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,8 +37,8 @@
    JOURNAL DE BORD · Bivouac88
    1. Variables et bureau en bois
    2. Éléments communs (feuilles, couverture)
-   3. Grand écran : le livre (>= 1100px)
-   4. Mobile : couverture puis une feuille à la fois (< 1100px)
+   3. Le livre : un seul carnet, deux pages face à face dès 1100 px
+   4. Une seule page : écrans étroits (< 1100px)
    ===================================================================== */
 /* ---------- 1. Variables et bureau en bois ---------- */
 :root {
@@ -97,12 +106,11 @@ body.page-journal .pied {
   flex-direction: column;
   gap: 34px;
 }
-/* Le cuir (couverture, dos, plateau mobile) */
+/* Le cuir (couverture, dos, plat arrière) */
 .couverture,
 .livre .couv-av,
 .livre .couv-int,
-.livre .plat-d,
-.carnet.mobile-actif {
+.livre .plat-d {
   background-color: #4f2f1c;
   background-image:
     var(--grain),
@@ -314,9 +322,255 @@ body.page-journal .pied {
   animation: invite 2.8s ease-in-out infinite;
 }
 @keyframes invite { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
-/* ---------- 3. Grand écran : le livre ---------- */
+/* ---------- Cartouche de route ----------
+   Le relevé de la journée, épinglé dans la marge comme un papier
+   collé : étape, trajet, chiffres, météo. */
+.cartouche {
+  position: relative;
+  display: block;
+  float: right;
+  width: min(100%, 230px);
+  margin: 2px 0 18px 22px;
+  padding: 12px 14px 13px;
+  color: var(--encre);
+  background:
+    linear-gradient(180deg, rgba(255, 252, 243, 0.92), rgba(243, 234, 211, 0.92));
+  border: 1px solid rgba(120, 95, 60, 0.4);
+  border-left: 3px solid var(--tampon, #b4561a);
+  border-radius: 2px;
+  box-shadow: 0 3px 10px rgba(60, 40, 20, 0.22);
+  transform: rotate(0.5deg);
+}
+.cartouche::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  right: 16px;
+  width: 54px;
+  height: 18px;
+  transform: rotate(-4deg);
+  background: rgba(235, 210, 140, 0.62);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+.cartouche-titre {
+  display: block;
+  font: 700 10.5px/1 var(--mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--tampon, #b4561a);
+}
+.cartouche-route {
+  display: block;
+  margin-top: 7px;
+  font: 700 19px/1.25 var(--manuscrit);
+}
+.cartouche-route i { margin: 0 6px; font-style: normal; color: var(--encre-douce); }
+.cartouche-chiffres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(64px, 100%), 1fr));
+  gap: 7px 10px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(120, 95, 60, 0.42);
+}
+.cartouche-chiffres b { font: 600 13px/1.2 var(--mono); }
+.cartouche-chiffres i {
+  display: block;
+  margin-bottom: 2px;
+  font: 400 9px/1 var(--mono);
+  font-style: normal;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--encre-douce);
+}
+.cartouche-meteo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 9px;
+  font: 500 12px/1 var(--mono);
+  color: var(--encre-douce);
+}
+.cartouche-meteo em { font-style: normal; font-size: 15px; }
+
+/* ---------- Ruban de route ----------
+   La navigation des écrans étroits : un repère par double page. */
+.ruban { display: none; }
+@media (max-width: 1099px) {
+  .ruban {
+    position: relative;
+    z-index: 1;
+    display: block;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 2px 26px 8px 10px;
+  }
+  .ruban[hidden] { display: none; }
+  .ruban-piste {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    min-height: 30px;
+    background: repeating-linear-gradient(90deg, rgba(240, 210, 160, 0.45) 0 6px, transparent 6px 12px) center / 100% 1px no-repeat;
+  }
+  .ruban .repere {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ruban .repere::before {
+    content: '';
+    display: block;
+    width: 8px;
+    height: 8px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: rgba(240, 210, 160, 0.42);
+    box-shadow: 0 0 0 3px rgba(36, 24, 16, 0.5);
+    transition: background 0.2s, transform 0.2s;
+  }
+  .ruban .repere.passe::before { background: rgba(240, 210, 160, 0.75); }
+  .ruban .repere.ici::before {
+    background: var(--or, #e2ac58);
+    transform: scale(1.7);
+  }
+  .ruban .repere:focus-visible { outline: 2px solid var(--or); outline-offset: -3px; border-radius: 6px; }
+  .ruban-nom {
+    margin-top: 2px;
+    text-align: center;
+    font: 500 12px/1.4 var(--mono);
+    letter-spacing: 0.08em;
+    color: rgba(240, 210, 160, 0.8);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+  [data-theme="light"] .ruban-nom { color: rgba(40, 25, 12, 0.8); text-shadow: none; }
+  [data-theme="light"] .ruban .repere::before { box-shadow: 0 0 0 3px rgba(235, 227, 210, 0.7); background: rgba(120, 90, 50, 0.4); }
+  /* Carnet long : une pastille par page deviendrait illisible, on garde
+     le trait et le libellé, les sections se rejoignent par les onglets. */
+  .ruban.long .ruban-piste { display: none; }
+  .ruban.long .ruban-nom { margin-top: 0; }
+}
+
+/* ---------- Onglets de chapitre (écrans étroits) ----------
+   Les onglets de tranche sont sur le côté du livre, donc invisibles
+   quand une seule page tient à l'écran. Ceux-ci les remplacent : une
+   rangée d'onglets de classeur posés sur le haut du carnet. */
+.onglets-chap { display: none; }
+@media (max-width: 1099px) {
+  .onglets-chap {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: 5px;
+    max-width: min(560px, 100% - 24px);
+    margin: 4px auto -2px;
+    padding: 0 2px 2px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .onglets-chap::-webkit-scrollbar { display: none; }
+  .onglets-chap .ong {
+    flex: 0 0 auto;
+    max-width: 46vw;
+    overflow: hidden;
+    padding: 8px 14px 10px;
+    border: 0;
+    border-radius: 9px 9px 0 0;
+    background: linear-gradient(180deg, #e2d2ac, #c4b089);
+    color: #4a3a26;
+    font: 700 11px/1 var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    opacity: 0.68;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 -2px 7px rgba(0, 0, 0, 0.3);
+    transition: opacity 0.2s, transform 0.2s, background 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .onglets-chap .ong:hover { opacity: 0.88; }
+  .onglets-chap .ong.actif {
+    opacity: 1;
+    transform: translateY(-2px);
+    background: linear-gradient(180deg, #f5e9cd, #dcc89c);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 -3px 11px rgba(0, 0, 0, 0.34);
+  }
+  .onglets-chap .ong:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .onglets-chap .ong { transition: none; }
+    .onglets-chap .ong.actif { transform: none; }
+  }
+}
+
+/* ---------- Une photo en grand ---------- */
+.photo-plein {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: clamp(16px, 4vw, 40px);
+  background: rgba(14, 9, 5, 0.94);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.photo-plein img {
+  max-width: 100%;
+  max-height: 78vh;
+  max-height: 78svh;
+  padding: 10px;
+  background: #fffdf7;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+}
+.photo-plein p {
+  margin: 0;
+  max-width: 48ch;
+  text-align: center;
+  font: 500 22px/1.3 var(--manuscrit, cursive);
+  color: #f1e4c8;
+}
+.photo-fermer {
+  position: absolute;
+  top: clamp(10px, 3vw, 22px);
+  right: clamp(10px, 3vw, 22px);
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  color: #f1e4c8;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(240, 210, 160, 0.35);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.photo-fermer:hover { background: rgba(0, 0, 0, 0.7); }
+@media (max-width: 1099px) {
+  .cartouche { float: none; width: auto; margin: 4px 0 20px; }
+}
+
+/* ---------- 3. Le livre (tous les écrans) ----------
+   Un seul carnet : deux pages face à face à partir de 1100 px,
+   une seule page en dessous. Même structure, même feuilletage,
+   même code. Les différences tiennent dans le bloc « une page »
+   plus bas. */
 @media (min-width: 1100px) {
   .carnet { display: block; max-width: 1300px; margin: 10px auto 70px; padding: 40px 96px 74px; }
+}
+@media (max-width: 1099px) {
+  /* Les marges latérales laissent la place à la tranche et à l'élastique,
+     qui débordent du feuillet. */
+  .carnet { display: block; max-width: 560px; margin: 8px auto 48px; padding: 12px 26px 26px; }
+}
   /* Tapis de bureau en cuir sous le livre */
   .carnet.livre-actif {
     border-radius: 18px;
@@ -452,8 +706,36 @@ body.page-journal .pied {
     background: linear-gradient(to bottom, rgba(244, 236, 216, 0), var(--papier-c) 88%);
   }
   .livre .feuille.fin .fondu { opacity: 0; }
-.livre .face.d .feuille-date { transform: rotate(-6deg); }
-.livre .face.g .feuille-date { left: auto; right: 78px; transform: rotate(5deg); }
+  /* Le tampon de date est posé en bas de page, comme dans un vrai carnet.
+     Il est détaché du flux : plus de chevauchement avec un titre long. */
+  .livre .feuille-date {
+    position: absolute;
+    float: none;
+    margin: 0;
+    z-index: 3;
+    bottom: 26px;
+    right: 34px;
+    left: auto;
+    top: auto;
+  }
+  .livre .face.d .feuille-date { transform: rotate(-6deg); }
+  .livre .face.g .feuille-date { right: 82px; transform: rotate(5deg); }
+  @media (max-width: 1099px) {
+    .livre .feuille-date { bottom: 18px; right: 22px; font-size: 13px; padding: 6px 16px 7px; }
+    .livre .face.g .feuille-date { right: 22px; }
+  }
+  @media (max-width: 420px) {
+    /* Le tampon ne doit pas manger la moitié de la page. */
+    .livre .feuille-date {
+      bottom: 14px;
+      right: 16px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      padding: 5px 11px 6px;
+    }
+    .livre .face.g .feuille-date { right: 16px; }
+    .livre .feuille-date::before { font-size: 8px; letter-spacing: 0.22em; }
+  }
   /* Onglets de chapitre : collés au feuillet, ils changent de côté avec lui */
   .livre .onglet {
     position: absolute; z-index: 1; cursor: pointer; transform-style: preserve-3d; transition: opacity 0.3s;
@@ -499,141 +781,126 @@ body.page-journal .pied {
   .livre:has(.coin.g:hover) .face.g .pli { --c: 54px; }
   .livre:has(.coin.d.appel) .face.d .pli { animation: coinAppel 1.4s ease-in-out 2; }
   @keyframes coinAppel { 0%, 100% { width: 36px; height: 36px; } 50% { width: 52px; height: 52px; } }
-  @media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: reduce) {
   .livre .pli { animation: none !important; }
   .couverture-invite { animation: none; opacity: 0.8; }
 }
-}
-/* ---------- 4. Mobile : couverture, puis une feuille à la fois ---------- */
+/* ---------- 4. Une seule page : écrans étroits (< 1100px) ----------
+   Le livre est exactement le même, avec la même géométrie. On le rend
+   simplement deux fois plus large que le cadre et on le décale pour que
+   la charnière tombe sur le bord gauche : il ne reste visible qu'une
+   page, et les feuillets tournés sortent du cadre. Aucune règle du
+   feuilletage n'est dupliquée. */
 @media (max-width: 1099px) {
-  .carnet .feuille:nth-of-type(odd) { transform: rotate(-0.25deg); }
-  .carnet .feuille:nth-of-type(even) { transform: rotate(0.25deg); }
-  .feuille { --x-marge: 40px; padding: 28px 16px 96px calc(var(--x-marge) + 18px); }
-  .feuille::before { left: 6px; }
-  .chapitre { margin-left: 16px; font-size: 24px; }
-  .couverture-titre { font-size: clamp(24px, 7vw, 32px); }
-  .couverture-sous { font-size: 10.5px; letter-spacing: 0.1em; }
-  /* Livre fermé */
-  .carnet.mobile-ferme .chapitre,
-  .carnet.mobile-ferme .feuille,
-  .carnet.mobile-ferme .nav-pages { display: none; }
-  .carnet.mobile-ferme .couverture {
-    width: min(100%, 340px); min-height: 440px; margin: 18px auto 0; box-sizing: border-box;
-    display: flex; align-items: center; justify-content: center; cursor: pointer;
-    box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5), 0 22px 44px rgba(0, 0, 0, 0.55), 0 4px 10px rgba(0, 0, 0, 0.5);
+  .carnet {
+    display: block;
+    /* Pas de marge intérieure horizontale : la fenêtre de rognage doit
+       faire exactement la largeur d'une demi-page, sinon on aperçoit un
+       bout de la page voisine sur le côté. L'air se prend en marge. */
+    max-width: min(560px, 100% - 24px);
+    margin: 8px auto 48px;
+    padding: 12px 0 26px;
+    overflow: hidden;
   }
-  .carnet.mobile-ferme .couverture::after {
-    content: ''; position: absolute; top: -8px; bottom: -8px; right: 30px; width: 12px; border-radius: 2px; pointer-events: none;
-    background: linear-gradient(90deg, #a35a0f, #e58e26 45%, #f2a54a 55%, #b8680f);
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 3px 0 6px rgba(0, 0, 0, 0.4);
+  .livre {
+    width: 200%;
+    margin-left: -100%;
+    height: min(74vh, 620px);
+    height: min(74svh, 620px);
+    perspective: 1500px;
   }
-  .carnet.mobile-ferme .couverture:focus-visible { outline: 3px solid var(--or); outline-offset: 4px; }
-  .couverture.part { animation: couvPart 0.45s ease-in forwards; transform-origin: left center; }
-  @keyframes couvPart { to { transform: perspective(900px) rotateY(-95deg); opacity: 0; } }
+  /* Le coin « page précédente » vit à gauche du livre, donc hors cadre :
+     on le ramène juste après la charnière. */
+  .livre .coin { width: 58px; height: 58px; }
+  /* Les coins restent aux deux bords de la page visible : celui du bord
+     extérieur tourne la feuille, celui du dos fait glisser la vue. */
+  .livre.vue-d .coin.d { right: 0; left: auto; }
+  .livre.vue-d .coin.g { left: 50%; right: auto; }
+  .livre.vue-g .coin.d { right: 50%; left: auto; }
+  .livre.vue-g .coin.g { left: 0; right: auto; }
+  /* Glissement d'une moitié à l'autre : seul ce moment est animé en CSS,
+     le reste du temps c'est le JS qui pose la position à chaque image. */
+  .livre.pan { transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1); }
+  /* Les onglets de chapitre déborderaient : la navigation passe par le
+     ruban de route, au-dessus du livre. */
+  .livre .onglet { display: none; }
+  .livre .signet { left: 84%; bottom: -44px; height: 52px; width: 13px; }
 
-  /* Livre ouvert : un plateau de cuir, une feuille à la fois */
-  .carnet.mobile-actif { padding: 14px 17px 30px; border-radius: 10px 18px 18px 10px; gap: 22px; box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5), 0 10px 18px rgba(0, 0, 0, 0.45), 0 30px 60px rgba(0, 0, 0, 0.5); }
-  .carnet.mobile-actif::before { content: ''; position: absolute; inset: 7px; border: 2px dashed rgba(240, 200, 140, 0.3); border-radius: 6px 14px 14px 6px; pointer-events: none; }
-  .carnet.mobile-actif .couverture,
-  .carnet.mobile-actif .chapitre,
-  .carnet.mobile-actif .feuille { display: none; }
-  .carnet.mobile-actif .feuille.courante {
-    display: block; transform: none;
-    box-shadow: 0 5px 0 -1px #e8dcc0, 0 10px 0 -2px #cfc3a4, 0 15px 0 -3px #e8dcc0, 0 22px 30px -6px rgba(0, 0, 0, 0.4);
-  }
-  .onglets-mobile {
-    position: sticky; top: calc(var(--hauteur-menu, 0px) + env(safe-area-inset-top)); z-index: 50;
-    display: flex; gap: 8px; padding: 8px 4px; overflow-x: auto;
-    background: color-mix(in srgb, var(--fond) 85%, transparent);
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  }
-  .onglets-mobile button {
-    flex: 0 0 auto; font: 700 20px/1 'Caveat', cursive; color: #3b2f23; background: #d9b977;
-    border: 0; border-radius: 10px; padding: 8px 16px; cursor: pointer;
-  }
-  .onglets-mobile button.actif { background: #f0d391; }
-  .nav-pages { display: flex; align-items: center; justify-content: center; gap: 18px; }
-  .nav-pages button {
-    width: 48px; height: 44px; font: 700 26px/1 'Caveat', cursive; color: #3b2f23; background: #d9b977;
-    border: 0; border-radius: 10px; cursor: pointer;
-  }
-  .nav-pages button:disabled { opacity: 0.35; cursor: default; }
-  .nav-pages .compteur { font: 500 13px var(--mono); letter-spacing: 0.1em; color: rgba(240, 210, 160, 0.8); }
-}
-@keyframes apparait { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
-@media (max-width: 1099px) and (prefers-reduced-motion: no-preference) {
-  .carnet.mobile-actif .feuille.courante { animation: apparait 0.35s ease-out; }
-}
-@media (max-width: 1099px) and (prefers-reduced-motion: reduce) {
-  .couverture-invite { animation: none; opacity: 0.8; }
-  .couverture.part { animation: none; opacity: 0; }
-}
-    @media (max-width: 1099px) {
+  .feuille { --x-marge: 34px; }
+  .livre .feuille-int { padding: 20px 18px 96px calc(var(--x-marge) + 16px); }
+  .livre .face.g .feuille-int { padding-right: 30px; }
+  .livre .fondu { height: 110px; }
+  .feuille::before { left: 6px; width: 18px; background-size: 18px 60px; }
+  .feuille h2 { font-size: clamp(27px, 7.4vw, 36px); line-height: 1.12; }
+  .feuille p { font-size: 16px; line-height: 29px; }
+  /* Le masque granuleux du tampon coûte cher sur téléphone */
   .feuille .feuille-date {
+    font-size: 15px;
+    padding: 7px 16px 8px;
     mix-blend-mode: normal;
     -webkit-mask-image: none;
     mask-image: none;
   }
+  .couverture-titre { font-size: clamp(24px, 7vw, 32px); }
+  .couverture-sous { font-size: 10.5px; letter-spacing: 0.1em; }
+  .couverture-emblem { width: min(62%, 190px); }
+  .livre .ex-libris { padding: 14px 20px; }
+  .livre .ex-libris strong { font-size: 27px; }
 }
-/* ---------- Instagram uniquement ---------- */
-html.insta {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
+@media (max-width: 420px) {
+  .livre { height: min(70vh, 540px); height: min(70svh, 540px); }
+  .feuille { --x-marge: 26px; }
+  .livre .feuille-int { padding: 16px 14px 86px calc(var(--x-marge) + 12px); }
 }
-@media (max-width: 1099px) {
-  html.insta .feuille {
-    --x-marge: 28px;
-    padding: 24px 16px 16px calc(var(--x-marge) + 14px);
-  }
-  html.insta .feuille::before {
-    left: 4px;
-    width: 16px;
-    background: radial-gradient(circle at 8px 8px, #2a1b11 0 4px, rgba(0,0,0,.3) 5px, transparent 7px) 0 0 / 16px 64px repeat-y;
-  }
-  html.insta .feuille h2 {
-    font-size: 28px;
-    line-height: 40px;
-    white-space: nowrap;
-    margin-bottom: 20px;
-  }
-html.insta .feuille .feuille-date {
-    float: right;
-    display: flex;
-    width: max-content;
-    margin: 0 0 4px 10px;
-    padding: 7px 14px;
-    font-size: 15px;
-  }
-  html.insta .feuille p {
-font-size: 14px;
-  }
-  html.insta .feuille.garde .mot {
-    font-size: 22px;
-    line-height: 32px;
-  }
+
+/* =========================================================
+   CHARGEMENT — on ne montre rien avant que le livre soit monté
+   ========================================================= */
+.carnet-attente { display: none; }
+html.carnet-js .carnet:not(.livre-actif) {
+  position: relative;
+  /* Hauteur proche de celle du livre monté : la page ne saute pas. */
+  height: min(68vh, 580px);
+  height: min(68svh, 580px);
+  overflow: hidden;
 }
-html.insta .marque--insta .logo img {
-  width: 76px;
-  height: 76px;
+html.carnet-js .carnet:not(.livre-actif) > * { visibility: hidden; }
+html.carnet-js .carnet:not(.livre-actif) > .carnet-attente {
+  visibility: visible;
+  display: flex;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  margin: 0;
+  /* Une masse sombre à la place du livre : rien ne clignote, et la page
+     garde exactement la même silhouette une fois le carnet monté. */
+  background: linear-gradient(158deg, #3c2819 0%, #2a1b11 56%, #1f140c 100%);
+  border-radius: 10px;
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(240, 200, 140, 0.13);
+  color: rgba(240, 200, 140, 0.82);
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
 }
-html.insta .marque--insta .logo span {
-  font-size: 20px;
+html.carnet-js .carnet:not(.livre-actif) > .carnet-attente::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: carnetTourne 0.9s linear infinite;
 }
-    /* Footer : une ligne pour les trois liens dans Instagram */
-html.insta .pied {
-  white-space: nowrap;
-  font-size: 12px;
+@keyframes carnetTourne { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  html.carnet-js .carnet:not(.livre-actif) > .carnet-attente::before { animation: none; }
 }
-html.insta .pied img {
-  height: 16px;
+@media (min-width: 1100px) {
+  html.carnet-js .carnet:not(.livre-actif) { height: min(84vh, 760px); height: min(84svh, 760px); }
 }
-    /* Hors Instagram : supprimer l'espace réservé à l'ancien tampon */
-html:not(.insta) .feuille[data-chap="Préparatifs"] {
-  padding-bottom: 24px;
-}
-html:not(.insta) .livre .feuille[data-chap="Préparatifs"] .feuille-int {
-  padding-bottom: 24px;
-}
+
 /* =========================================================
    PAGE DE GARDE — Carnet de route
    Ciblage exclusif : .feuille.garde
@@ -731,6 +998,12 @@ html:not(.insta) .livre .feuille[data-chap="Préparatifs"] .feuille-int {
   font: 500 23px/1.38 var(--manuscrit);
   text-align: center;
 }
+/* Les strophes remplacent les <br> : c'est la CSS qui tient le rythme */
+.feuille.garde .mot p {
+  margin: 0;
+  text-wrap: balance;
+}
+.feuille.garde .mot p + p { margin-top: 1.15em; }
 /* Petite note de destination */
 .feuille.garde .garde-destination {
   position: relative;
@@ -856,10 +1129,132 @@ html:not(.insta) .livre .feuille[data-chap="Préparatifs"] .feuille-int {
 }
 
 /* =========================================================
-   PAGE DE GARDE — équilibre de la composition PC
-   Respect strict du format des pages du livre : 640 px
+   PAGE DE GARDE — équilibre dans le livre, une seule page
+   Sous 1100px la garde vit dans la feuille du livre : plus de
+   min-height ni de signature flottante, tout tient dans la hauteur.
    ========================================================= */
+@media (max-width: 1099px) {
+  .livre .face > .feuille.garde {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+  }
+  .livre .feuille.garde .feuille-int {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    overflow: hidden;
+    padding: 16px 18px 18px calc(var(--x-marge) + 16px);
+  }
+  /* Le corps devient la colonne : la signature peut se caler en bas */
+  .livre .feuille.garde .feuille-corps {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  .livre .feuille.garde .garde-tampon {
+    margin: 0 2px 10px 0;
+    padding: 6px 10px;
+    gap: 2px;
+  }
+  .livre .feuille.garde .garde-tampon span { font-size: 8px; }
+  .livre .feuille.garde .garde-tampon strong { font-size: 14px; }
+  .livre .feuille.garde .garde-boussole {
+    top: 62px;
+    width: 104px;
+    height: 104px;
+  }
+  .livre .feuille.garde .garde-surtitre {
+    margin-bottom: 3px;
+    font-size: 7.5px;
+    letter-spacing: .18em;
+  }
+  .livre .feuille.garde h2 {
+    font-size: clamp(28px, 9vw, 38px);
+    line-height: 1.04;
+  }
+  .livre .feuille.garde .garde-itineraire {
+    width: min(78%, 210px);
+    height: 20px;
+    margin: 6px 0 8px;
+  }
+  .livre .feuille.garde .mot {
+    max-width: 320px;
+    font-size: clamp(15px, 4.4vw, 18px);
+    line-height: 1.26;
+  }
+  .livre .feuille.garde .mot p + p { margin-top: .8em; }
+  .livre .feuille.garde .garde-destination {
+    margin-top: 11px;
+    padding: 6px 12px 7px;
+    gap: 2px;
+  }
+  .livre .feuille.garde .garde-destination strong { font-size: 16px; }
+  /* La signature revient dans le flux, collée en bas de la feuille */
+  .livre .feuille.garde .garde-signature {
+    position: static;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    margin-top: auto;
+    padding-top: 10px;
+  }
+  .livre .feuille.garde .garde-signature strong { font-size: 17px; }
+  /* Le panorama se range derrière la signature */
+  .livre .feuille.garde .garde-montagnes {
+    bottom: 34px;
+    height: clamp(72px, 16vh, 110px);
+    height: clamp(72px, 16svh, 110px);
+  }
+}
 
+/* Très petits écrans : la garde se resserre encore */
+@media (max-width: 420px) {
+  .livre .feuille.garde .feuille-int {
+    padding: 12px 14px 14px calc(var(--x-marge) + 12px);
+  }
+  .livre .feuille.garde .garde-tampon {
+    margin-bottom: 6px;
+    padding: 5px 9px;
+  }
+  .livre .feuille.garde .garde-tampon span { font-size: 7px; }
+  .livre .feuille.garde .garde-tampon strong { font-size: 13px; }
+  .livre .feuille.garde .garde-boussole {
+    top: 52px;
+    width: 88px;
+    height: 88px;
+  }
+  .livre .feuille.garde h2 { font-size: clamp(25px, 8.2vw, 31px); }
+  .livre .feuille.garde .garde-itineraire {
+    height: 15px;
+    margin: 4px 0 6px;
+  }
+  .livre .feuille.garde .mot {
+    font-size: 15px;
+    line-height: 1.22;
+  }
+  .livre .feuille.garde .mot p + p { margin-top: .6em; }
+  .livre .feuille.garde .garde-destination {
+    margin-top: 8px;
+    padding: 4px 10px 5px;
+  }
+  .livre .feuille.garde .garde-destination span { font-size: 7px; }
+  .livre .feuille.garde .garde-destination strong { font-size: 14px; }
+  .livre .feuille.garde .garde-signature { padding-top: 6px; }
+  .livre .feuille.garde .garde-signature strong { font-size: 15px; }
+  .livre .feuille.garde .garde-montagnes {
+    bottom: 28px;
+    height: clamp(58px, 13vh, 88px);
+    height: clamp(58px, 13svh, 88px);
+  }
+}
+
+/* =========================================================
+   PAGE DE GARDE — équilibre dans le livre
+   Mêmes proportions que les autres pages, à toutes les tailles
+   ========================================================= */
 @media (min-width: 1100px) {
 
   /* La page de garde reprend exactement le gabarit des autres */
@@ -938,13 +1333,24 @@ html:not(.insta) .livre .feuille[data-chap="Préparatifs"] .feuille-int {
 
 </style>
 <link rel="stylesheet" href="journal/journal-3d.css">
-<link rel="stylesheet" href="journal/journal-mobile.css">
+
 <script src="journal/journal-3d.js" defer></script>
-<script src="journal/journal-mobile.js" defer></script>
+
+<script>
+  /* Le carnet se monte en JavaScript. Tant qu'il n'est pas monté, la pile
+     de pages brute ne doit pas s'afficher : c'est ce qui clignotait au
+     chargement. Sans JavaScript, la classe n'est jamais posée et le
+     contenu reste lisible ; si le montage échoue, le repli le réaffiche. */
+  document.documentElement.className += ' carnet-js';
+  setTimeout(function () {
+    document.documentElement.classList.remove('carnet-js');
+  }, 8000);
+</script>
+
 </head>
 <body class="page-journal" data-page="journal">
   <main>
-  <div class="ligne-haut">
+  <div class="ligne-haut" data-niamh="banniere">
     <div id="entete-site"></div>
   </div>
   <div id="erreur"></div>
@@ -956,10 +1362,11 @@ html:not(.insta) .livre .feuille[data-chap="Préparatifs"] .feuille-int {
        Pour un nouveau chapitre : ajoute <div class="chapitre">Nom</div>
        juste avant sa première entrée.
        ============================================================ -->
-  <section class="carnet">
+  <section class="carnet" data-niamh="carnet">
+    <p class="carnet-attente" role="status">Ouverture du carnet</p>
 
     <!-- Couverture (titre, image et texte à personnaliser plus tard) -->
-    <header class="couverture">
+    <header class="couverture" data-niamh="couverture">
       <div class="couverture-cadre">
         <img class="couverture-emblem" src="images/logo-velo-boussole-512.png" alt="" width="512" height="512" decoding="async">
         <h1 class="couverture-titre">Journal de bord</h1>
@@ -997,14 +1404,11 @@ html:not(.insta) .livre .feuille[data-chap="Préparatifs"] .feuille-int {
     <circle cx="5" cy="17" r="3" fill="currentColor"/>
     <circle cx="255" cy="12" r="3" fill="currentColor"/>
   </svg>
-  <p class="mot">
-    Ce carnet contient des kilomètres,<br>
-    des crampes et quelques photos.<br><br>
-    Vivez l'expérience au plus près,<br>
-    accompagnez-moi dans les galères<br>
-    et la bonne humeur !<br><br>
-    Bonne lecture.
-  </p>
+  <div class="mot">
+    <p>Ce carnet contient des kilomètres, des crampes et quelques photos.</p>
+    <p>Vivez l'expérience au plus près, accompagnez-moi dans les galères et la bonne humeur&nbsp;!</p>
+    <p>Bonne lecture.</p>
+  </div>
   <div class="garde-destination">
     <span>PROCHAINE ÉTAPE</span>
     <strong>Destination : l'inconnu</strong>
@@ -1041,8 +1445,11 @@ function demarrerCarnet() {
 
   var carnet = document.querySelector('.carnet');
   if (!carnet) return;
-  var mq = window.matchMedia('(min-width: 1100px)');
-  mq.addEventListener('change', function () { location.reload(); });
+  // Deux pages face à face, ou une seule : c'est la même mécanique.
+  // Le mode est relu à chaque image, donc tourner le téléphone ne
+  // recharge plus la page.
+  var mqDeuxPages = window.matchMedia('(min-width: 1100px)');
+  function deuxPages() { return mqDeuxPages.matches; }
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* Lecture du contenu : chaque feuille retient son chapitre */
@@ -1065,9 +1472,9 @@ function demarrerCarnet() {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); }
     });
   }
-  if (mq.matches) bureau();
+  bureau();
   /* =================================================================
-     GRAND ÉCRAN : le livre
+     LE LIVRE — le même à toutes les tailles
      ================================================================= */
   function bureau() {
     var n = feuilles.length;
@@ -1077,6 +1484,11 @@ function demarrerCarnet() {
     var ang = [], tilt = [], jeton = [], cache = [], aOnglet = [];
     for (var i = 0; i < L; i++) { ang.push(0); tilt.push(null); jeton.push(0); cache.push(''); aOnglet.push(false); }
     var actifs = 0, verrou = false, drag = null;
+    /* Mode une page : quelle moitié du livre on regarde, et où en est
+       la caméra (0 % = moitié droite, 50 % = moitié gauche). */
+    var cote = 'd', cam = 0, panT = null;
+    var dernierCote = (n % 2) ? 'd' : 'g';   /* dernière page atteignable */
+    var nbPages = (n % 2) ? 2 * maxQ : 2 * maxQ - 1;
     var appelT = null, aTourne = false;
 
     /* Chaque feuille : zone qui défile + fondu du bas */
@@ -1105,6 +1517,7 @@ function demarrerCarnet() {
 
     /* Construction du livre */
     var livre = div('livre ferme');
+    livre.setAttribute('data-niamh', 'livre');
     livre.innerHTML = '<div class="plat-d"><div class="elastique"></div></div>' +
       '<div class="pile pile-g"></div><div class="pile pile-d"></div>' +
       '<div class="ombre g"></div><div class="ombre d"></div><div class="signet"></div>';
@@ -1146,6 +1559,9 @@ function demarrerCarnet() {
     chaps.forEach(function (c, idx) {
       var kf = Math.floor(c.j / 2) + 1;
       c.q = Math.min(maxQ, kf + (c.j % 2));
+      /* Sur écran étroit on affiche une page : il faut aussi savoir
+         laquelle des deux moitiés porte la première feuille du chapitre. */
+      c.cote = (c.j % 2) ? 'g' : 'd';
       var o = div('onglet');
       o.setAttribute('role', 'button');
       o.tabIndex = 0;
@@ -1181,7 +1597,9 @@ function demarrerCarnet() {
     function render() {
       var ng = 0, nd = 0, q = cur(), osd = 0, osg = 0;
       for (var k = 0; k < L; k++) { if (k > 0) { ng += ang[k] / 180; nd += 1 - ang[k] / 180; } }
-      var tg = Math.min(ng * 1.7, 38), td = Math.min(nd * 1.7, 38);
+      // La tranche déborde du cadre : on la limite quand la place manque.
+      var plafond = deuxPages() ? 38 : 12;
+      var tg = Math.min(ng * 1.7, plafond), td = Math.min(nd * 1.7, plafond);
       livre.style.setProperty('--t-g', tg.toFixed(1) + 'px');
       livre.style.setProperty('--t-d', td.toFixed(1) + 'px');
       for (k = 0; k < L; k++) {
@@ -1217,7 +1635,22 @@ function demarrerCarnet() {
       }
       livre.style.setProperty('--os-d', osd.toFixed(2));
       livre.style.setProperty('--os-g', osg.toFixed(2));
-      livre.style.transform = 'translateX(' + (-25 * (1 - ang[0] / 180)).toFixed(3) + '%)';
+      if (deuxPages()) {
+        cam = 0;
+        livre.style.transform = 'translateX(' + (-25 * (1 - ang[0] / 180)).toFixed(3) + '%)';
+        livre.classList.remove('vue-g');
+        livre.classList.remove('vue-d');
+      } else {
+        /* Une seule page visible : la caméra suit la feuille qui tourne,
+           puis se cale sur la moitié qu'on lit. */
+        var kv = -1;
+        if (drag && drag.moved && !drag.pan) kv = drag.k;
+        else for (k = 0; k < L; k++) { if (ang[k] > 0.4 && ang[k] < 179.6) { kv = k; break; } }
+        cam = (kv >= 0 && !verrou) ? 50 * ang[kv] / 180 : (cote === 'g' ? 50 : 0);
+        livre.style.transform = 'translateX(' + cam.toFixed(2) + '%)';
+        livre.classList.toggle('vue-g', cote === 'g');
+        livre.classList.toggle('vue-d', cote !== 'g');
+      }
       livre.classList.toggle('ferme', ang[0] < 90);
     }
 
@@ -1225,10 +1658,26 @@ function demarrerCarnet() {
     function etat() {
       var q = cur();
       cg.hidden = q <= 0;
-      cd.hidden = q <= 0 || q >= maxQ;
-      var e = (2 * q - 2 < n) ? 2 * q - 2 : 2 * q - 3;
-      var nomActif = (q >= 1 && e > 0 && feuilles[e]) ? feuilles[e].getAttribute('data-chap') : '';
-      chaps.forEach(function (c) { c.el.classList.toggle('actif', c.nom === nomActif); });
+      cd.hidden = q <= 0 || (q >= maxQ && (deuxPages() || cote === dernierCote));
+      var e = deuxPages()
+        ? ((2 * q - 2 < n) ? 2 * q - 2 : 2 * q - 3)
+        : ((cote === 'd') ? 2 * q - 2 : 2 * q - 3);
+      var nomActif = (q >= 1 && e >= 0 && feuilles[e]) ? feuilles[e].getAttribute('data-chap') : '';
+      chaps.forEach(function (c) {
+        c.el.classList.toggle('actif', c.nom === nomActif);
+        if (c.bouton) {
+          var etait = c.bouton.classList.contains('actif');
+          c.bouton.classList.toggle('actif', c.nom === nomActif);
+          if (c.nom === nomActif) {
+            c.bouton.setAttribute('aria-current', 'true');
+            /* Beaucoup de sections : la rangée défile, on ramène
+               l'onglet courant sous les yeux sans bouger la page. */
+            if (!etait && c.bouton.scrollIntoView) {
+              try { c.bouton.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (x) {}
+            }
+          } else c.bouton.removeAttribute('aria-current');
+        }
+      });
     }
 
     /* Animation d'un feuillet vers un angle cible */
@@ -1237,7 +1686,7 @@ function demarrerCarnet() {
       var de = ang[k], id = ++jeton[k], t0 = null;
       if (!opt.doux) actifs++;
       function fin() { if (!opt.doux) actifs--; }
-      if (de === cible) { fin(); if (opt.fini) opt.fini(); return; }
+      if (de === cible) { fin(); render(); etat(); if (opt.fini) opt.fini(); return; }
       tilt[k] = null;
       function pas(t) {
         if (jeton[k] !== id) { fin(); return; }
@@ -1255,27 +1704,51 @@ function demarrerCarnet() {
       if (cur() >= 1) { aTourne = true; clearTimeout(appelT); }
     }
 
+    /* Mode une page : on glisse d'une moitié du livre à l'autre sans
+       tourner la feuille. C'est ce qui rend toutes les pages lisibles. */
+    function panVers(nouveau) {
+      if (cote === nouveau) return;
+      cote = nouveau;
+      livre.classList.add('pan');
+      render();
+      etat();
+      clearTimeout(panT);
+      panT = setTimeout(function () { livre.classList.remove('pan'); }, 500);
+    }
+
     /* Un tour de page (sens +1 : vers l'avant, -1 : vers l'arrière) */
     function tourner(sens) {
       if (actifs || verrou || drag) return;
       var q = cur();
+      if (!deuxPages() && q >= 1) {
+        /* D'abord la moitié voisine, la feuille ne tourne qu'au bord. */
+        if (sens > 0 && cote === 'g') {
+          if (q >= maxQ && dernierCote === 'g') return;
+          premier(); panVers('d'); return;
+        }
+        if (sens < 0 && cote === 'd') { premier(); panVers('g'); return; }
+      }
       if (sens > 0 && q >= maxQ) return;
       var k = sens > 0 ? q : q - 1;
       if (k < 0) return;
       premier();
       var cible = sens > 0 ? 180 : 0;
+      if (!deuxPages()) cote = sens > 0 ? 'g' : 'd';
       anim(k, cible, dureePour(k, cible));
     }
 
     /* Avance rapide vers un état (clic sur un onglet) */
-    function aller(cibleQ) {
+    function aller(cibleQ, cibleCote) {
       if (actifs || verrou || drag) return;
       cibleQ = clamp(cibleQ, 1, maxQ);
       var q = cur();
-      if (cibleQ === q) return;
+      var cc = deuxPages() ? null : (cibleCote || cote);
+      if (cibleQ === q) { if (cc) panVers(cc); return; }
       premier();
       var sens = cibleQ > q ? 1 : -1, nb = Math.abs(cibleQ - q), vite = reduit ? 250 : 520;
       verrou = true;
+      if (cc) { cote = cc; livre.classList.add('pan'); clearTimeout(panT);
+                panT = setTimeout(function () { livre.classList.remove('pan'); }, nb * 110 + vite + 80); }
       for (var s = 0; s < nb; s++) {
         (function (s) {
           var k = sens > 0 ? q + s : q - s - 1;
@@ -1290,6 +1763,8 @@ function demarrerCarnet() {
     function souleve(sens, on) {
       if (actifs || verrou || drag) return;
       var q = cur();
+      if (!deuxPages() && q >= 1 &&
+          ((sens > 0 && cote === 'g') || (sens < 0 && cote === 'd'))) return;
       var k = sens > 0 ? q : q - 1;
       if (k < 0 || k >= L) return;
       if (sens > 0 && q >= maxQ) return;
@@ -1306,21 +1781,31 @@ function demarrerCarnet() {
       if (e.button !== undefined && e.button !== 0) return;
       if (actifs || verrou) return;
       var q = cur();
+      var pan = !deuxPages() && q >= 1 &&
+                ((sens > 0 && cote === 'g') || (sens < 0 && cote === 'd'));
       var k = sens > 0 ? q : q - 1;
-      if (k < 0 || (sens > 0 && q >= maxQ)) return;
-      drag = { k: k, sens: sens, x0: e.clientX, y0: e.clientY, moved: false, pts: [{ x: e.clientX, t: performance.now() }] };
+      if (!pan && (k < 0 || (sens > 0 && q >= maxQ))) return;
+      drag = { k: k, sens: sens, pan: pan, x0: e.clientX, y0: e.clientY, moved: false, pts: [{ x: e.clientX, t: performance.now() }] };
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
       e.preventDefault();
     }
     function bouge(e) {
-      if (!drag) return;
+      if (!drag || drag.pan) return;
       if (!drag.moved && Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) < 8) return;
       if (drag.k === 0) return; /* la couverture s'ouvre au clic seulement */
       if (!drag.moved) { drag.moved = true; jeton[drag.k]++; }
       var r = livre.getBoundingClientRect();
-      var W = r.width / 2;
-      var c = clamp((e.clientX - (r.left + W)) / W, -1, 1);
-      var a = Math.acos(c) * 180 / Math.PI;
+      var W = r.width / 2, a;
+      if (deuxPages()) {
+        // La charnière est au milieu du livre, les deux pages sont visibles.
+        a = Math.acos(clamp((e.clientX - (r.left + W)) / W, -1, 1)) * 180 / Math.PI;
+      } else {
+        // Une seule page : la moitié gauche du livre est hors cadre, et la
+        // caméra bouge avec la feuille. On repart donc du livre au repos,
+        // et toute la largeur visible couvre les 180 degrés du tour.
+        var gauche = r.left - (cam / 100) * r.width;
+        a = clamp(180 * (1 - (e.clientX - (gauche + W)) / W), 0, 180);
+      }
       ang[drag.k] = a;
       tilt[drag.k] = clamp((e.clientY - (r.top + r.height / 2)) / r.height * 9, -5, 5) * Math.sin(a * Math.PI / 180);
       drag.pts.push({ x: e.clientX, t: performance.now() });
@@ -1331,7 +1816,7 @@ function demarrerCarnet() {
       if (!drag) return;
       var d = drag;
       drag = null;
-      if (!d.moved) { tourner(d.sens); return; }
+      if (!d.moved || d.pan) { tourner(d.sens); return; }
       var a = ang[d.k], p = d.pts, v = 0;
       if (p.length > 1) {
         var p0 = p[0], p1 = p[p.length - 1];
@@ -1342,6 +1827,7 @@ function demarrerCarnet() {
       else cible = (v > 0.5) ? 0 : (v < -0.5 ? 180 : (a < 90 ? 0 : 180));
       premier();
       tilt[d.k] = null;
+      if (!deuxPages()) cote = (cible >= 90) ? 'g' : 'd';
       anim(d.k, cible, 160 + Math.abs(cible - a) / 180 * 500);
     }
     [[cd, 1], [cg, -1]].forEach(function (paire) {
@@ -1372,118 +1858,128 @@ function demarrerCarnet() {
     }
     appelT = setTimeout(appel, 3000);
 
+    /* ---------- Onglets de chapitre, écrans étroits ----------
+       Les onglets de tranche vivent sur le côté du livre, donc hors cadre
+       quand une seule page est visible. On les remonte au-dessus du
+       carnet pour que les sections restent accessibles en un geste. */
+    var ongletsChap = document.createElement('nav');
+    ongletsChap.className = 'onglets-chap';
+    ongletsChap.setAttribute('aria-label', 'Sections du carnet');
+    chaps.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ong';
+      b.textContent = c.nom;
+      b.setAttribute('aria-label', 'Aller à la section : ' + c.nom);
+      b.addEventListener('click', function () { aller(c.q, c.cote); });
+      ongletsChap.appendChild(b);
+      c.bouton = b;
+    });
+    if (chaps.length) carnet.parentNode.insertBefore(ongletsChap, carnet);
+
+    /* ---------- Ruban de route ----------
+       Un trait pointillé au-dessus du carnet, un repère par double page,
+       le nom du chapitre en dessous. C'est la navigation des écrans
+       étroits, où les onglets de tranche ne tiennent pas. */
+    var ruban = document.createElement('nav');
+    ruban.className = 'ruban';
+    ruban.setAttribute('aria-label', 'Parcours du carnet');
+    ruban.setAttribute('data-niamh', 'ruban');
+    ruban.hidden = true;
+
+    var rubanPistes = div('ruban-piste');
+    var rubanNom = div('ruban-nom');
+    var reperes = [];
+
+    /* Un repère par page lue, pas par feuillet : sur un écran étroit on
+       voit une page à la fois, le ruban doit dire la même chose. */
+    /* Carnet long : les pastilles ne sont même pas construites. */
+    var rubanLong = nbPages > 14;
+    for (var r = 0; !rubanLong && r < nbPages; r++) {
+      (function (indice) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'repere';
+        b.setAttribute('aria-label', 'Aller à la page ' + (indice + 1) + ' sur ' + nbPages);
+        b.addEventListener('click', function () {
+          aller(Math.floor(indice / 2) + 1, (indice % 2) ? 'd' : 'g');
+        });
+        rubanPistes.appendChild(b);
+        reperes.push(b);
+      })(r);
+    }
+    ruban.append(rubanPistes, rubanNom);
+    /* Le ruban passe au-dessus des onglets : repères d'abord, sections
+       juste contre le livre. */
+    carnet.parentNode.insertBefore(ruban, ongletsChap.parentNode ? ongletsChap : carnet);
+
+    ruban.classList.toggle('long', rubanLong);
+
+    function majRuban() {
+      var q = cur();
+      if (deuxPages()) { ruban.hidden = true; return; }
+      ruban.hidden = q < 1;
+      /* Page courante : à gauche c'est le verso du feuillet précédent,
+         à droite le recto du feuillet courant. */
+      var ici = (q - 1) * 2 + (cote === 'd' ? 1 : 0);
+      reperes.forEach(function (b, k) {
+        b.classList.toggle('ici', k === ici);
+        b.classList.toggle('passe', k < ici);
+        if (k === ici) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
+      });
+      var e = (cote === 'd') ? 2 * q - 2 : 2 * q - 3;
+      var nom = (q >= 1 && e >= 0 && feuilles[e]) ? feuilles[e].getAttribute('data-chap') : '';
+      rubanNom.textContent = (nom ? nom + ' · ' : '') +
+        'page ' + (ici + 1) + ' sur ' + nbPages;
+    }
+
+    /* ---------- Le signet ----------
+       Il retient la dernière page lue. À la réouverture, la couverture
+       propose de reprendre là plutôt que de tout refeuilleter. */
+    var CLE_SIGNET = 'b88-carnet-page';
+    var repriseQ = 0;
+    try { repriseQ = Math.max(0, parseInt(localStorage.getItem(CLE_SIGNET), 10) || 0); } catch (e) {}
+    if (repriseQ > maxQ) repriseQ = 0;
+
+    var invite = cf.querySelector('.couverture-invite');
+    if (invite && repriseQ > 1) invite.textContent = 'Reprendre page ' + repriseQ;
+
+    function noterPage() {
+      var q = cur();
+      try {
+        if (q > 1) localStorage.setItem(CLE_SIGNET, String(q));
+        else localStorage.removeItem(CLE_SIGNET);
+      } catch (e) {}
+    }
+
+    var etatOrigine = etat;
+    etat = function () {
+      etatOrigine();
+      majRuban();
+      noterPage();
+    };
+
+    // À l'ouverture de la couverture, on rejoint la page du signet.
+    if (repriseQ > 1) {
+      cf.addEventListener('click', function () {
+        setTimeout(function () { if (cur() === 1) aller(repriseQ); }, DUR + 60);
+      });
+    }
+
     render();
     etat();
   }
 
-  /* =================================================================
-     MOBILE : couverture, puis une feuille à la fois
-     ================================================================= */
-  function mobile() {
-    var cur = 0, ouvert = false;
-    var chaps = [], idx = 0;
-    Array.prototype.slice.call(carnet.children).forEach(function (el) {
-      if (el.classList.contains('chapitre')) chaps.push({ nom: el.textContent.trim(), i: idx });
-      else if (el.classList.contains('feuille')) idx++;
-    });
-
-    var barre = document.createElement('nav');
-    barre.className = 'onglets-mobile';
-    barre.setAttribute('aria-label', 'Chapitres');
-    barre.hidden = true;
-    chaps.forEach(function (c) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = c.nom;
-      b.addEventListener('click', function () { aller(c.i, true); });
-      c.btn = b;
-      barre.appendChild(b);
-    });
-    carnet.parentNode.insertBefore(barre, carnet);
-
-    var nav = div('nav-pages');
-    var prev = document.createElement('button');
-    prev.type = 'button'; prev.textContent = '‹'; prev.setAttribute('aria-label', 'Page précédente');
-    var next = document.createElement('button');
-    next.type = 'button'; next.textContent = '›'; next.setAttribute('aria-label', 'Page suivante');
-    var compteur = document.createElement('span');
-    compteur.className = 'compteur';
-    compteur.setAttribute('aria-live', 'polite');
-    nav.appendChild(prev); nav.appendChild(compteur); nav.appendChild(next);
-    carnet.appendChild(nav);
-
-    function aller(i, defiler) {
-      if (i < 0 || i >= feuilles.length) return;
-      cur = i;
-      feuilles.forEach(function (f, k) { f.classList.toggle('courante', k === cur); });
-      compteur.textContent = (cur + 1) + ' / ' + feuilles.length;
-      prev.disabled = cur === 0;
-      next.disabled = cur === feuilles.length - 1;
-      chaps.forEach(function (c, j) {
-        var suiv = chaps[j + 1];
-        c.btn.classList.toggle('actif', cur >= c.i && (!suiv || cur < suiv.i));
-      });
-      if (defiler) {
-        var haut = carnet.getBoundingClientRect().top + window.pageYOffset - 130;
-        window.scrollTo(0, Math.max(0, haut));
-      }
-    }
-    prev.addEventListener('click', function () { aller(cur - 1, true); });
-    next.addEventListener('click', function () { aller(cur + 1, true); });
-
-    document.addEventListener('keydown', function (e) {
-      if (!ouvert) return;
-      if (e.key === 'ArrowRight') aller(cur + 1, true);
-      else if (e.key === 'ArrowLeft') aller(cur - 1, true);
-    });
-
-    var x0 = null, y0 = null;
-    carnet.addEventListener('touchstart', function (e) {
-      if (!ouvert || e.touches.length !== 1) { x0 = null; return; }
-      x0 = e.touches[0].clientX;
-      y0 = e.touches[0].clientY;
-    }, { passive: true });
-    carnet.addEventListener('touchend', function (e) {
-      if (x0 === null) return;
-      var dx = e.changedTouches[0].clientX - x0;
-      var dy = e.changedTouches[0].clientY - y0;
-      x0 = null;
-      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-      aller(cur + (dx < 0 ? 1 : -1), true);
-    }, { passive: true });
-
-    /* Livre fermé : un toucher l'ouvre */
-    function ouvrir() {
-      if (ouvert) return;
-      ouvert = true;
-      couv.classList.add('part');
-      setTimeout(function () {
-        carnet.classList.remove('mobile-ferme');
-        carnet.classList.add('mobile-actif');
-        barre.hidden = false;
-        aller(0, false);
-        window.scrollTo(0, Math.max(0, carnet.getBoundingClientRect().top + window.pageYOffset - 130));
-      }, reduit ? 0 : 450);
-    }
-    couv.setAttribute('role', 'button');
-    couv.tabIndex = 0;
-    couv.setAttribute('aria-label', 'Ouvrir le journal');
-    couv.addEventListener('click', ouvrir);
-    activer(couv, ouvrir);
-    carnet.classList.add('mobile-ferme');
-  }
 }
 
 /* ---------- Chargement des pages depuis le Sheet ---------- */
 (function () {
-  var API = 'https://script.google.com/macros/s/AKfycbyptX2-OXsxh8yXqk9Hi_ygvcxP1_4vD0AT-KzZPcTFzR9AfEKHbQnBvgi3Pvw5a-LL/exec';
+  var API = B88.API;
   var carnet = document.querySelector('.carnet');
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
+  /* Règle du dépôt : on passe par B88 plutôt que de recopier un utilitaire. */
+  var esc = B88.esc;
 
   function paragraphes(texte) {
     return String(texte).split(/\n\s*\n/).map(function (p) {
@@ -1492,7 +1988,51 @@ function demarrerCarnet() {
     }).join('');
   }
 
-  function construire(pages) {
+  /* ---------- Cartouche de route ----------
+     Quand une entrée indique une étape, la marge affiche le relevé de
+     cette journée : départ, arrivée, kilomètres, dénivelé, temps, météo.
+     Règle intangible : seules les étapes déjà faites existent ici. Une
+     étape à venir ne doit laisser passer ni ville, ni distance, ni rien
+     d'autre, pas même masqué par le style. */
+  function cartoucheHTML(e) {
+    if (!e || e.fait !== true) return '';
+
+    var cases = [];
+    if (e.km != null) cases.push(['km', B88.fmtDec ? B88.fmtDec(e.km) + ' km' : e.km + ' km']);
+    if (e.denivele != null) cases.push(['dénivelé', '+' + (B88.fmt ? B88.fmt(e.denivele) : e.denivele) + ' m']);
+    if (e.temps) cases.push(['temps', String(e.temps)]);
+
+    var html = '<aside class="cartouche" aria-label="Relevé de l’étape">';
+    html += '<span class="cartouche-titre">Étape ' + esc(e.jour) + '</span>';
+
+    if (e.depart && e.arrivee) {
+      html += '<span class="cartouche-route">' + esc(e.depart) +
+              '<i aria-hidden="true">→</i>' + esc(e.arrivee) + '</span>';
+    }
+
+    if (cases.length) {
+      html += '<span class="cartouche-chiffres">';
+      cases.forEach(function (c) {
+        html += '<b><i>' + esc(c[0]) + '</i>' + esc(c[1]) + '</b>';
+      });
+      html += '</span>';
+    }
+
+    var m = e.meteo;
+    if (m && (m.tmax != null || m.conditions)) {
+      var icone = (B88.iconeMeteo && m.conditions) ? B88.iconeMeteo(m.conditions) : '';
+      var bouts = [];
+      if (m.tmax != null) bouts.push(Math.round(m.tmax) + '°');
+      if (m.pluie != null && Number(m.pluie) > 0) bouts.push(Math.round(m.pluie) + ' mm');
+      if (m.vent != null) bouts.push(Math.round(m.vent) + ' km/h');
+      html += '<span class="cartouche-meteo">' + (icone ? '<em aria-hidden="true">' + esc(icone) + '</em>' : '') +
+              esc(bouts.join(' · ')) + '</span>';
+    }
+
+    return html + '</aside>';
+  }
+
+  function construire(pages, parEtape) {
     var chap = null;
     pages.forEach(function (p) {
       if (p.chapitre && p.chapitre !== chap) {
@@ -1504,13 +2044,17 @@ function demarrerCarnet() {
       }
       var html = '<span class="feuille-date">' + esc(p.tampon) + '</span>' +
                  '<h2>' + esc(p.titre) + '</h2>';
+      if (p.etape != null && parEtape) html += cartoucheHTML(parEtape[String(p.etape)]);
       (p.blocs || []).forEach(function (b) {
         if (b.texte) html += paragraphes(b.texte);
         if (b.photo && /^https:\/\//.test(b.photo)) {
-html += '<figure class="photo"><img src="' + esc(b.photo) + '=w800" alt="' +
-esc(b.legende || 'Photo') + '" loading="lazy" decoding="async">' +
-(b.legende ? '<figcaption>' + esc(b.legende) + '</figcaption>' : '') +
-'</figure>';
+          // data-galerie : repère pour la galerie photo de l'accueil,
+          // qui viendra piocher ici et dans les étapes.
+          html += '<figure class="photo" data-galerie="journal" data-date="' + esc(p.tampon || '') + '">' +
+            '<img src="' + esc(b.photo) + '=w800" alt="' + esc(b.legende || 'Photo') +
+            '" loading="lazy" decoding="async">' +
+            (b.legende ? '<figcaption>' + esc(b.legende) + '</figcaption>' : '') +
+            '</figure>';
         }
       });
       if (p.etiquette) html += '<span class="etiquette">' + esc(p.etiquette) + '</span>';
@@ -1538,27 +2082,131 @@ esc(b.legende || 'Photo') + '" loading="lazy" decoding="async">' +
         return d;
       });
   }
+
+  /* Les étapes déjà faites, pour le cartouche de route. Même cache que
+     le reste du site. Si elles manquent, le carnet se construit sans
+     cartouche : une entrée n'attend jamais après ces données. */
+  function chargerEtapes() {
+    var CLE_E = 'b88-cache-v1';
+
+    function enTableau(d) {
+      var parEtape = {};
+      var etapes = (d && Array.isArray(d.etapes)) ? d.etapes : [];
+      etapes.forEach(function (e) {
+        // Garde-fou : une étape à venir n'entre pas dans la table, donc
+        // rien d'elle ne peut atteindre la page.
+        if (e && e.fait === true && e.jour != null) parEtape[String(e.jour)] = e;
+      });
+      return parEtape;
+    }
+
+    var deCache = null;
+    try {
+      var brut = localStorage.getItem(CLE_E);
+      if (brut) deCache = JSON.parse(brut);
+    } catch (e) { deCache = null; }
+
+    return fetch(API + '?public=1')
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); })
+      .then(function (txt) {
+        var d = JSON.parse(txt);
+        if (!B88.donneesValides(d)) throw new Error('format');
+        try { localStorage.setItem(CLE_E, txt); } catch (e) {}
+        return enTableau(d);
+      })
+      .catch(function () { return enTableau(deCache); });
+  }
+
   function pret() {
     window.carnetPret = true;
     demarrerCarnet();
-    if (window.demarrerMobile) window.demarrerMobile();
+    photosEnGrand();
   }
 
+  /* Une photo s'ouvre en grand par-dessus le carnet. */
+  function photosEnGrand() {
+    var vue = null;
+
+    function fermer() {
+      if (!vue) return;
+      vue.remove();
+      vue = null;
+      document.removeEventListener('keydown', auClavier);
+    }
+    function auClavier(e) { if (e.key === 'Escape') fermer(); }
+
+    document.addEventListener('click', function (e) {
+      var img = e.target.closest ? e.target.closest('.photo img') : null;
+      if (!img) return;
+      e.preventDefault();
+      fermer();
+
+      var fig = img.closest('figure');
+      var legende = fig ? fig.querySelector('figcaption') : null;
+
+      vue = document.createElement('div');
+      vue.className = 'photo-plein';
+      vue.setAttribute('role', 'dialog');
+      vue.setAttribute('aria-modal', 'true');
+      vue.setAttribute('aria-label', legende ? legende.textContent : 'Photo du carnet');
+
+      var grande = document.createElement('img');
+      // La même image, sans la réduction à 800 px de large.
+      grande.src = String(img.src).replace(/=w\d+$/, '=w1600');
+      grande.alt = img.alt || '';
+      vue.appendChild(grande);
+
+      if (legende) {
+        var p = document.createElement('p');
+        p.textContent = legende.textContent;
+        vue.appendChild(p);
+      }
+
+      var fermeture = document.createElement('button');
+      fermeture.type = 'button';
+      fermeture.className = 'photo-fermer';
+      fermeture.setAttribute('aria-label', 'Fermer la photo');
+      fermeture.textContent = '✕';
+      vue.appendChild(fermeture);
+
+      vue.addEventListener('click', function (ev) {
+        if (ev.target === vue || ev.target === fermeture) fermer();
+      });
+      document.addEventListener('keydown', auClavier);
+      document.body.appendChild(vue);
+      fermeture.focus();
+    });
+  }
+
+  function erreurCarnet() {
+    var er = document.getElementById('erreur');
+    if (er) {
+      er.textContent = 'Le carnet est indisponible pour le moment.';
+      er.style.display = 'block';
+    }
+  }
+
+  // Les étapes ne doivent jamais retarder le carnet : on construit dès
+  // que les deux réponses sont là, et on se passe des étapes si elles
+  // manquent.
   if (cacheOk) {
-    construire(enCache.pages);
-    pret();
-    charger().then(function (d) {
-      if (!d._change) return;
-      var ferme = document.querySelector('.livre.ferme, .carnet.mobile-ferme');
-      if (ferme) location.reload();
-    }).catch(function () {});  } else {
-    charger()
-      .then(function (d) { construire(d.pages); })
-      .catch(function () {
-        var er = document.getElementById('erreur');
-        if (er) { er.textContent = 'Le carnet est indisponible pour le moment.'; er.style.display = 'block'; }
-      })
-      .then(pret);  }
+    chargerEtapes().then(function (parEtape) {
+      construire(enCache.pages, parEtape);
+      pret();
+      charger().then(function (d) {
+        if (!d._change) return;
+        var ferme = document.querySelector('.livre.ferme');
+        if (ferme) location.reload();
+      }).catch(function () {});
+    });
+  } else {
+    Promise.all([charger().catch(function () { return null; }), chargerEtapes()])
+      .then(function (res) {
+        if (res[0]) construire(res[0].pages, res[1]);
+        else erreurCarnet();
+        pret();
+      });
+  }
 })();
   </script>
 </body>
