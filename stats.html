@@ -528,9 +528,11 @@
     premierAVenir = null;
     for (var pv = 0; pv < etapesTriees.length; pv++) { if (!etapesTriees[pv].fait) { premierAVenir = etapesTriees[pv].jour; break; } }
     var etapesVisibles = etapesTriees.filter(visible);
-    var kmTotal = somme(etapes, kmDe);
-    var denTotal = somme(etapes, denDe);
-    var minTotal = somme(etapes, minDe);
+    // Le serveur n'envoie que les étapes publiées + la prochaine : les
+    // totaux du parcours viennent de t, jamais de la liste reçue.
+    var kmTotal = Number(t.km_total) || somme(etapes, kmDe);
+    var denTotal = Number(t.denivele_total) || somme(etapes, denDe);
+    var minTotal = Number(t.temps_total_min) || somme(etapes, minDe);
     var faites = etapes.filter(function (e) { return e.fait; });
     var minFait = somme(faites, minDe);
     $('eq-temps').innerHTML = minFait > 0
@@ -553,19 +555,19 @@
 
     // --- Rythme ---
     dessinerRythme(etapesTriees);
-    $('rythme-sous').textContent = pluriel(etapes.length, 'étape') + ' au total';
+    $('rythme-sous').textContent = pluriel(total, 'étape') + ' au total';
 
     // --- Moyennes ---
     var gm = $('grille-moyennes');
-    gm.appendChild(carte('Km / étape', fmtDec(kmTotal / etapes.length, 1) + ' km', 'sur ' + etapes.length + ' étapes', 'carte-stat'));
-    gm.appendChild(carte('Dénivelé / étape', '+' + fmt(Math.round(denTotal / etapes.length)) + ' m', 'sur ' + etapes.length + ' étapes', 'carte-stat'));
-    gm.appendChild(carte('Durée / étape', formaterDuree(minTotal / etapes.length), 'temps estimé', 'carte-stat'));
+    gm.appendChild(carte('Km / étape', fmtDec(kmTotal / total, 1) + ' km', 'sur ' + pluriel(total, 'étape'), 'carte-stat'));
+    gm.appendChild(carte('Dénivelé / étape', '+' + fmt(Math.round(denTotal / total)) + ' m', 'sur ' + pluriel(total, 'étape'), 'carte-stat'));
+    gm.appendChild(carte('Durée / étape', formaterDuree(minTotal / total), 'temps estimé', 'carte-stat'));
     gm.appendChild(carte('Dénivelé / 100 km', '+' + fmt(kmTotal ? Math.round(denTotal / kmTotal * 100) : 0) + ' m', 'sur tout le parcours', 'carte-stat'));
 
     // --- Temps ---
     var gt = $('grille-temps');
     var plusLongueDuree = extreme(etapesVisibles, minDe, true);
-    gt.appendChild(carte('Temps total estimé', formaterDuree(minTotal), pluriel(etapes.length, 'étape'), 'carte-stat'));
+    gt.appendChild(carte('Temps total estimé', formaterDuree(minTotal), pluriel(total, 'étape'), 'carte-stat'));
     gt.appendChild(carte('Déjà roulé', formaterDuree(minFait), pluriel(faites.length, 'étape') + ' faite' + (faites.length > 1 ? 's' : ''), 'carte-stat'));
     gt.appendChild(carte('Reste à rouler', formaterDuree(minTotal - minFait), pluriel(restants, 'étape') + ' restante' + (restants > 1 ? 's' : ''), 'carte-stat'));
     if (plusLongueDuree) gt.appendChild(carte('Plus longue durée', formaterDuree(minDe(plusLongueDuree)), trajet(plusLongueDuree), 'carte-stat'));

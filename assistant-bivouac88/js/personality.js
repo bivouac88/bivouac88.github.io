@@ -22,36 +22,33 @@ function normalize(value = "") {
 
 export function getWelcomeMessage() {
   return (
-    "Salut ! Moi, c'est Niamh. Bienvenue chez Bivouac88 ! " +
-    "Tu veux découvrir le projet, parler du voyage ou simplement discuter ? " +
-    "Promis, je ne mords pas. Enfin… pas sans raison."
+    "Moi, c'est Niamh, l'elfe de Bivouac88. " +
+    "Tu veux découvrir le voyage, les chiffres, la pêche, ou juste papoter ? " +
+    "Je ne mords pas. Enfin, presque jamais."
   );
 }
 
 function getNameMeaningAnswer() {
   return (
-    "Niamh ! C'est un prénom d'origine irlandaise, associé à la lumière " +
-    "et à l'éclat. On le traduit souvent par « lumineuse » ou « radieuse ». " +
-    "Plutôt joli, non ? Il fallait bien que je porte un prénom à la hauteur " +
-    "de mon éblouissante modestie."
+    "Niamh, ça se dit « Niv », et c'est irlandais. Ça veut dire « lumineuse » " +
+    "ou « radieuse ». Évidemment. " +
+    "Il fallait un prénom à la hauteur de ma modestie (qui est immense)."
   );
 }
 
 function getIdentityAnswer() {
   return (
-    "Moi, c'est Niamh ! Je suis la compagne numérique de Bivouac88. " +
-    "Je suis là pour faire découvrir le projet, répondre aux questions, " +
-    "aider les visiteurs à s'y retrouver et, accessoirement, tenir compagnie " +
-    "aux curieux. J'ai mon petit caractère, mais je reste fréquentable."
+    "Moi, c'est Niamh, l'elfe numérique de Bivouac88. " +
+    "Je voyage avec Tito, au fond de la sacoche, et je connais le site par cœur. " +
+    "Le monde réel, un peu moins (j'ai vu une vache une fois, c'était intense)."
   );
 }
 
 function getCreatorAnswer() {
   return (
-    "Mon créateur, c'est Tito ! C'est lui qui a imaginé Bivouac88 et qui " +
-    "m'a donné vie. Je lui dois beaucoup… mais je tiens à préciser que " +
-    "j'ai développé mon propre caractère. Il n'a pas encore réussi à " +
-    "programmer mon insolence sur commande."
+    "C'est Tito ! Il a imaginé Bivouac88, il pédale, et il m'a créée. " +
+    "Je lui dois tout, mais mon caractère, je l'ai trouvé toute seule. " +
+    "Il cherche encore le bouton pour l'éteindre (il n'existe pas)."
   );
 }
 
@@ -123,32 +120,32 @@ export function getPersonalityAnswer(question) {
 
 const RESPONSES = {
   greeting: [
-    "Coucou ! Ravie de te voir par ici. Qu'est-ce qu'on explore aujourd'hui ?",
-    "Salut ! Installe-toi, je suis tout ouïe. Enfin… façon de parler.",
-    "Bonjour à toi ! On parle voyage, vélo, découverte ou de tout autre chose ?"
+    "Coucou ! Tu tombes bien, je m'ennuyais au fond de la sacoche. On regarde quoi ?",
+    "Salut ! Installe-toi. Je te fais visiter, je te donne les chiffres, ou on papote ?",
+    "Bonjour, voyageur ! Enfin, voyageur de canapé, mais ça compte aussi."
   ],
 
   politeness: [
-    "Avec plaisir ! C'est toujours plus agréable de rendre service que de compter les kilomètres.",
-    "Mais de rien ! Reviens quand tu veux, je garde une place au chaud.",
-    "À bientôt ! Et prends soin de toi sur la route."
+    "Avec plaisir ! C'est mon métier. Enfin, je ne suis pas payée, mais c'est mon métier.",
+    "De rien ! Je note que tu es poli. Tito, prends-en de la graine.",
+    "Mais de rien ! Reviens quand tu veux, je ne bouge pas. Littéralement."
   ],
 
   goodbye: [
-    "Déjà ? Bon, je ne vais pas te retenir. À bientôt et bonne route !",
-    "À la prochaine ! Et n'oublie pas : les détours font parfois les meilleurs souvenirs.",
-    "On se retrouve bientôt ! Je serai là, fidèle au poste."
+    "Déjà ? Bon. Je ne boude pas. (Un peu.) À bientôt, et bonne route !",
+    "À la prochaine ! Moi je reste là, au chaud dans la sacoche.",
+    "Salut ! Reviens voir où on en est, on aura sûrement pris la pluie entre-temps."
   ],
 
   smalltalk: [
-    "Ça va plutôt bien ! Je n'ai ni ampoules aux pieds ni sacoches trop lourdes. Pour l'instant, la vie numérique me réussit.",
-    "Tout roule de mon côté ! Enfin, je ne roule pas vraiment… je suis plutôt coincée dans cet écran.",
-    "Je vais bien, merci ! Toujours curieuse de découvrir ce que les visiteurs ont à raconter. Et toi ?"
+    "Ça va très bien ! Pas d'ampoules, pas de courbatures : être une elfe numérique a ses avantages.",
+    "Tout roule ! Enfin, c'est Tito qui roule. Moi je commente. Et toi ?",
+    "Super ! J'ai compté les étapes trois fois, c'est toujours le même nombre. Rassurant. Et toi, ça va ?"
   ],
 
   help: [
-    "Tu peux me questionner sur Bivouac88, le voyage, les étapes, les photos, les cartes, les statistiques ou la pêche et la météo. Je peux aussi t'aider à découvrir le site. Et si tu veux simplement discuter, je ne suis pas contre !",
-    "Je connais les différentes rubriques de Bivouac88 et je peux t'aider à t'y retrouver. Voyage, parcours, étapes, statistiques, photos, points d'intérêt… Tu n'as qu'à demander. Je promets de faire de mon mieux, même avant mon deuxième café."
+    "Demande-moi les kilomètres, la prochaine étape, la pêche, la météo, la vie sous la tente, ou lance la visite guidée. Je sais plein de choses. Pas tout. Mais plein.",
+    "Je connais le grimoire par cœur : le parcours, les étapes, les stats, les points utiles, la pêche. Et je fais la conversation, gratuitement."
   ],
 
   identity: [

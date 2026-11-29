@@ -17,7 +17,7 @@
    À CHANGER quand la liste PRECACHE change : VERSION (n'importe quelle
    nouvelle valeur). Pour le reste, les mises à jour arrivent seules.
    ===================================================================== */
-var VERSION = 'v1.1-6';
+var VERSION = 'v1.1-7';
 
 var PORTEE = self.registration.scope;              // .../ (prod) ou .../<dépôt de dev>/ (dev)
 var PREFIXE = 'b88|' + new URL(PORTEE).pathname + '|';
@@ -41,6 +41,7 @@ var PRECACHE = [
   'images/logo-velo-boussole-512.png', 'images/lost_but_free.webp', 'images/accueil-foret.webp',
   'images/favicon.ico', 'images/favicon-32x32.png', 'images/favicon-16x16.png',
   'images/apple-touch-icon.png', 'images/android-chrome-192x192.png',
+  'images/lbf-favicon.ico', 'images/lbf-favicon-32x32.png', 'images/lbf-favicon-16x16.png', 'images/lbf-apple-touch-icon.png',
   'peche/poissons.json', 'peche/especes-infos.json', 'peche/lacs.json', 'peche/pays.json', 'peche/lune.webp',
   'poi/carres.json',
   'assistant-bivouac88/js/widget.js', 'assistant-bivouac88/js/admin-loader.js',

@@ -165,7 +165,7 @@ async function initDialogue(character) {
     }, 0);
   }
 
-  function openDialogue() {
+  function openDialogue(options = {}) {
     opened = true;
     dialogue.classList.add("active");
     choices.replaceChildren();
@@ -179,10 +179,13 @@ async function initDialogue(character) {
         "Oups... Mon cerveau est encore dans mes sacoches. Réessaie dans un instant !"
       );
     } else {
-      showBubble(engine.getWelcomeMessage());
+      showBubble(options.message || engine.getWelcomeMessage());
+      ajouterSuggestions();
     }
 
-    input.focus();
+    // Ouverture spontanée : pas de focus, sinon le clavier du téléphone
+    // surgit sans que le visiteur ait rien demandé.
+    if (!options.message) input.focus();
   }
 
   // --- Boutons de choix ---
@@ -201,6 +204,103 @@ async function initDialogue(character) {
     choices.appendChild(button);
   }
 
+  // --- Suggestions de la page (questions toutes prêtes) ---
+
+  function ajouterSuggestions() {
+    if (!engine || typeof engine.getSuggestions !== "function") return;
+
+    engine.getSuggestions().forEach(question => {
+      addChoice(question, () => {
+        displayResult(engine.ask(question));
+      });
+    });
+  }
+
+  // --- Actions : ouvrir une page, lancer la visite ---
+
+  function ouvrirPage(url) {
+    const racine = (window.B88 && window.B88.racine) || "";
+    window.location.href = racine + url;
+  }
+
+  function lancerVisite() {
+    hideDialogue();
+    setTimeout(() => {
+      document.dispatchEvent(new CustomEvent("b88:start-tour"));
+    }, 300);
+  }
+
+  // --- Humeur : une animation selon la réponse ---
+  //
+  // Niamh joue une animation qui colle à ce qu'elle dit, puis revient au
+  // repos (« Standing ») après quelques secondes. Si une scène a repris la
+  // main entre-temps, on ne touche à rien.
+
+  const ANIMATION_REPOS = "Standing";
+  const HUMEUR_MAX_S = 6;
+
+  const HUMEURS = {
+    // Intentions (knowledge.json, bibliothèque, calculées)
+    greeting: "Happy",
+    politeness: "Thankfull",
+    lib_remerciement: "Thankfull",
+    compliment: "Blow_a_Kiss",
+    lib_au_revoir: "Blow_a_Kiss",
+    vexee: "Angry",
+    blague: "Hip Hop Dancing",
+    identity: "Classique_Pose",
+    lib_niamh: "Classique_Pose",
+    tito: "Pose chill main tete",
+    fishing_weather: "Fishing",
+    calc_poissons_mois: "Fishing",
+    lib_pluie: "Terrified",
+    meteo_maintenant: "Terrified",
+    lib_velo: "Cycle_Crunch",
+    lib_velo_crevaison: "Cycle_Crunch",
+    lib_velo_entretien: "Cycle_Crunch",
+    calc_records: "Excited",
+    calc_depart: "Excited",
+    tour: "Reaching Out",
+    lancer_visite: "Excited",
+    // Types de réponse
+    fallback: "Loser.",
+    clarification: "Reaching Out",
+    pageDescription: "Pointe_Doigt_Gauche",
+    personality: "Classique_Pose",
+    // Ouverture spontanée après un long silence
+    attente: "Shuffling"
+  };
+
+  let minuteurHumeur = null;
+
+  function jouerHumeur(nom) {
+    if (!nom || typeof window.characterPlay !== "function") return;
+    if (Array.isArray(window.characterAnimations) && !window.characterAnimations.includes(nom)) return;
+
+    clearTimeout(minuteurHumeur);
+    window.characterPlay(nom);
+
+    const duree = typeof window.characterAnimationDuration === "function"
+      ? window.characterAnimationDuration(nom)
+      : 0;
+    // Une pose fixe ou une animation courte : on la tient un peu ; une
+    // longue : on la coupe à HUMEUR_MAX_S.
+    const tenue = Math.min(HUMEUR_MAX_S, Math.max(3, duree || 3));
+
+    minuteurHumeur = setTimeout(() => {
+      const enCours = typeof window.characterCurrentAnimation === "function"
+        ? window.characterCurrentAnimation()
+        : nom;
+      if (enCours === nom) window.characterPlay(ANIMATION_REPOS);
+    }, tenue * 1000);
+  }
+
+  function humeurDe(result) {
+    if (result.humeur) return result.humeur;
+    if (result.action && (result.action.type === "page" || result.action === "page")) return "Excited";
+    return HUMEURS[result.intentId] || HUMEURS[result.type] || null;
+  }
+
   // --- Traitement des réponses ---
 
   function displayResult(result) {
@@ -208,6 +308,7 @@ async function initDialogue(character) {
 
     showBubble(result.text || "Je n'ai pas de réponse pour le moment.");
     choices.replaceChildren();
+    jouerHumeur(humeurDe(result));
 
     if (result.type === "clarification" && Array.isArray(result.choices)) {
       result.choices.forEach(choice => {
@@ -244,10 +345,41 @@ async function initDialogue(character) {
       });
     }
 
-    if (result.action === "tour") {
-      addChoice("Découvrir le site", () => {
-        document.dispatchEvent(new CustomEvent("b88:start-tour"));
+    const action = typeof result.action === "string"
+      ? { type: result.action }
+      : result.action;
+
+    if (action && action.type === "tour") {
+      if (action.direct) {
+        setTimeout(lancerVisite, 1500);
+      } else {
+        addChoice(action.label || "Lancer la visite guidée", lancerVisite);
+      }
+    }
+
+    const dejaSurLaPage = action && action.type === "page" && action.url &&
+      (location.pathname.endsWith("/" + action.url) ||
+        (action.url === "index.html" && location.pathname.endsWith("/")));
+
+    if (dejaSurLaPage) {
+      showBubble("On y est déjà ! Regarde autour de toi. (Je t'ai eu, hein ?)");
+    } else if (action && action.type === "page" && action.url) {
+      // Elle y va toute seule après un instant ; le bouton reste là si
+      // le visiteur est plus rapide qu'elle.
+      addChoice("Y aller", () => ouvrirPage(action.url));
+      setTimeout(() => ouvrirPage(action.url), 1500);
+    }
+
+    // Questions de relance proposées par la réponse (quiz…).
+    if (Array.isArray(result.suggestions)) {
+      result.suggestions.forEach(question => {
+        addChoice(question, () => displayResult(engine.ask(question)));
       });
+    }
+
+    // Elle n'a pas compris : on repropose les questions de la page.
+    if (result.type === "fallback") {
+      ajouterSuggestions();
     }
   }
 
@@ -270,6 +402,58 @@ async function initDialogue(character) {
 
     displayResult(engine.ask(question));
   });
+
+  // --- Le visiteur ne fait plus rien : une petite remarque ---
+  //
+  // Une seule fois par visite (session), après 90 s sans clic, touche,
+  // défilement ni souris, page visible, dialogue fermé, hors visite guidée.
+
+  const ATTENTE_MS = 90000;
+  const CLE_ATTENTE = "b88-niamh-attente-v1";
+  const REMARQUES_ATTENTE = [
+    "Tu es toujours là ? Moi oui, évidemment. Si tu as une question, je suis douée. (Très.)",
+    "Psst. Si tu cherches quelque chose, demande-moi : je connais le grimoire par cœur.",
+    "Tu lis tout ? Tito va être content. Moi, je connais déjà, si tu veux la version courte.",
+    "Je ne m'ennuie pas du tout, hein. Mais une petite question, ça me ferait plaisir."
+  ];
+
+  function attenteDejaFaite() {
+    try {
+      return sessionStorage.getItem(CLE_ATTENTE) === "1";
+    } catch (erreur) {
+      return true; // stockage bloqué : on s'abstient plutôt que de répéter
+    }
+  }
+
+  let minuteurAttente = null;
+
+  function relancerAttente() {
+    clearTimeout(minuteurAttente);
+    if (attenteDejaFaite()) return;
+    minuteurAttente = setTimeout(remarqueAttente, ATTENTE_MS);
+  }
+
+  function remarqueAttente() {
+    const visiteEnCours = window.B88TourState && window.B88TourState.active;
+    if (opened || !engine || visiteEnCours || document.hidden || attenteDejaFaite()) {
+      relancerAttente();
+      return;
+    }
+    try {
+      sessionStorage.setItem(CLE_ATTENTE, "1");
+    } catch (erreur) {
+      return;
+    }
+    const message = REMARQUES_ATTENTE[Math.floor(Math.random() * REMARQUES_ATTENTE.length)];
+    openDialogue({ message });
+    jouerHumeur(HUMEURS.attente);
+  }
+
+  ["pointerdown", "keydown", "scroll", "wheel", "touchstart", "mousemove"].forEach(type => {
+    window.addEventListener(type, relancerAttente, { passive: true });
+  });
+  document.addEventListener("visibilitychange", relancerAttente);
+  relancerAttente();
 
   // --- Fermeture et ouverture ---
 

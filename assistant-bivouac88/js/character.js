@@ -15,6 +15,11 @@ const CONFIG = {
   hitboxOffsetYPx: 0,
 };
 
+// Sur téléphone, Niamh est réduite : à taille PC (environ 275 px), elle
+// couvrait un tiers de l'écran. La zone cliquable suit la même échelle.
+const ECHELLE = window.innerWidth < 768 ? 0.6 : 1;
+window.characterScale = ECHELLE;
+
 // --- Canvas pleine page ---
 const container = document.createElement('div');
 container.id = 'b88-character';
@@ -110,7 +115,34 @@ let currentHitbox = {
 let lastMouseX = -Infinity;
 let lastMouseY = -Infinity;
 
+// --- Vitesse des animations ---
+// Certaines animations ont été exportées avec deux fois plus d'images par
+// seconde que les autres : dans le GLB, elles durent deux fois trop
+// longtemps et paraissent au ralenti. Repérées en mesurant le lissage des
+// clés (2026-11-29). On les rejoue simplement deux fois plus vite.
+// Pour corriger une animation : ajuster son chiffre ici (1 = normal).
+const VITESSE = {
+  'Blow_a_Kiss': 2,
+  'Climbing A Rope': 2,
+  'Flying Bicycle Kick': 2,
+  'Getting Up': 2,
+  'Happy.001': 2,
+  'Hip Hop Dancing': 2,
+  'Hockey Pockey': 2,
+  'Loser.': 2,
+  'Ninja Idle': 2,
+  'Reaching Out': 2,
+  'Shuffling': 2,
+  'Sitting move legth': 2,
+  'Standing': 2,
+  'Swimming': 2,
+  'Terrified': 2,
+  'Thankfull': 2,
+};
+
 // --- Gestion des animations ---
+let currentName = null;
+
 function playAnimation(name) {
   if (!actions[name]) {
     console.warn('[character] animation introuvable :', name);
@@ -124,6 +156,7 @@ function playAnimation(name) {
 
   actions[name].reset().fadeIn(0.3).play();
   currentAction = actions[name];
+  currentName = name;
   console.info('[character] animation :', name);
 }
 
@@ -148,7 +181,7 @@ loader.load(
     const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
 
-    const scale = CONFIG.heightPx / size.y;
+    const scale = CONFIG.heightPx / size.y * ECHELLE;
     model.scale.setScalar(scale);
 
     window.__charWidth = size.x * scale;
@@ -171,6 +204,7 @@ loader.load(
     for (const clip of gltf.animations) {
       const action = mixer.clipAction(clip);
       action.setLoop(THREE.LoopRepeat, Infinity);
+      action.timeScale = VITESSE[clip.name] || 1;
       actions[clip.name] = action;
     }
     playAnimation('Angry');
@@ -202,6 +236,17 @@ tick();
 // --- API publique ---
 window.characterPlay = (name) => {
   playAnimation(name);
+};
+
+// Nom de l'animation en cours (dialogue.js : retour au repos sans écraser
+// une scène qui aurait repris la main).
+window.characterCurrentAnimation = () => currentName;
+
+// Durée réelle d'une animation en secondes, vitesse comprise.
+window.characterAnimationDuration = (name) => {
+  const action = actions[name];
+  if (!action) return 0;
+  return action.getClip().duration / (action.timeScale || 1);
 };
 
 window.characterMoveTo = (x, y) => {
@@ -276,13 +321,17 @@ function isOverCharacter(mx, my) {
   if (!runner) return false;
   const bounds = window.characterGetScreenBounds();
   if (!bounds) return false;
-  const centerX = (bounds.left + bounds.right) / 2 + currentHitbox.offsetX;
-  const centerY = (bounds.top + bounds.bottom) / 2 + currentHitbox.offsetY;
+  // bounds.bottom = les pieds : la zone se redimensionne autour d'eux.
+  const pieds = bounds.bottom;
+  const centerX = (bounds.left + bounds.right) / 2 + currentHitbox.offsetX * ECHELLE;
+  const centerY = pieds + ((bounds.top + bounds.bottom) / 2 - pieds + currentHitbox.offsetY) * ECHELLE;
+  const demiL = currentHitbox.width * ECHELLE / 2;
+  const demiH = currentHitbox.height * ECHELLE / 2;
   return (
-    mx >= centerX - currentHitbox.width / 2 &&
-    mx <= centerX + currentHitbox.width / 2 &&
-    my >= centerY - currentHitbox.height / 2 &&
-    my <= centerY + currentHitbox.height / 2
+    mx >= centerX - demiL &&
+    mx <= centerX + demiL &&
+    my >= centerY - demiH &&
+    my <= centerY + demiH
   );
 }
 

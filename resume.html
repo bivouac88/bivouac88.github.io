@@ -392,8 +392,6 @@ main{padding:14px 12px 64px}
     });
   };
 
-  var PARIS_MARSEILLE = 661; // km, pour l'équivalence narrative
-
 function afficherStats(t, etapes) {
   var totalJours = t.jours || etapes.length;
   var faitsJours = t.jours_faits || 0;
@@ -422,16 +420,12 @@ function afficherStats(t, etapes) {
   $('badge-enroute').style.display = restantsJours > 0 ? '' : 'none';
   $('sous-titre-resume').textContent = faitsJours + ' / ' + totalJours + ' étapes · ' + avancement + ' % du parcours';
 
-  // Petite touche narrative, purement dérivée de totaux déjà publics
-  // (km_faits / restantsJours) : aucune donnée supplémentaire exposée.
-  var kmFaits = Number(t.km_faits) || 0;
+  // Petite touche narrative, dérivée du nombre d'étapes restantes
+  // (déjà public) : aucune donnée supplémentaire exposée.
   var eqEl = $('equivalences-resume');
   if (eqEl) {
     eqEl.innerHTML = '';
     var lignes = [];
-    if (kmFaits >= PARIS_MARSEILLE * 0.5) {
-      lignes.push(fmtDec(kmFaits / PARIS_MARSEILLE, 1) + '× la distance Paris–Marseille déjà parcourue à vélo.');
-    }
     if (restantsJours > 0) {
       lignes.push('Encore ' + pluriel(restantsJours, 'étape') + (restantsJours > 1 ? ' prévues' : ' prévue') + ', et la route décidera du reste.');
     }
@@ -506,7 +500,7 @@ function afficherStats(t, etapes) {
 function afficherJournal(etapes) {
     var ol = $('journal');
     ol.innerHTML = '';
-    $('journal-compteur').textContent = etapes.length + ' étapes';
+    $('journal-compteur').textContent = etapes.length + (etapes.length > 1 ? ' étapes' : ' étape');
 
     var premierNonFait = -1;
     for (var i = 0; i < etapes.length; i++) { if (!etapes[i].fait) { premierNonFait = i; break; } }
