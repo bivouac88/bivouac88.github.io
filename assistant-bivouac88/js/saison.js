@@ -36,6 +36,9 @@ export function saisonDemandee() {
 // religieuse. Un jour spécial remplace la tenue de la saison pendant sa
 // période (dates incluses ; une période peut passer le 1er janvier).
 export const FETES = [
+  // Samhain, fin des récoltes chez les Celtes (d'où vient Halloween) :
+  // chapeau pointu et lanterne-citrouille.
+  { fete: 'samhain', saison: 'automne', du: { mois: 10, jour: 25 }, au: { mois: 11, jour: 1 } },
   // Du solstice d'hiver au jour de l'an : « bonnes fêtes », bonnet rouge.
   { fete: 'fin_annee', saison: 'hiver', du: { mois: 12, jour: 21 }, au: { mois: 1, jour: 1 } },
 ];

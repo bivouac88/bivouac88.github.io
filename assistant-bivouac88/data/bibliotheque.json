@@ -906,6 +906,10 @@
         "fin_annee": [
           "Tenue de fin d'année : bonnet rouge à pompon blanc, écharpe et pull. C'est la nuit la plus longue de l'année, alors je brille un peu plus. Évidemment.",
           "Bonnet rouge, bordure blanche, pompon qui pendouille. Tito dit que j'ai l'air d'un lutin. Une lutine très élégante, alors."
+        ],
+        "samhain": [
+          "Tenue de Samhain : chapeau pointu et lanterne-citrouille. Chez mes ancêtres irlandais, c'était la fête de la fin des récoltes. Moi, c'est surtout la fête du chapeau.",
+          "Chapeau pointu, feuilles rousses, citrouille qui luit. Je suis effrayante, hein ? (Dis oui.)"
         ]
       }
     },
@@ -992,6 +996,9 @@
         ],
         "_autre": [
           "Mon chapeau de paille attend l'été, bien rangé. Je n'y touche pas avant, c'est un trésor."
+        ],
+        "samhain": [
+          "Mon chapeau pointu, c'est pour Samhain. Il est un peu tordu, c'est voulu. Un chapeau pointu bien droit, c'est suspect."
         ]
       }
     },
@@ -1014,6 +1021,9 @@
         ],
         "_autre": [
           "Mon parapluie est rangé jusqu'à l'automne. En attendant, si tu as un parapluie, tu peux le prêter à Tito."
+        ],
+        "samhain": [
+          "Mon parapluie fait une pause : pour Samhain, je tiens une lanterne-citrouille à la place. Elle éclaire mieux, mais elle protège moins de la pluie."
         ]
       }
     },
@@ -1071,6 +1081,9 @@
         ],
         "fin_annee": [
           "Une elfe verte aux oreilles pointues, en bonnet rouge à pompon blanc. Festive, évidemment."
+        ],
+        "samhain": [
+          "Une elfe verte en chapeau pointu, avec une citrouille qui luit à la main. Mystérieuse, évidemment."
         ]
       }
     },
@@ -1260,6 +1273,35 @@
           "Les fêtes ? Pas encore. Moi, je fête surtout les saisons qui changent. Et les kilomètres de Tito."
         ]
       }
+    },
+    {
+      "id": "samhain",
+      "theme": "niamh",
+      "conversational": true,
+      "keywords": [
+        "joyeux halloween",
+        "halloween",
+        "c'est quoi samhain",
+        "samhain",
+        "ta citrouille",
+        "ta lanterne",
+        "pourquoi une citrouille",
+        "tu es une sorcière",
+        "déguisée en sorcière",
+        "des bonbons ou un sort",
+        "trick or treat"
+      ],
+      "answers_saison": {
+        "samhain": [
+          "Samhain, c'est la vieille fête irlandaise de la fin des récoltes, quand les nuits rallongent. C'est de là que vient Halloween. Moi, j'ai juste sorti le chapeau.",
+          "Ma citrouille ? Chez mes ancêtres, on creusait des navets avec une bougie dedans. La citrouille, c'est plus joli. Et ça sent moins le navet.",
+          "Une sorcière ? Non, une elfe en chapeau pointu. Nuance. Des bonbons, par contre, je veux bien. Tito n'en a jamais."
+        ],
+        "_autre": [
+          "Samhain, c'est fin octobre : la fin des récoltes, chez mes ancêtres irlandais. Ce jour-là, je sors un chapeau pointu et une citrouille. Patience.",
+          "Halloween ? Pas encore. Reviens fin octobre, j'aurai une citrouille qui luit. Elle fait peur à Tito, c'est un bonus."
+        ]
+      }
     }
   ],
   "pages": {
@@ -1359,6 +1401,13 @@
         "T'as vu mon bonnet rouge ? C'est la fin d'année, la nuit la plus longue est passée. Bonnes fêtes !",
         "Bonnet rouge, pompon blanc : je suis en tenue de fête. Les jours vont rallonger, on peut sortir les guirlandes. (Tito n'a pas de guirlande. Il a une frontale.)",
         "Bonnes fêtes ! J'ai sorti le bonnet rouge jusqu'au jour de l'an. Après, retour au bonnet tricoté, je ne suis pas une elfe de luxe."
+      ]
+    },
+    "samhain": {
+      "arrivee": [
+        "T'as vu mon chapeau pointu ? C'est Samhain, la fin des récoltes chez mes ancêtres irlandais. Et ma citrouille luit, c'est fait exprès.",
+        "Les nuits rallongent, alors j'ai sorti ma lanterne-citrouille. Avant, c'était un navet. J'ai fait un effort.",
+        "Chapeau pointu et citrouille : c'est Samhain. Non, je ne suis pas une sorcière. Je suis une elfe qui aime les chapeaux."
       ]
     }
   }

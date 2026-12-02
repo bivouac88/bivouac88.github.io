@@ -51,7 +51,7 @@ abonnement. Trois briques indépendantes :
   accrochés à un os (couronne et fleur au printemps ; chapeau de paille
   l'été ; parapluie l'automne ; bonnet et écharpe l'hiver). Les objets tenus en
   main ne s'affichent que pendant `Standing`. La saison suit la date
-  (`DEBUT_SAISONS` de `js/saison.js`), se force avec `?saison=hiver` dans l'adresse, ou
+  (`DEBUT_SAISONS` de `js/saison.js`), se force avec `?saison=hiver` dans l'adresse (ou `samhain`, `fin_annee` pour les jours spéciaux : `FETES` de `js/saison.js`, nature et voyage seulement, aucune fête religieuse ; Samhain du 25/10 au 1/11 = chapeau pointu et lanterne-citrouille, fin d'année du 21/12 au 1/1 = bonnet rouge), ou
   `characterSetSaison('hiver')` dans la console.
 - **Les scènes** (`js/scene-reader.js`, `js/scenes-v2.json`) : la mise en
   scène muette de l'avatar, pilotée par des déclencheurs.
