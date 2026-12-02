@@ -165,7 +165,13 @@ acceptées. Les données publiques ne sont chargées qu'une fois par page
   (nom scientifique → fichier Commons), puis on relance le workflow.
 - La liste des lacs écarte côté page les mares, lavoirs, bassins d'orage,
   stations d'épuration… (`NOMS_EXCLUS` dans `peche/meteo.html`), sauf les
-  lacs « pêche » et ceux ajoutés à la main.
+  lacs « pêche » et ceux ajoutés à la main. Depuis le 29 novembre 2026, le
+  même filtre (`NOMS_EXCLUS_LACS`) est appliqué par `8_Lacs.gs` au scan et
+  à la publication : les deux sont à garder identiques.
+- Fermetures : la colonne P de l'onglet `Poissons` (5e champ de
+  `poissons.json`) porte la règle française de chaque espèce (remplie le
+  29 novembre 2026 par `9_Fermetures.gs`, à lancer une fois). L'alerte du
+  jour de `fermetureFR()` passe devant quand elle existe.
 
 ## Pêche : score par espèce et règles par pays
 
@@ -274,5 +280,44 @@ Le code du backend n'est pas dans ce dépôt : c'est un seul projet Apps
 Script attaché au classeur `Lieux_GPS` (fichiers `0_Proprietes.gs` à
 `8_Lacs.gs`). Ses scripts publient `peche/poissons.json`,
 `peche/lacs.json` et `poi/*.json` sur le dépôt de **production**
-uniquement : dans ce dépôt de développement, ces fichiers sont des copies
+uniquement. Ce README est le même dans les deux dépôts : en production ces
+fichiers sont à jour, sur le dépôt de développement ce sont des copies
 figées.
+
+## Niamh (l'assistante, `assistant-bivouac88/`)
+
+Le détail technique (personnage, dialogue, scènes, zones, éditeur) est dans
+`assistant-bivouac88/README.md`. Ici, ce qui la relie au reste du site.
+
+**D'où viennent ses réponses** (depuis le 29 novembre 2026, l'onglet
+`public_Niamh` du classeur et son Action de mise à jour ont été retirés) :
+
+- **La route en direct** : l'API `?public=1`, la même que les pages.
+  Position = arrivée de la dernière étape **faite** (une étape de retard,
+  comme le site), totaux, prochaine étape (nom seulement).
+- **Le « du jour »** : le mot du soir (`note.commentaire`, `note.avis`) et
+  la météo de la dernière étape faite, toujours via l'API. Rien de plus à
+  saisir pour Tito.
+- **Sa bibliothèque** : `assistant-bivouac88/data/bibliotheque.json`
+  (cuisine, bivouac, vélo, voyage, histoire des villes…) et les textes
+  d'ouverture de chaque page. Une entrée marquée `ville` ne s'active que si
+  la ville figure dans une étape publiée : sinon elle dévoilerait le
+  parcours. Les rubriques du site et la politesse sont dans
+  `data/knowledge.json`, le caractère dans `js/personality.js`.
+
+Toute réplique suit `assistant-bivouac88/CHARTE-TON.md`.
+
+**Worker Cloudflare** (`bivouac88-auth.antonista04.workers.dev`). Il sert
+uniquement à la connexion GitHub de l'éditeur de scènes
+(`js/admin-loader.js` : `/login`, `/verify`). Son code n'est pas dans ce
+dépôt. Un bouton « Publier » depuis le téléphone (le Worker écrirait
+`scenes-v2.json` dans le dépôt) est prévu mais pas encore fait : pour
+l'instant l'éditeur exporte le fichier, à remplacer à la main.
+
+**Sans scène enregistrée**, Niamh accompagne seule la visite guidée de
+chaque page puis se pose en bas à droite (détails dans
+`assistant-bivouac88/README.md`, « Niamh automatique »).
+
+**Téléphone.** Sous 768 px, une scène enregistrée pour PC est jouée en
+version automatique (même animation, Niamh dans le coin en bas à droite).
+Une scène enregistrée pour mobile avec le même déclencheur passe devant.

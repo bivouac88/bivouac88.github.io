@@ -336,6 +336,21 @@
   margin-top: 6px;
 }
 
+/* ---------- Case cliquable : ouvre l'étape en grand (etape.html?n=N) ---------- */
+.etape.cliquable { cursor: pointer; }
+.etape-ouvrir {
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.etape-fleche {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 50%;
+  font: 600 13px var(--mono); line-height: 1; text-decoration: none;
+  color: var(--accent); background: var(--accent-fond); border: 1px solid var(--accent-trait);
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.etape-fleche:hover, .etape.cliquable:hover .etape-fleche { background: var(--accent); color: #1a1208; transform: translateX(2px); }
+.etape-couverture .etape-fleche { background: rgba(27,22,18,0.55); }
+
 /* ---------- Bouton "voir plus" ---------- */
 .bouton-plus {
   grid-column: 1/-1; display: flex; justify-content: center; padding: 6px 0;
@@ -444,6 +459,7 @@ function afficherJournal(etapes, tout) {
       var classe = 'etape reveal';
       if (e.fait) classe += ' fait';
       if (estProchaine) classe += ' prochaine';
+      if (e.fait) { classe += ' cliquable'; li.dataset.jour = e.jour; }
       if (estSecrete) classe += ' mystere';
       li.className = classe;
       // Petite cascade façon carnet qu'on feuillette (plafonnée pour rester vive)
@@ -475,7 +491,10 @@ function afficherJournal(etapes, tout) {
       var entete =
         '<div class="etape-entete">' +
         '<span class="jour"><span class="point"></span>Étape ' + esc(e.jour) + '</span>' +
-        '<span class="badge">' + badgeText + '</span>' +
+        (e.fait
+          ? '<span class="etape-ouvrir"><span class="badge">' + badgeText + '</span>' +
+            '<a class="etape-fleche" href="etape.html?n=' + encodeURIComponent(e.jour) + '" aria-label="Ouvrir l’étape ' + esc(e.jour) + ' en grand" title="Voir l’étape en entier">→</a></span>'
+          : '<span class="badge">' + badgeText + '</span>') +
         '</div>';
 
       var html = '';
@@ -574,6 +593,15 @@ function afficherJournal(etapes, tout) {
     }
     observerRevelations(ol);
   }
+  // ---- Case d'une étape faite cliquable : ouvre etape.html?n=N ----
+  // Les boutons, champs, liens et photos de la case gardent leur propre rôle.
+  $('journal').addEventListener('click', function (ev) {
+    if (ev.target.closest('a, button, input, textarea, label, .avis-photo, .comment-form')) return;
+    var li = ev.target.closest('.etape.cliquable');
+    if (!li || !li.dataset.jour) return;
+    if (window.getSelection && String(window.getSelection())) return; // texte en cours de sélection
+    location.href = 'etape.html?n=' + encodeURIComponent(li.dataset.jour);
+  });
   // ---- Cache local (partagé avec l'accueil et les stats) : affichage immédiat, puis mise à jour ----
   var CLE_CACHE = 'b88-cache-v1';
   var valide = B88.donneesValides;
