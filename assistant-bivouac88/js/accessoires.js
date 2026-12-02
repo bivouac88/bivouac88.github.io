@@ -441,6 +441,32 @@ export const FABRIQUES = {
     groupe.add(pointe);
     return groupe;
   },
+
+  // Diadème de soirée (Nouvel An) : arc doré sur le devant de la tête,
+  // petites pointes et une pierre claire au milieu.
+  diademe({ or = '#d9b25a', pierre = '#eef2ff' } = {}) {
+    const groupe = new THREE.Group();
+    const mOr = matiere(or, { metalness: 0.8, roughness: 0.3 });
+    const arc = Math.PI * 1.1;
+    const bandeau = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.03, 8, 40, arc), mOr);
+    bandeau.rotation.x = Math.PI / 2;
+    bandeau.rotation.z = -Math.PI / 2 - arc / 2; // arc centré sur le front (z+)
+    groupe.add(bandeau);
+    const pointes = 9;
+    for (let i = 0; i < pointes; i++) {
+      const t = i / (pointes - 1) - 0.5; // -0,5 … 0,5
+      const angle = t * arc;
+      const hauteur = 0.16 * (1 - Math.abs(t) * 1.3) + 0.05;
+      const pointe = new THREE.Mesh(new THREE.ConeGeometry(0.03, hauteur, 6), mOr);
+      pointe.position.set(Math.sin(angle) * 0.52, hauteur / 2, Math.cos(angle) * 0.52);
+      groupe.add(pointe);
+    }
+    const gemme = new THREE.Mesh(new THREE.OctahedronGeometry(0.075), matiere(pierre, { metalness: 0.2, roughness: 0.1 }));
+    gemme.position.set(0, 0.1, 0.54);
+    gemme.scale.set(0.8, 1.2, 0.5);
+    groupe.add(gemme);
+    return groupe;
+  },
 };
 
 // Où se met chaque accessoire : l'os, et la place dans le repère de l'os
@@ -449,6 +475,7 @@ export const FABRIQUES = {
 // animations : leur place est réglée sur la pose de la première, et dans
 // une autre (coucou, roue…) ils flotteraient n'importe où.
 export const EMPLACEMENTS = {
+  diademe: { os: 'mixamorigHead', position: [0, 0.6, -0.02], rotation: [-0.3, 0, 0], echelle: 1.0 },
   bonnet_fetes: { os: 'mixamorigHead', position: [0, 0.42, -0.05], rotation: [-0.25, 0, 0], echelle: 1.05 },
   bonnet: { os: 'mixamorigHead', position: [0, 0.42, -0.05], rotation: [-0.25, 0, 0], echelle: 1.05 },
   echarpe: { os: 'mixamorigNeck', position: [0, 0.05, 0.03], echelle: 1.1 },
@@ -458,7 +485,7 @@ export const EMPLACEMENTS = {
   chapeau: { os: 'mixamorigHead', position: [0, 0.55, -0.03], rotation: [0.08, 0, 0], echelle: 1.0 },
   cocktail: { os: 'mixamorigRightHand', position: [0.02, -0.05, 0.2], echelle: 1.4, pendant: ['Standing'] },
   chapeau_pointu: { os: 'mixamorigHead', position: [0, 0.55, -0.03], rotation: [-0.08, 0, 0], echelle: 1.0 },
-  lanterne: { os: 'mixamorigRightHand', position: [0, 0, 0.1], rotation: [0, 0.35, 0], pendant: ['Standing'] },
+  lanterne: { os: 'mixamorigRightHand', position: [0, 0, 0.1], rotation: [-0.35, 0.35, -0.9], echelle: 0.9, pendant: ['Standing'] }, // anse en main, citrouille penchée vers l'extérieur (loin de la robe)
   parapluie: { os: 'mixamorigRightHand', position: [0, -0.05, 0.12], rotation: [0, 0, -0.12], pendant: ['Standing'] },
 };
 
@@ -504,3 +531,328 @@ export function accrocher(type, racine, reposLocaux, reglages = {}, poseLocale =
   os.add(repere);
   return repere;
 }
+
+// --- Jupes et robes ---
+// La jupe courte de feuilles fait partie du modèle de Niamh (elle s'arrête à
+// mi-cuisse) : on ne peut pas l'allonger en repeignant la texture. Les jupes
+// et robes de saison sont donc fabriquées ici et liées au même squelette :
+// elles suivent le bassin et les cuisses à chaque animation. La jupe courte
+// est cachée (character.js, sansJupeCourte, ou sansJambes qui cache aussi les cuisses).
+// Repère : celui du maillage de Niamh (elle mesure 1,7 ; y vers le haut,
+// z vers l'avant, centre du bassin vers z = 0,055).
+
+// Une case (64 x 128) du motif d'une pièce de la jupe, dessinée en (x0, 0).
+const MOTIFS = {
+  // Grande feuille pointue, nervures.
+  feuille(ctx, x0, couleur, { nervure = '#2d5a1c' }) {
+    ctx.save();
+    ctx.translate(x0, 0);
+    ctx.beginPath();
+    ctx.moveTo(32, 0);
+    ctx.bezierCurveTo(70, 30, 64, 90, 32, 128);
+    ctx.bezierCurveTo(0, 90, -6, 30, 32, 0);
+    ctx.clip();
+    ctx.fillStyle = couleur;
+    ctx.fillRect(0, 0, 64, 128);
+    const degrade = ctx.createLinearGradient(0, 0, 0, 128);
+    degrade.addColorStop(0, 'rgba(0,0,0,0.25)');
+    degrade.addColorStop(0.35, 'rgba(0,0,0,0)');
+    degrade.addColorStop(1, 'rgba(255,255,255,0.12)');
+    ctx.fillStyle = degrade;
+    ctx.fillRect(0, 0, 64, 128);
+    ctx.strokeStyle = nervure;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(32, 2); ctx.lineTo(32, 124);
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    for (let y = 24; y < 110; y += 16) {
+      ctx.beginPath();
+      ctx.moveTo(32, y); ctx.lineTo(14, y + 12);
+      ctx.moveTo(32, y); ctx.lineTo(50, y + 12);
+      ctx.stroke();
+    }
+    ctx.restore();
+  },
+
+  // Longue pointe de givre : étroite, blanche, bout bleu glacé, éclats.
+  givre(ctx, x0, couleur, { reflet = '#a9d4ec' }) {
+    ctx.save();
+    ctx.translate(x0, 0);
+    ctx.beginPath();
+    ctx.moveTo(32, 0);
+    ctx.bezierCurveTo(64, 20, 52, 80, 32, 128);
+    ctx.bezierCurveTo(12, 80, 0, 20, 32, 0);
+    ctx.clip();
+    const degrade = ctx.createLinearGradient(0, 0, 0, 128);
+    degrade.addColorStop(0, '#9aa7b0');
+    degrade.addColorStop(0.25, couleur);
+    degrade.addColorStop(0.75, couleur);
+    degrade.addColorStop(1, reflet);
+    ctx.fillStyle = degrade;
+    ctx.fillRect(0, 0, 64, 128);
+    // Arête centrale et bords bleutés
+    ctx.strokeStyle = reflet;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(32, 4); ctx.lineTo(32, 126);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    for (let k = 0; k < 14; k++) {
+      const x = 20 + ((k * 37) % 24), y = 10 + ((k * 53) % 110);
+      ctx.fillRect(x, y, 1.5, 1.5);
+    }
+    ctx.restore();
+  },
+
+  // Bande de tissu déchiré : bas en dents irrégulières, bord orangé.
+  lambeaux(ctx, x0, couleur, { bord = '#e0701e' }) {
+    const dents = [120, 78, 126, 90, 116, 70, 124];
+    ctx.save();
+    ctx.translate(x0, 0);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(64, 0);
+    dents.forEach((y, i) => ctx.lineTo(64 - (i + 1) * (64 / (dents.length + 1)), y));
+    ctx.lineTo(0, 96);
+    ctx.closePath();
+    ctx.clip();
+    ctx.fillStyle = couleur;
+    ctx.fillRect(0, 0, 64, 128);
+    // Plis verticaux
+    for (let x = 0; x < 64; x += 8) {
+      ctx.fillStyle = `rgba(0,0,0,${0.12 + 0.1 * Math.sin(x)})`;
+      ctx.fillRect(x, 0, 3, 128);
+    }
+    // Bord du bas plus clair (lueur de la lanterne)
+    const degrade = ctx.createLinearGradient(0, 70, 0, 128);
+    degrade.addColorStop(0, 'rgba(0,0,0,0)');
+    degrade.addColorStop(1, bord);
+    ctx.fillStyle = degrade;
+    ctx.globalAlpha = 0.8;
+    ctx.fillRect(0, 70, 64, 58);
+    ctx.restore();
+  },
+
+  // Tissu de soirée : plis, paillettes, galon doré en bas.
+  voile(ctx, x0, couleur, { galon = '#d9b25a' }) {
+    ctx.save();
+    ctx.translate(x0, 0);
+    ctx.fillStyle = couleur;
+    ctx.fillRect(0, 0, 64, 128);
+    for (let x = 0; x < 64; x++) {
+      ctx.fillStyle = `rgba(255,255,255,${0.07 * (1 + Math.sin(x / 64 * Math.PI * 2))})`;
+      ctx.fillRect(x, 0, 1, 128);
+    }
+    ctx.fillStyle = galon;
+    for (let k = 0; k < 22; k++) {
+      const x = (k * 29) % 62, y = (k * 47) % 112;
+      ctx.globalAlpha = 0.5 + 0.5 * ((k * 13) % 5) / 4;
+      ctx.fillRect(x, y, 1.6, 1.6);
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillRect(0, 118, 64, 6);
+    ctx.restore();
+  },
+};
+
+// Planche des motifs : une case par couleur, côte à côte.
+function planchePieces(forme, couleurs, options) {
+  const toile = document.createElement('canvas');
+  toile.width = 64 * couleurs.length;
+  toile.height = 128;
+  const ctx = toile.getContext('2d');
+  couleurs.forEach((couleur, i) => MOTIFS[forme](ctx, i * 64, couleur, options));
+  const texture = new THREE.CanvasTexture(toile);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.flipY = false; // haut de la case = haut de la pièce (v = 0)
+  return texture;
+}
+
+// Silhouette (rayon gauche-droite rx et avant-arrière rz) à la hauteur y,
+// interpolée entre des points [y, rx, rz] donnés du haut vers le bas.
+function silhouette(points, y) {
+  if (y >= points[0][0]) return points[0].slice(1);
+  for (let i = 1; i < points.length; i++) {
+    const [ya, ...a] = points[i - 1];
+    const [yb, ...b] = points[i];
+    if (y >= yb) {
+      const t = (ya - y) / (ya - yb);
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    }
+  }
+  return points[points.length - 1].slice(1);
+}
+
+// Fabrique une jupe ou une robe et la pose sur `personnage`. Renvoie l'objet
+// (à retirer avec retirerJupe), ou null. Réglages (voir JUPES) :
+//   forme     : motif des pièces (feuille, givre, lambeaux, voile)
+//   couleurs  : une ou plusieurs couleurs, mélangées d'une pièce à l'autre
+//   profil    : silhouette [[y, rx, rz], …] du haut (taille) vers le bas
+//   rangs, parRang : rangs de pièces qui se chevauchent, pièces par rang
+//   largeur   : largeur d'une pièce (1 = bord à bord, 1,5 = chevauchement)
+//   plis      : profondeur des plis du tissu (0 = aucun)
+export function poserJupe(personnage, reglages = {}) {
+  const {
+    forme = 'feuille', couleurs = ['#4f8a32'], profil, rangs = 2, parRang = 9,
+    largeur = 1.5, plis = 0, lignes = 4, matiere: optionsMatiere = {}, ...options
+  } = reglages;
+  if (!MOTIFS[forme] || !profil) return null;
+  let corps = null;
+  personnage.traverse(objet => { if (objet.isSkinnedMesh && !corps && !objet.userData.jupe) corps = objet; });
+  if (!corps) return null;
+  const indice = nom => corps.skeleton.bones.findIndex(os => os.name === nom);
+  const iBassin = indice('mixamorigHips');
+  const iGauche = indice('mixamorigLeftUpLeg');
+  const iDroite = indice('mixamorigRightUpLeg');
+  const iTibiaG = indice('mixamorigLeftLeg');
+  const iTibiaD = indice('mixamorigRightLeg');
+  if (iBassin < 0 || iGauche < 0 || iDroite < 0 || iTibiaG < 0 || iTibiaD < 0) return null;
+
+  const haut = profil[0][0], bas = profil[profil.length - 1][0];
+  const centreZ = 0.055;
+  const hauteurRang = (haut - bas) / (rangs - (rangs > 1 ? 0.6 : 0));
+  const positions = [], uvs = [], os = [], poids = [], faces = [];
+  const colonnes = 2;
+  const n = couleurs.length;
+  for (let r = 0; r < rangs; r++) {
+    const y0 = haut - r * hauteurRang * 0.8;
+    const y1 = rangs > 1 ? Math.max(bas, y0 - hauteurRang * 1.25) : bas;
+    for (let k = 0; k < parRang; k++) {
+      // Rangs décalés d'une demi-pièce.
+      const milieu = ((k + (r % 2) * 0.5) / parRang) * Math.PI * 2;
+      const ouverture = (Math.PI * 2 / parRang) * largeur;
+      const caseMotif = (k * 7 + r * 3) % n; // couleurs mélangées
+      const premier = positions.length / 3;
+      for (let i = 0; i <= lignes; i++) {
+        const v = i / lignes;
+        const y = y0 + (y1 - y0) * v * (plis ? 1 : 0.92 + 0.12 * (((k * 53 + r * 7) % 10) / 10));
+        const [rx, rz] = silhouette(profil, y);
+        // Chaque pièce s'écarte un peu de la robe vers son bout, d'une
+        // quantité différente : des feuilles détachées, pas un bloc collé.
+        const hasard = ((k * 37 + r * 11) % 10) / 10; // 0 … 0,9, fixe
+        const decolle = plis ? 0 : (0.06 + 0.12 * hasard) * v * v;
+        const bombe = 1 + 0.03 * r + (plis ? 0 : 0.05 * Math.sin(v * Math.PI)) + decolle;
+        for (let j = 0; j <= colonnes; j++) {
+          const u = j / colonnes;
+          const angle = milieu + (u - 0.5) * ouverture;
+          // Plis du tissu : plus marqués vers le bas.
+          const pli = 1 + plis * Math.sin(angle * parRang) * Math.min(1, (haut - y) / 0.4);
+          positions.push(Math.sin(angle) * rx * bombe * pli, y, centreZ + Math.cos(angle) * rz * bombe * pli);
+          uvs.push((caseMotif + u) / n, v);
+          // Poids : en haut sur le bassin ; en descendant, partagés entre
+          // les deux cuisses selon le côté (le bas suit les jambes).
+          const descente = Math.min(1, Math.max(0, (0.8 - y) / 0.3)) * 0.9;
+          const cote = Math.sin(angle);
+          const wGauche = descente * Math.min(1, Math.max(0, 0.5 + cote * 0.9));
+          const wDroite = descente * Math.min(1, Math.max(0, 0.5 - cote * 0.9));
+          // Sous le genou, le bas suit aussi le tibia du côté le plus proche
+          // (robe longue : elle retombe sur les jambes quand elle s'assoit).
+          const genou = Math.min(1, Math.max(0, (0.55 - y) / 0.3)) * 0.7;
+          const gauche = wGauche >= wDroite;
+          const wTibia = (gauche ? wGauche : wDroite) * genou;
+          os.push(iBassin, iGauche, iDroite, gauche ? iTibiaG : iTibiaD);
+          poids.push(1 - wGauche - wDroite, gauche ? wGauche - wTibia : wGauche, gauche ? wDroite : wDroite - wTibia, wTibia);
+        }
+      }
+      for (let i = 0; i < lignes; i++) {
+        for (let j = 0; j < colonnes; j++) {
+          const a = premier + i * (colonnes + 1) + j, b = a + 1, c = a + colonnes + 1, d = c + 1;
+          faces.push(a, c, b, b, c, d);
+        }
+      }
+    }
+  }
+  const geometrie = new THREE.BufferGeometry();
+  geometrie.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometrie.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geometrie.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(os, 4));
+  geometrie.setAttribute('skinWeight', new THREE.Float32BufferAttribute(poids, 4));
+  geometrie.setIndex(faces);
+  geometrie.computeVertexNormals();
+
+  const jupe = new THREE.SkinnedMesh(geometrie, matiere(0xffffff, {
+    map: planchePieces(forme, couleurs, options), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.85,
+    ...optionsMatiere,
+  }));
+  jupe.name = 'jupe-' + forme;
+  jupe.userData.jupe = true;
+  jupe.frustumCulled = false;
+  jupe.position.copy(corps.position);
+  jupe.quaternion.copy(corps.quaternion);
+  jupe.scale.copy(corps.scale);
+  corps.parent.add(jupe);
+  jupe.bind(corps.skeleton, corps.bindMatrix);
+  return jupe;
+}
+
+export function retirerJupe(jupe) {
+  if (!jupe) return;
+  jupe.removeFromParent();
+  jupe.geometry.dispose();
+  jupe.material.map?.dispose();
+  jupe.material.dispose();
+}
+
+// Les jupes et robes des tenues (character.js, SAISONS : jupe: 'nom').
+// Taille de Niamh : sous la ceinture vers y = 0,97 ; hanches 0,8 ; genou
+// 0,45 ; mollet 0,3 ; cheville 0,1.
+const TAILLE = [0.97, 0.175, 0.125];
+const HANCHES_LARGES = [0.8, 0.245, 0.18]; // couvre aussi le haut des cuisses
+export const JUPES = {
+  // Automne : longue robe de feuilles mortes sous la jupe courte, jusqu'au mollet.
+  feuilles_automne: {
+    forme: 'feuille',
+    couleurs: ['#d9752b', '#b8501f', '#e4a33a', '#9c5a2a', '#c9662a'],
+    nervure: '#6e3415',
+    profil: [TAILLE, HANCHES_LARGES, [0.3, 0.36, 0.27]],
+    rangs: 3,
+    parRang: 11,
+  },
+  // Hiver : robe longue blanche, lisse comme la neige (dessous)…
+  voile_hiver: {
+    forme: 'voile',
+    couleurs: ['#eef3f7'],
+    galon: '#9cc6e0',
+    profil: [TAILLE, HANCHES_LARGES, [0.08, 0.3, 0.23]],
+    rangs: 1,
+    parRang: 22,
+    largeur: 1.06,
+    plis: 0.05,
+    lignes: 10,
+    matiere: { roughness: 0.5, metalness: 0.05 },
+  },
+  // … et par-dessus, une surjupe de pointes de givre jusqu'au genou.
+  givre: {
+    forme: 'givre',
+    couleurs: ['#f4f8fb', '#e8f1f7', '#ffffff'],
+    profil: [[0.97, 0.19, 0.135], [0.8, 0.265, 0.2], [0.42, 0.34, 0.27]],
+    rangs: 2,
+    parRang: 16,
+    largeur: 1.6,
+    matiere: { roughness: 0.4, metalness: 0.05 },
+  },
+  // Samhain : robe courte en lambeaux, nuit violette et lueur de citrouille.
+  lambeaux: {
+    forme: 'lambeaux',
+    couleurs: ['#4a1f57', '#2b1433', '#5d2a6b'],
+    bord: '#f08a2a',
+    profil: [TAILLE, HANCHES_LARGES, [0.55, 0.31, 0.24]],
+    rangs: 2,
+    parRang: 11,
+    largeur: 1.3,
+  },
+  // Nouvel An : robe de soirée longue, bleu nuit pailleté, galon doré.
+  soiree: {
+    forme: 'voile',
+    couleurs: ['#1b2550'],
+    galon: '#d9b25a',
+    profil: [TAILLE, HANCHES_LARGES, [0.08, 0.3, 0.23]],
+    rangs: 1,
+    parRang: 22,
+    largeur: 1.06,
+    plis: 0.05,
+    lignes: 10,
+    matiere: { roughness: 0.45, metalness: 0.15 },
+  },
+};

@@ -39,8 +39,10 @@ export const FETES = [
   // Samhain, fin des récoltes chez les Celtes (d'où vient Halloween) :
   // chapeau pointu et lanterne-citrouille.
   { fete: 'samhain', saison: 'automne', du: { mois: 10, jour: 25 }, au: { mois: 11, jour: 1 } },
-  // Du solstice d'hiver au jour de l'an : « bonnes fêtes », bonnet rouge.
-  { fete: 'fin_annee', saison: 'hiver', du: { mois: 12, jour: 21 }, au: { mois: 1, jour: 1 } },
+  // Du solstice d'hiver à la veille du réveillon : « bonnes fêtes », bonnet rouge.
+  { fete: 'fin_annee', saison: 'hiver', du: { mois: 12, jour: 21 }, au: { mois: 12, jour: 30 } },
+  // Réveillon et jour de l'an : tenue de soirée complète (robe longue, diadème).
+  { fete: 'nouvel_an', saison: 'hiver', du: { mois: 12, jour: 31 }, au: { mois: 1, jour: 1 } },
 ];
 
 const code = d => d.mois * 100 + d.jour;

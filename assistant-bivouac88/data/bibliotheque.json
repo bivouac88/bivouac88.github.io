@@ -910,6 +910,10 @@
         "samhain": [
           "Tenue de Samhain : chapeau pointu et lanterne-citrouille. Chez mes ancêtres irlandais, c'était la fête de la fin des récoltes. Moi, c'est surtout la fête du chapeau.",
           "Chapeau pointu, feuilles rousses, citrouille qui luit. Je suis effrayante, hein ? (Dis oui.)"
+        ],
+        "nouvel_an": [
+          "Tenue de soirée pour le réveillon : robe longue bleu nuit, haut assorti, col doré et un diadème. Une elfe de gala. Tito, lui, a mis sa polaire propre.",
+          "Diadème, robe longue et paillettes : c'est le passage à la nouvelle année, alors je brille. Les jours rallongent, moi je scintille."
         ]
       }
     },
@@ -974,7 +978,10 @@
         ],
         "fin_annee": [
           "Mon bonnet rouge, c'est pour les fêtes de fin d'année. Le pompon pend sur le côté, c'est fait exprès. (Il ne tient pas droit.)",
-          "Bonnet rouge jusqu'au jour de l'an, puis je remets mon bonnet tricoté. Je change de tête plus souvent que Tito."
+          "Bonnet rouge jusqu'au réveillon. Après, je passe en tenue de soirée. Je change de tête plus souvent que Tito."
+        ],
+        "nouvel_an": [
+          "Pas de bonnet ce soir : c'est le réveillon, je porte un diadème. Le bonnet revient demain. Enfin, après-demain, la soirée sera longue."
         ]
       }
     },
@@ -1084,6 +1091,9 @@
         ],
         "samhain": [
           "Une elfe verte en chapeau pointu, avec une citrouille qui luit à la main. Mystérieuse, évidemment."
+        ],
+        "nouvel_an": [
+          "Une elfe verte aux oreilles pointues, en robe de soirée bleu nuit et diadème doré. Élégante, évidemment."
         ]
       }
     },
@@ -1188,7 +1198,7 @@
       ],
       "answers_saison": {
         "hiver": [
-          "Ma robe est en feuilles, et l'hiver elles givrent. Bleu glacé, très chic. Un peu froid aux genoux, mais très chic."
+          "L'hiver, je porte une longue robe blanche, avec une surjupe de pointes de givre. Très chic. Et enfin chaud aux genoux."
         ],
         "printemps": [
           "Ma robe est en feuilles. Au printemps elles repoussent toutes neuves, vert tendre. Je suis comme neuve aussi."
@@ -1198,6 +1208,15 @@
         ],
         "automne": [
           "Ma robe est en feuilles, et l'automne elles deviennent rousses. Elles ne tombent pas, je les ai collées."
+        ],
+        "fin_annee": [
+          "L'hiver, je porte une longue robe blanche, avec une surjupe de pointes de givre. Très chic. Et enfin chaud aux genoux."
+        ],
+        "samhain": [
+          "Pour Samhain, robe courte en lambeaux violets, bord couleur citrouille. Elle est déchirée exprès. Enfin, en grande partie."
+        ],
+        "nouvel_an": [
+          "Ce soir, robe de soirée longue, bleu nuit, avec des paillettes et un galon doré. Je l'ai sortie pour le réveillon. Je danse avec, évidemment."
         ]
       }
     },
@@ -1271,6 +1290,10 @@
         "_autre": [
           "C'est gentil, mais on n'y est pas encore ! Reviens fin décembre, j'aurai même un bonnet rouge.",
           "Les fêtes ? Pas encore. Moi, je fête surtout les saisons qui changent. Et les kilomètres de Tito."
+        ],
+        "nouvel_an": [
+          "Bonne année à toi aussi ! Que la nouvelle année te roule doux. Sans crevaison, idéalement.",
+          "Merci ! Bonne année ! J'ai sorti la robe de soirée et le diadème. Tito a sorti… une deuxième frontale."
         ]
       }
     },
@@ -1372,7 +1395,8 @@
       "arrivee": [
         "T'as vu mon bonnet ? L'hiver est là, j'ai sorti le pull et l'écharpe. Tito dit que je n'ai pas froid, vu que je vis dans un téléphone. Il n'a jamais été dans une sacoche en décembre.",
         "Nouvelle tenue : bonnet, écharpe, pull en laine. Je l'ai tricoté moi-même. (Non. Mais j'aurais pu.)",
-        "C'est l'hiver, alors je me suis emmitouflée. Les feuilles de ma robe ont givré, c'est normal. (Enfin, je crois.)"
+        "C'est l'hiver, alors je me suis emmitouflée. Les feuilles de ma robe ont givré, c'est normal. (Enfin, je crois.)",
+        "L'hiver est là : longue robe blanche et surjupe de givre. Avec le bonnet et l'écharpe, je suis parée. Tito, lui, a juste deux polaires."
       ]
     },
     "printemps": {
@@ -1400,14 +1424,22 @@
       "arrivee": [
         "T'as vu mon bonnet rouge ? C'est la fin d'année, la nuit la plus longue est passée. Bonnes fêtes !",
         "Bonnet rouge, pompon blanc : je suis en tenue de fête. Les jours vont rallonger, on peut sortir les guirlandes. (Tito n'a pas de guirlande. Il a une frontale.)",
-        "Bonnes fêtes ! J'ai sorti le bonnet rouge jusqu'au jour de l'an. Après, retour au bonnet tricoté, je ne suis pas une elfe de luxe."
+        "Bonnes fêtes ! J'ai sorti le bonnet rouge jusqu'au réveillon. Après, tenue de soirée : je ne suis pas une elfe de luxe, mais une fois par an, si."
       ]
     },
     "samhain": {
       "arrivee": [
         "T'as vu mon chapeau pointu ? C'est Samhain, la fin des récoltes chez mes ancêtres irlandais. Et ma citrouille luit, c'est fait exprès.",
         "Les nuits rallongent, alors j'ai sorti ma lanterne-citrouille. Avant, c'était un navet. J'ai fait un effort.",
-        "Chapeau pointu et citrouille : c'est Samhain. Non, je ne suis pas une sorcière. Je suis une elfe qui aime les chapeaux."
+        "Chapeau pointu et citrouille : c'est Samhain. Non, je ne suis pas une sorcière. Je suis une elfe qui aime les chapeaux.",
+        "Pour Samhain, j'ai ma robe courte en lambeaux. Violette, bord citrouille. Effrayante, évidemment. (Un peu.)"
+      ]
+    },
+    "nouvel_an": {
+      "arrivee": [
+        "T'as vu ma robe de soirée ? C'est le réveillon : robe longue bleu nuit, paillettes et diadème. Bonne année !",
+        "Nouvelle année, nouvelle robe ! Bleu nuit, galon doré, diadème. Tito m'a demandé si c'était confortable pour le vélo. Non, Tito.",
+        "Ce soir je suis en tenue de gala. Les jours rallongent, l'année repart, et moi je brille. Bonne année !"
       ]
     }
   }
