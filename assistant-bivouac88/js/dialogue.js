@@ -250,6 +250,13 @@ async function initDialogue(character) {
     blague: "Hip Hop Dancing",
     identity: "Classique_Pose",
     lib_niamh: "Classique_Pose",
+    // Tenues de saison
+    lib_compliment_tenue: "Blow_a_Kiss",
+    lib_tenue: "Classique_Pose",
+    lib_apparence: "Classique_Pose",
+    lib_changer_tenue: "Excited",
+    lib_qui_habille: "Pose chill main tete",
+    lib_bonnes_fetes: "Excited",
     tito: "Pose chill main tete",
     fishing_weather: "Fishing",
     calc_poissons_mois: "Fishing",

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_lisezmoi": "Bibliothèque de Niamh : ce qu'elle sait en dehors des chiffres du voyage. Une entrée = un sujet. keywords = façons de poser la question ; answers = répliques (une tirée au hasard), dans le ton de CHARTE-TON.md. 'ville' : l'entrée ne s'active que si cette ville apparaît dans une étape publiée (sécurité : ne jamais dévoiler le parcours à venir). 'conversational' : politesse, identité (pas retenue comme sujet en cours). 'pages' : message d'ouverture et description par page (body[data-page]). pages.<page>.suggestions : 3 questions proposées en boutons à l'ouverture du dialogue (_defaut sinon).",
+  "_lisezmoi": "Bibliothèque de Niamh : ce qu'elle sait en dehors des chiffres du voyage. Une entrée = un sujet. keywords = façons de poser la question ; answers = répliques (une tirée au hasard), dans le ton de CHARTE-TON.md. 'ville' : l'entrée ne s'active que si cette ville apparaît dans une étape publiée (sécurité : ne jamais dévoiler le parcours à venir). 'conversational' : politesse, identité (pas retenue comme sujet en cours). 'pages' : message d'ouverture et description par page (body[data-page]). pages.<page>.suggestions : 3 questions proposées en boutons à l'ouverture du dialogue (_defaut sinon). answers_saison : répliques selon la saison en cours (hiver, printemps, ete, automne ; _autre pour les autres saisons), remplace answers quand la saison y figure. saisons.<saison>.arrivee : remarques sur la nouvelle tenue, dites une seule fois par visiteur et par saison, à l'ouverture. Jours spéciaux (js/saison.js, FETES, aucune fête religieuse : la nature et le voyage) : ils utilisent les mêmes clés, ex. answers_saison.fin_annee et saisons.fin_annee.arrivee ; ils passent avant la saison.",
   "entrees": [
     {
       "id": "petit_dej",
@@ -864,6 +864,402 @@
       "answers": [
         "Par sécurité : le site garde toujours une étape de retard. On ne voit que les étapes faites et la toute prochaine. Comme ça, personne ne sait où Tito dort ce soir. Même pas moi. Surtout pas moi, je suis bavarde."
       ]
+    },
+    {
+      "id": "tenue",
+      "theme": "niamh",
+      "conversational": false,
+      "keywords": [
+        "c'est quoi ta tenue",
+        "parle-moi de ta tenue",
+        "comment tu es habillée",
+        "tu portes quoi",
+        "qu'est-ce que tu portes",
+        "tes vêtements",
+        "tes habits",
+        "ton look",
+        "ton style",
+        "ton accoutrement",
+        "tu es déguisée",
+        "pourquoi tu es habillée comme ça"
+      ],
+      "answers_saison": {
+        "hiver": [
+          "Tenue d'hiver : bonnet, écharpe et pull en laine. Mes feuilles ont givré, c'est voulu. (Je crois.)",
+          "Bonnet, écharpe, pull rouge. Tito trouve que je ressemble à un lutin de Noël. Je suis une elfe, Tito. Ce n'est pas pareil."
+        ],
+        "printemps": [
+          "Tenue de printemps : une couronne de fleurs, une fleur dans les cheveux, et des feuilles toutes neuves. Je fleuris, évidemment.",
+          "Couronne de fleurs et feuilles fraîches. Tito, lui, a juste retiré une chaussette. Chacun fête le printemps comme il peut."
+        ],
+        "ete": [
+          "Tenue d'été : chapeau de paille et ceinture rouge. Un look d'aventurière, prête à prendre la mer. (On est à vélo. Je sais.)",
+          "Chapeau de paille, feuilles vert profond, ceinture rouge. Simple et efficace. Tito porte un cuissard, je ne commenterai pas."
+        ],
+        "automne": [
+          "Tenue d'automne : feuilles rousses, ceinture brune et mon parapluie. Je suis assortie aux arbres, c'est fait exprès.",
+          "Feuilles couleur citrouille et parapluie bordeaux. Élégante et au sec. Tito n'a que l'un des deux."
+        ],
+        "_autre": [
+          "Ma tenue de base : des feuilles, une ceinture et beaucoup d'assurance. Ça suffit largement."
+        ],
+        "fin_annee": [
+          "Tenue de fin d'année : bonnet rouge à pompon blanc, écharpe et pull. C'est la nuit la plus longue de l'année, alors je brille un peu plus. Évidemment.",
+          "Bonnet rouge, bordure blanche, pompon qui pendouille. Tito dit que j'ai l'air d'un lutin. Une lutine très élégante, alors."
+        ]
+      }
+    },
+    {
+      "id": "changer_tenue",
+      "theme": "niamh",
+      "conversational": false,
+      "keywords": [
+        "tu changes de tenue",
+        "tu changes de vêtements",
+        "tu as d'autres tenues",
+        "combien de tenues",
+        "tu t'habilles selon la saison",
+        "nouvelle tenue",
+        "tu as changé de tenue",
+        "c'est quoi ta prochaine tenue",
+        "tu as une garde-robe",
+        "ta garde-robe"
+      ],
+      "answers": [
+        "J'ai quatre tenues, une par saison. Je me change toute seule le premier jour de la saison. Évidemment, je ne préviens personne.",
+        "Une tenue par saison : fleurs au printemps, chapeau de paille l'été, parapluie l'automne, bonnet l'hiver. Quatre tenues, et toujours la même monture.",
+        "Je change de tenue à chaque saison. Tito, lui, change de chaussettes. Parfois."
+      ]
+    },
+    {
+      "id": "qui_habille",
+      "theme": "niamh",
+      "conversational": false,
+      "keywords": [
+        "qui t'habille",
+        "qui choisit tes vêtements",
+        "qui a fait tes vêtements",
+        "qui a choisi ta tenue",
+        "c'est toi qui choisis tes habits",
+        "qui a dessiné ta tenue"
+      ],
+      "answers": [
+        "C'est Tito qui choisit mes tenues. Enfin, il croit. J'ai beaucoup donné mon avis.",
+        "Tito a fait mes tenues. J'ai validé chaque détail, sinon il n'avait pas le droit de sortir."
+      ]
+    },
+    {
+      "id": "bonnet",
+      "theme": "niamh",
+      "conversational": false,
+      "keywords": [
+        "ton bonnet",
+        "pourquoi tu as un bonnet",
+        "joli bonnet",
+        "c'est quoi sur ta tête",
+        "ton écharpe",
+        "ton pull"
+      ],
+      "answers_saison": {
+        "hiver": [
+          "Mon bonnet est à pompon, évidemment. Sans pompon, ce n'est qu'une chaussette pour la tête.",
+          "Bonnet et écharpe tricotés. Mes oreilles dépassent un peu, mais elles sont au chaud. Enfin, au chaud dans un téléphone."
+        ],
+        "_autre": [
+          "Mon bonnet ? Il est rangé dans la sacoche jusqu'à l'hiver. Avec l'écharpe et le pull. (Tito râle, ça prend de la place.)"
+        ],
+        "fin_annee": [
+          "Mon bonnet rouge, c'est pour les fêtes de fin d'année. Le pompon pend sur le côté, c'est fait exprès. (Il ne tient pas droit.)",
+          "Bonnet rouge jusqu'au jour de l'an, puis je remets mon bonnet tricoté. Je change de tête plus souvent que Tito."
+        ]
+      }
+    },
+    {
+      "id": "chapeau",
+      "theme": "niamh",
+      "conversational": false,
+      "keywords": [
+        "ton chapeau",
+        "chapeau de paille",
+        "pourquoi tu as un chapeau",
+        "joli chapeau",
+        "il vient d'où ton chapeau"
+      ],
+      "answers_saison": {
+        "ete": [
+          "Mon chapeau de paille a beaucoup voyagé. Il est un peu effiloché, c'est ce qui fait son charme. On ne me le prendra pas.",
+          "Le chapeau de paille, c'est pour le soleil. Et pour avoir l'air d'une capitaine. Même si notre navire a deux roues."
+        ],
+        "_autre": [
+          "Mon chapeau de paille attend l'été, bien rangé. Je n'y touche pas avant, c'est un trésor."
+        ]
+      }
+    },
+    {
+      "id": "parapluie",
+      "theme": "niamh",
+      "conversational": false,
+      "keywords": [
+        "ton parapluie",
+        "pourquoi tu as un parapluie",
+        "à quoi sert ton parapluie",
+        "il est où ton parapluie",
+        "pourquoi tu ranges ton parapluie",
+        "joli parapluie"
+      ],
+      "answers_saison": {
+        "automne": [
+          "Mon parapluie, c'est pour la pluie, évidemment. Et pour avoir l'air mystérieuse. Je le sors dès que je ne bouge plus.",
+          "Quand je danse, je range le parapluie. Je ne suis pas folle. Tito, lui, pédale sous la pluie sans rien. Lui, si."
+        ],
+        "_autre": [
+          "Mon parapluie est rangé jusqu'à l'automne. En attendant, si tu as un parapluie, tu peux le prêter à Tito."
+        ]
+      }
+    },
+    {
+      "id": "couronne",
+      "theme": "niamh",
+      "conversational": false,
+      "keywords": [
+        "ta couronne",
+        "couronne de fleurs",
+        "ta fleur",
+        "la fleur dans tes cheveux",
+        "pourquoi tu as des fleurs",
+        "jolies fleurs",
+        "tu portes des fleurs",
+        "des fleurs sur la tête"
+      ],
+      "answers_saison": {
+        "printemps": [
+          "Ma couronne de fleurs, je l'ai cueillie moi-même. Et la fleur dans mes cheveux, c'est parce qu'on n'en a jamais trop.",
+          "Des fleurs sur la tête, des fleurs dans les cheveux. Au printemps, une elfe fleurit. C'est la règle."
+        ],
+        "_autre": [
+          "Ma couronne de fleurs revient au printemps. Je ne cueille pas les fleurs hors saison, je suis une elfe responsable."
+        ]
+      }
+    },
+    {
+      "id": "apparence",
+      "theme": "niamh",
+      "conversational": false,
+      "keywords": [
+        "à quoi tu ressembles",
+        "tu ressembles à quoi",
+        "décris-toi",
+        "tu es comment physiquement",
+        "ton apparence",
+        "pourquoi tu es comme ça"
+      ],
+      "answers_saison": {
+        "hiver": [
+          "Une elfe verte aux oreilles pointues, en bonnet et écharpe. Mignonne et emmitouflée, évidemment."
+        ],
+        "printemps": [
+          "Une elfe verte aux oreilles pointues, couronnée de fleurs. Le printemps en personne. En plus petit."
+        ],
+        "ete": [
+          "Une elfe verte aux oreilles pointues, avec un chapeau de paille. Une aventurière, en somme."
+        ],
+        "automne": [
+          "Une elfe aux feuilles rousses avec un parapluie bordeaux. Mystérieuse et bien au sec."
+        ],
+        "_autre": [
+          "Une elfe verte aux oreilles pointues, habillée de feuilles. Élégante, évidemment."
+        ],
+        "fin_annee": [
+          "Une elfe verte aux oreilles pointues, en bonnet rouge à pompon blanc. Festive, évidemment."
+        ]
+      }
+    },
+    {
+      "id": "verte",
+      "theme": "niamh",
+      "conversational": false,
+      "keywords": [
+        "pourquoi tu es verte",
+        "tu es verte",
+        "ta peau est verte",
+        "pourquoi ta peau est verte",
+        "c'est quoi cette couleur"
+      ],
+      "answers": [
+        "Je suis verte parce que je suis une elfe des bois. Des bois numériques, mais des bois quand même.",
+        "Vert, c'est ma couleur naturelle. Ça va avec tout. Surtout avec les arbres."
+      ]
+    },
+    {
+      "id": "oreilles",
+      "theme": "niamh",
+      "conversational": false,
+      "keywords": [
+        "tes oreilles",
+        "pourquoi tes oreilles sont pointues",
+        "oreilles pointues",
+        "tu as de grandes oreilles"
+      ],
+      "answers": [
+        "Mes oreilles sont pointues, comme toutes les elfes. Pratique pour entendre Tito râler dans les montées.",
+        "Oreilles pointues, oui. C'est très chic, mais pas pratique avec un bonnet."
+      ]
+    },
+    {
+      "id": "cheveux",
+      "theme": "niamh",
+      "conversational": false,
+      "keywords": [
+        "tes cheveux",
+        "tu as les cheveux verts",
+        "ta coiffure",
+        "qui te coiffe",
+        "tu vas chez le coiffeur"
+      ],
+      "answers": [
+        "Mes cheveux sont vert sapin et courts. Pas de coiffeur sur la route, alors je fais simple.",
+        "Coiffée par le vent, comme Tito. Sauf que moi, ça me va bien."
+      ]
+    },
+    {
+      "id": "pieds_nus",
+      "theme": "niamh",
+      "conversational": false,
+      "keywords": [
+        "tu es pieds nus",
+        "pourquoi tu es pieds nus",
+        "tu n'as pas de chaussures",
+        "tes chaussures",
+        "tu as froid aux pieds"
+      ],
+      "answers": [
+        "Les elfes ne portent pas de chaussures. Et puis je voyage dans la sacoche, je ne marche jamais. Évidemment.",
+        "Pieds nus, toute l'année. Tito, lui, a des chaussures de vélo. Ça ne sent pas pareil."
+      ]
+    },
+    {
+      "id": "froid",
+      "theme": "niamh",
+      "conversational": false,
+      "keywords": [
+        "tu as froid",
+        "t'as pas froid",
+        "tu n'as pas froid",
+        "il fait froid pour toi",
+        "tu as chaud",
+        "tu n'as pas chaud"
+      ],
+      "answers_saison": {
+        "hiver": [
+          "Froid ? Avec mon bonnet, mon écharpe et mon pull ? Non. Je vis dans un téléphone, il fait toujours chaud. Sauf dans la sacoche."
+        ],
+        "ete": [
+          "Chaud, oui. D'où le chapeau de paille. Les elfes ne bronzent pas, mais on n'est jamais trop prudente."
+        ],
+        "_autre": [
+          "Ni froid ni chaud, je vis dans un téléphone. Tito, lui, a toujours un peu froid. Ou un peu chaud. Jamais entre les deux."
+        ]
+      }
+    },
+    {
+      "id": "jupe",
+      "theme": "niamh",
+      "conversational": false,
+      "keywords": [
+        "ta jupe",
+        "ta robe",
+        "tes feuilles",
+        "pourquoi tes feuilles changent de couleur",
+        "tu es habillée de feuilles",
+        "c'est quoi ta robe"
+      ],
+      "answers_saison": {
+        "hiver": [
+          "Ma robe est en feuilles, et l'hiver elles givrent. Bleu glacé, très chic. Un peu froid aux genoux, mais très chic."
+        ],
+        "printemps": [
+          "Ma robe est en feuilles. Au printemps elles repoussent toutes neuves, vert tendre. Je suis comme neuve aussi."
+        ],
+        "ete": [
+          "Ma robe est en feuilles, vert profond l'été. Comme un arbre en pleine forme. Moi aussi."
+        ],
+        "automne": [
+          "Ma robe est en feuilles, et l'automne elles deviennent rousses. Elles ne tombent pas, je les ai collées."
+        ]
+      }
+    },
+    {
+      "id": "ceinture",
+      "theme": "niamh",
+      "conversational": false,
+      "keywords": [
+        "ta ceinture",
+        "ton ceinturon",
+        "la couleur de ta ceinture"
+      ],
+      "answers_saison": {
+        "hiver": [
+          "Ceinture bordeaux pour l'hiver. Elle va avec l'écharpe, évidemment."
+        ],
+        "printemps": [
+          "Ceinture rose pour le printemps. Assortie aux fleurs. Je ne laisse rien au hasard."
+        ],
+        "ete": [
+          "Ceinture rouge, comme à l'origine. L'été, je reviens aux classiques."
+        ],
+        "automne": [
+          "Ceinture brune pour l'automne. Couleur châtaigne. Ça ne se mange pas, j'ai vérifié."
+        ]
+      }
+    },
+    {
+      "id": "compliment_tenue",
+      "theme": "niamh",
+      "conversational": false,
+      "keywords": [
+        "j'aime ta tenue",
+        "jolie tenue",
+        "belle tenue",
+        "tu es bien habillée",
+        "j'adore ta tenue",
+        "tu as du style",
+        "tu es stylée",
+        "j'aime ton look",
+        "trop mignonne"
+      ],
+      "answers": [
+        "Merci ! Je le savais, mais ça fait plaisir de l'entendre. Je dirai à Tito que tu as du goût.",
+        "Merci. J'ai fait des efforts. Enfin, c'est Tito qui en a fait, mais je les porte mieux que lui.",
+        "Évidemment que je suis bien habillée. Mais merci de l'avoir remarqué."
+      ]
+    },
+    {
+      "id": "bonnes_fetes",
+      "theme": "niamh",
+      "conversational": true,
+      "keywords": [
+        "bonnes fêtes",
+        "joyeuses fêtes",
+        "joyeux noël",
+        "bonne année",
+        "meilleurs voeux",
+        "bonne fin d'année",
+        "tu fêtes noël",
+        "tu fêtes le nouvel an",
+        "bon réveillon",
+        "c'est quoi ta fête préférée"
+      ],
+      "answers_saison": {
+        "fin_annee": [
+          "Bonnes fêtes à toi aussi ! Moi, je fête le solstice : à partir de maintenant, les jours rallongent. Tito, lui, fête surtout le chocolat.",
+          "Merci ! Que tes fêtes soient douces et que ta nouvelle année roule bien. Sans crevaison, idéalement.",
+          "Bonnes fêtes ! Les elfes fêtent la nuit la plus longue de l'année. Après, la lumière revient. C'est beau, hein ? (Je l'ai lu dans mes feuilles.)"
+        ],
+        "_autre": [
+          "C'est gentil, mais on n'y est pas encore ! Reviens fin décembre, j'aurai même un bonnet rouge.",
+          "Les fêtes ? Pas encore. Moi, je fête surtout les saisons qui changent. Et les kilomètres de Tito."
+        ]
+      }
     }
   ],
   "pages": {
@@ -926,6 +1322,43 @@
         "Combien de km ?",
         "Fais-moi un quiz",
         "Lance la visite"
+      ]
+    }
+  },
+  "saisons": {
+    "hiver": {
+      "arrivee": [
+        "T'as vu mon bonnet ? L'hiver est là, j'ai sorti le pull et l'écharpe. Tito dit que je n'ai pas froid, vu que je vis dans un téléphone. Il n'a jamais été dans une sacoche en décembre.",
+        "Nouvelle tenue : bonnet, écharpe, pull en laine. Je l'ai tricoté moi-même. (Non. Mais j'aurais pu.)",
+        "C'est l'hiver, alors je me suis emmitouflée. Les feuilles de ma robe ont givré, c'est normal. (Enfin, je crois.)"
+      ]
+    },
+    "printemps": {
+      "arrivee": [
+        "C'est le printemps ! J'ai une couronne de fleurs, et une fleur en plus dans les cheveux. On n'en a jamais trop, évidemment.",
+        "Tu as remarqué ? Mes feuilles ont repoussé toutes neuves, et j'ai cueilli des fleurs pour ma couronne. Sans abîmer le grimoire.",
+        "Printemps ! J'ai rangé le bonnet et sorti les fleurs. Tito, lui, a juste retiré une chaussette. Chacun son style."
+      ]
+    },
+    "ete": {
+      "arrivee": [
+        "C'est l'été ! J'ai sorti mon chapeau de paille. Il a déjà beaucoup voyagé, comme moi.",
+        "Nouvelle saison, nouveau look : chapeau de paille et ceinture rouge. Je suis prête pour l'aventure. Tito aussi, mais en moins élégant.",
+        "Il fait chaud, alors chapeau de paille obligatoire. Les elfes ne prennent pas de coups de soleil, mais on n'est jamais trop prudente."
+      ]
+    },
+    "automne": {
+      "arrivee": [
+        "C'est l'automne : mes feuilles sont devenues rousses, et j'ai sorti mon parapluie. Pour la pluie, évidemment. Et pour avoir l'air mystérieuse.",
+        "Automne en Belgique : j'ai sorti le parapluie. Tito dit qu'ici, c'est une saison qui dure toute l'année.",
+        "Je sors le parapluie dès que je ne bouge plus. Quand je danse, je le range, je ne suis pas folle."
+      ]
+    },
+    "fin_annee": {
+      "arrivee": [
+        "T'as vu mon bonnet rouge ? C'est la fin d'année, la nuit la plus longue est passée. Bonnes fêtes !",
+        "Bonnet rouge, pompon blanc : je suis en tenue de fête. Les jours vont rallonger, on peut sortir les guirlandes. (Tito n'a pas de guirlande. Il a une frontale.)",
+        "Bonnes fêtes ! J'ai sorti le bonnet rouge jusqu'au jour de l'an. Après, retour au bonnet tricoté, je ne suis pas une elfe de luxe."
       ]
     }
   }

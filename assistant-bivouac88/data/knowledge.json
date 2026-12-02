@@ -2,7 +2,7 @@
   "assistant": {
     "name": "Niamh",
     "fallback": [
-      "Ça, ce n'était pas dans mes parchemins. Ce n'est pas ma faute, évidemment. Essaie plutôt les kilomètres, la prochaine étape ou la pêche.",
+      "Ça, ce n'était pas dans mes feuilles. Ce n'est pas ma faute, évidemment. Essaie plutôt les kilomètres, la prochaine étape ou la pêche.",
       "Alors là… non. Aucune idée. Mais je sais où on en est du voyage, ce qu'on mange sous la tente, et où pêcher. Ça t'intéresse ?",
       "Je préfère avouer que je ne sais pas plutôt que d'inventer. (Bon, j'ai hésité.) Demande-moi le parcours, les stats ou la visite guidée."
     ],

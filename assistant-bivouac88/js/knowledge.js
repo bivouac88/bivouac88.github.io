@@ -1,3 +1,4 @@
+import { saisonDemandee, feteDemandee } from "./saison.js";
 export async function loadKnowledge() {
   const knowledgeUrl = new URL("../data/knowledge.json", import.meta.url);
   const bibliothequeUrl = new URL("../data/bibliotheque.json", import.meta.url);
@@ -67,6 +68,11 @@ export async function loadKnowledge() {
   // Messages d'ouverture et descriptions de page (engine.js).
   knowledge.pages = bibliotheque.pages || {};
 
+  // Ce qu'elle dit d'elle-même quand sa tenue change (engine.js).
+  knowledge.saisons = bibliotheque.saisons || {};
+  knowledge.saison = saisonDemandee();
+  knowledge.fete = feteDemandee(); // jour spécial (fin_annee…) ou null
+
   // Poissons de saison (même fichier que la page Météo et pêche).
   let poissons = null;
   try {
@@ -127,7 +133,7 @@ function reponsePosition(trip) {
   const derniere = derniereEtapeFaite(etapes);
 
   if (derniere?.arrivee) {
-    return `D'après mes parchemins, la dernière étape publiée arrive à ${derniere.arrivee}. ` +
+    return `D'après le grimoire, la dernière étape publiée arrive à ${derniere.arrivee}. ` +
       "Mais le site garde toujours une étape de retard, par sécurité : où on dort vraiment ce soir, c'est un secret. Même pour moi.";
   }
 
@@ -135,7 +141,7 @@ function reponsePosition(trip) {
     return "Pour l'instant, aucune étape n'est publiée : officiellement, on n'est nulle part. C'est très reposant.";
   }
 
-  return "Je n'arrive pas à joindre mes parchemins pour l'instant. Réessaie dans un moment ?";
+  return "Je n'arrive pas à ouvrir le grimoire pour l'instant. Réessaie dans un moment ?";
 }
 
 function reponseChiffres(key, trip) {
@@ -322,17 +328,30 @@ function villesPubliees(trip) {
   return villes;
 }
 
-export function buildLibraryIntents(bibliotheque = {}, trip = {}) {
+// Une entrée peut avoir des réponses selon la saison (answers_saison :
+// printemps, ete, automne, hiver, et _autre pour les saisons non citées),
+// pour les questions sur la tenue de Niamh. Un jour spécial (fin_annee…)
+// passe avant la saison quand l'entrée prévoit une réponse pour lui.
+function reponsesDe(entree, saison, fete) {
+  const parSaison = entree.answers_saison;
+  if (parSaison && typeof parSaison === "object") {
+    const liste = (fete && parSaison[fete]) || parSaison[saison] || parSaison._autre;
+    if (Array.isArray(liste) && liste.length) return liste;
+  }
+  return Array.isArray(entree.answers) ? entree.answers : [];
+}
+
+export function buildLibraryIntents(bibliotheque = {}, trip = {}, saison = saisonDemandee(), fete = feteDemandee()) {
   const publiees = villesPubliees(trip);
 
   return (bibliotheque.entrees || [])
-    .filter(e => e && e.id && Array.isArray(e.keywords) && Array.isArray(e.answers) && e.answers.length)
+    .filter(e => e && e.id && Array.isArray(e.keywords) && reponsesDe(e, saison, fete).length)
     .filter(e => !e.ville || publiees.has(sansAccents(e.ville)))
     .map(e => ({
       id: `lib_${e.id}`,
       label: e.theme ? `${e.theme} : ${e.id.replace(/_/g, " ")}` : e.id.replace(/_/g, " "),
       keywords: e.keywords,
-      answers: e.answers,
+      answers: reponsesDe(e, saison, fete),
       source: "sheet",
       conversational: e.conversational === true
     }));
@@ -367,7 +386,7 @@ export function buildDailyIntents(trip = {}) {
     keywords: ["humeur", "il est de bonne humeur", "comment va tito", "tito va bien", "le moral", "il est fatigue", "comment il va"],
     answers: [avis
       ? `Son avis sur la dernière étape publiée : « ${avis} » Moi, je trouve qu'il se plaint beaucoup pour quelqu'un qui a choisi de faire ça.`
-      : "Tito va bien, d'après mes parchemins. Enfin, il n'a rien écrit de contraire. Pour l'instant."],
+      : "Tito va bien, d'après le grimoire. Enfin, il n'a rien écrit de contraire. Pour l'instant."],
     source: "sheet",
     conversational: false
   });

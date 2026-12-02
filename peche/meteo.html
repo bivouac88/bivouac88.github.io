@@ -653,7 +653,7 @@ function $(id) { return document.getElementById(id); }
   }
   // Espèces à part, quel que soit le pays
   var ALERTES = {
-    'anguille-europeenne': 'Anguille : espèce en danger critique. Pêche très encadrée, souvent interdite : remise à l’eau conseillée.',
+    'anguille-europeenne': 'Anguille : espèce en danger critique. Pêche de loisir interdite en France (moratoire de novembre 2026), très encadrée ailleurs : remise à l’eau immédiate.',
     'saumon-atlantique': 'Saumon : réglementation spécifique (migrateur), souvent sur déclaration et avec quotas.',
     'truite-de-mer': 'Truite de mer : réglementation spécifique (migrateur).'
   };
@@ -1374,7 +1374,8 @@ function $(id) { return document.getElementById(id); }
 
   // Plans d'eau sans intérêt pour pêcher (mares, lavoirs, bassins d'orage,
   // stations d'épuration…). Un lac « pêche » ou ajouté à la main n'est
-  // jamais retiré. Le même filtre est à reporter un jour dans 8_Lacs.gs.
+  // jamais retiré. Même filtre que NOMS_EXCLUS_LACS dans 8_Lacs.gs (Apps Script) :
+  // si tu changes l'un, change l'autre. Celui-ci reste pour les anciennes copies de lacs.json.
   var NOMS_EXCLUS = /r[ée]tention|orage|incendie|lagunage|[ée]puration|d[ée]cantation|abreuvoir|^puits|piscine|^(la |les )?mares?\b|^bassin (d'orage|de r|ep\b|rp\b)|^zone ?\d|^bassin ?\d|^lavoir|^citerne|eaux? us[ée]es|^STEP\b/i;
   function aGarder(r) { return r[2] === 'peche' || r[5] === 'manuel' || !NOMS_EXCLUS.test(r[1] || ''); }
   function chargerLacs() {
@@ -1643,7 +1644,7 @@ var SOUS_GROUPES = {
     }).sort(function (a, b) { return rang(a) - rang(b) || a[0].localeCompare(b[0], 'fr'); });
   }
   var P = window.B88Peche || null;
-  // Fermeture : règle nationale connue (France) ou rappel ; le champ du classeur dit encore « À vérifier ».
+  // Fermeture : alerte du jour (France) sinon le texte du classeur (colonne P de l'onglet Poissons).
   function fermeTexte(r) {
     var f = P && P.fermeture(slug(r[0]));
     if (f) return f.texte;

@@ -1,0 +1,382 @@
+[
+  {
+    "nom": "Angry",
+    "fichier": "Angry.glb",
+    "duree": 19.2
+  },
+  {
+    "nom": "Assi jambes croise",
+    "fichier": "Assi-jambes-croise.glb",
+    "duree": 0.067
+  },
+  {
+    "nom": "Assi jambes croise gauche",
+    "fichier": "Assi-jambes-croise-gauche.glb",
+    "duree": 0.067
+  },
+  {
+    "nom": "Blow_a_Kiss",
+    "fichier": "Blow-a-Kiss.glb",
+    "duree": 4.6
+  },
+  {
+    "nom": "Clapping",
+    "fichier": "Clapping.glb",
+    "duree": 11.8
+  },
+  {
+    "nom": "Classic dance pose",
+    "fichier": "Classic-dance-pose.glb",
+    "duree": 0.067
+  },
+  {
+    "nom": "Classique_Pose",
+    "fichier": "Classique-Pose.glb",
+    "duree": 0.067
+  },
+  {
+    "nom": "Climbing A Rope",
+    "fichier": "Climbing-A-Rope.glb",
+    "duree": 4.833
+  },
+  {
+    "nom": "Cycle_Crunch",
+    "fichier": "Cycle-Crunch.glb",
+    "duree": 9.933
+  },
+  {
+    "nom": "Debout jambes croise",
+    "fichier": "Debout-jambes-croise.glb",
+    "duree": 0.067
+  },
+  {
+    "nom": "Debout mains dos",
+    "fichier": "Debout-mains-dos.glb",
+    "duree": 0.067
+  },
+  {
+    "nom": "Debout mains dos shy",
+    "fichier": "Debout-mains-dos-shy.glb",
+    "duree": 0.067
+  },
+  {
+    "nom": "Excited",
+    "fichier": "Excited.glb",
+    "duree": 6.6
+  },
+  {
+    "nom": "Fall_to_Roll",
+    "fichier": "Fall-to-Roll.glb",
+    "duree": 2.167
+  },
+  {
+    "nom": "Falling Flat Impac",
+    "fichier": "Falling-Flat-Impac.glb",
+    "duree": 3.133
+  },
+  {
+    "nom": "Fast_Run",
+    "fichier": "Fast-Run.glb",
+    "duree": 0.567
+  },
+  {
+    "nom": "Female Action Pose",
+    "fichier": "Female-Action-Pose.glb",
+    "duree": 0.067
+  },
+  {
+    "nom": "Fishing",
+    "fichier": "Fishing.glb",
+    "duree": 8.8
+  },
+  {
+    "nom": "Flying Bicycle Kick",
+    "fichier": "Flying-Bicycle-Kick.glb",
+    "duree": 2.7
+  },
+  {
+    "nom": "Getting Up",
+    "fichier": "Getting-Up.glb",
+    "duree": 15.2
+  },
+  {
+    "nom": "Happy",
+    "fichier": "Happy.glb",
+    "duree": 2.967
+  },
+  {
+    "nom": "Happy.001",
+    "fichier": "Happy-001.glb",
+    "duree": 20.033
+  },
+  {
+    "nom": "Hip Hop Dancing",
+    "fichier": "Hip-Hop-Dancing.glb",
+    "duree": 14.167
+  },
+  {
+    "nom": "Hit To Side Of Body",
+    "fichier": "Hit-To-Side-Of-Body.glb",
+    "duree": 5.6
+  },
+  {
+    "nom": "Hockey Pockey",
+    "fichier": "Hockey-Pockey.glb",
+    "duree": 23.367
+  },
+  {
+    "nom": "Jog In Circle",
+    "fichier": "Jog-In-Circle.glb",
+    "duree": 5.967
+  },
+  {
+    "nom": "Jump",
+    "fichier": "Jump.glb",
+    "duree": 2.633
+  },
+  {
+    "nom": "Jump.001",
+    "fichier": "Jump-001.glb",
+    "duree": 2.633
+  },
+  {
+    "nom": "Laying_Position",
+    "fichier": "Laying-Position.glb",
+    "duree": 0.067
+  },
+  {
+    "nom": "Loser.",
+    "fichier": "Loser.glb",
+    "duree": 6.533
+  },
+  {
+    "nom": "Male Laying Pose",
+    "fichier": "Male-Laying-Pose.glb",
+    "duree": 0.067
+  },
+  {
+    "nom": "Ninja Idle",
+    "fichier": "Ninja-Idle.glb",
+    "duree": 18.367
+  },
+  {
+    "nom": "Pointe_Doigt_Gauche",
+    "fichier": "Pointe-Doigt-Gauche.glb",
+    "duree": 3.933
+  },
+  {
+    "nom": "Pose assi regarde droite",
+    "fichier": "Pose-assi-regarde-droite.glb",
+    "duree": 0.067
+  },
+  {
+    "nom": "Pose chill main tete",
+    "fichier": "Pose-chill-main-tete.glb",
+    "duree": 0.067
+  },
+  {
+    "nom": "Pose cool",
+    "fichier": "Pose-cool.glb",
+    "duree": 0.067
+  },
+  {
+    "nom": "Pose couche vers gauche",
+    "fichier": "Pose-couche-vers-gauche.glb",
+    "duree": 0.067
+  },
+  {
+    "nom": "Reaching Out",
+    "fichier": "Reaching-Out.glb",
+    "duree": 8.033
+  },
+  {
+    "nom": "Robot_Hip_Hop",
+    "fichier": "Robot-Hip-Hop.glb",
+    "duree": 15.467
+  },
+  {
+    "nom": "Run to dive",
+    "fichier": "Run-to-dive.glb",
+    "duree": 2.4
+  },
+  {
+    "nom": "Run_Lock_Back",
+    "fichier": "Run-Lock-Back.glb",
+    "duree": 2.267
+  },
+  {
+    "nom": "Running",
+    "fichier": "Running.glb",
+    "duree": 0.733
+  },
+  {
+    "nom": "Shuffling",
+    "fichier": "Shuffling.glb",
+    "duree": 15.033
+  },
+  {
+    "nom": "Sitting move legth",
+    "fichier": "Sitting-move-legth.glb",
+    "duree": 4.2
+  },
+  {
+    "nom": "Sitting_Pose",
+    "fichier": "Sitting-Pose.glb",
+    "duree": 0.067
+  },
+  {
+    "nom": "Sleeping",
+    "fichier": "Sleeping.glb",
+    "duree": 17.633
+  },
+  {
+    "nom": "Standing",
+    "fichier": "Standing.glb",
+    "duree": 14.367
+  },
+  {
+    "nom": "Standing_Pied_Droit",
+    "fichier": "Standing-Pied-Droit.glb",
+    "duree": 0.067
+  },
+  {
+    "nom": "Styling_Flip",
+    "fichier": "Styling-Flip.glb",
+    "duree": 2.167
+  },
+  {
+    "nom": "Swimming",
+    "fichier": "Swimming.glb",
+    "duree": 4.567
+  },
+  {
+    "nom": "Terrified",
+    "fichier": "Terrified.glb",
+    "duree": 40.033
+  },
+  {
+    "nom": "Thankfull",
+    "fichier": "Thankfull.glb",
+    "duree": 6.033
+  },
+  {
+    "nom": "Turn to running",
+    "fichier": "Turn-to-running.glb",
+    "duree": 3.4
+  },
+  {
+    "nom": "Wall_Crash",
+    "fichier": "Wall-Crash.glb",
+    "duree": 2.5
+  },
+  {
+    "nom": "Bartending",
+    "fichier": "Bartending.glb",
+    "duree": 13.567
+  },
+  {
+    "nom": "Breakdance Ending 1",
+    "fichier": "Breakdance-Ending-1.glb",
+    "duree": 6.5
+  },
+  {
+    "nom": "Breakdance Freeze Var 3",
+    "fichier": "Breakdance-Freeze-Var-3.glb",
+    "duree": 6.167
+  },
+  {
+    "nom": "Breakdance Ready",
+    "fichier": "Breakdance-Ready.glb",
+    "duree": 2.1
+  },
+  {
+    "nom": "Climbing To Top",
+    "fichier": "Climbing-To-Top.glb",
+    "duree": 4
+  },
+  {
+    "nom": "Cross Jumps",
+    "fichier": "Cross-Jumps.glb",
+    "duree": 2.033
+  },
+  {
+    "nom": "Dancing",
+    "fichier": "Dancing.glb",
+    "duree": 8.1
+  },
+  {
+    "nom": "Dig And Plant Seeds",
+    "fichier": "Dig-And-Plant-Seeds.glb",
+    "duree": 5.5
+  },
+  {
+    "nom": "Female Dance Pose",
+    "fichier": "Female-Dance-Pose.glb",
+    "duree": 0.033
+  },
+  {
+    "nom": "Hanging Idle",
+    "fichier": "Hanging-Idle.glb",
+    "duree": 4.7
+  },
+  {
+    "nom": "Hip Hop Dancing 2",
+    "fichier": "Hip-Hop-Dancing-2.glb",
+    "duree": 13.767
+  },
+  {
+    "nom": "Kip Up",
+    "fichier": "Kip-Up.glb",
+    "duree": 2.033
+  },
+  {
+    "nom": "Look Around",
+    "fichier": "Look-Around.glb",
+    "duree": 13.333
+  },
+  {
+    "nom": "Northern Soul Spin",
+    "fichier": "Northern-Soul-Spin.glb",
+    "duree": 4.033
+  },
+  {
+    "nom": "Rejected",
+    "fichier": "Rejected.glb",
+    "duree": 4.8
+  },
+  {
+    "nom": "Salsa Dancing 2",
+    "fichier": "Salsa-Dancing-2.glb",
+    "duree": 11.967
+  },
+  {
+    "nom": "Salsa Dancing",
+    "fichier": "Salsa-Dancing.glb",
+    "duree": 28.1
+  },
+  {
+    "nom": "Samba Dancing",
+    "fichier": "Samba-Dancing.glb",
+    "duree": 19.8
+  },
+  {
+    "nom": "Sitting And Pointing",
+    "fichier": "Sitting-And-Pointing.glb",
+    "duree": 3
+  },
+  {
+    "nom": "Situps",
+    "fichier": "Situps.glb",
+    "duree": 2.233
+  },
+  {
+    "nom": "Talking On Phone",
+    "fichier": "Talking-On-Phone.glb",
+    "duree": 38.833
+  },
+  {
+    "nom": "Wave Hip Hop Dance",
+    "fichier": "Wave-Hip-Hop-Dance.glb",
+    "duree": 1.167
+  }
+]

@@ -4,7 +4,14 @@ Assistant local en HTML / CSS / JavaScript natif, sans service externe ni
 abonnement. Trois briques indépendantes :
 
 - **Le personnage** (`js/character.js`) : l'avatar 3D, ses animations, sa
-  position et sa zone cliquable. Le modèle est `Assets/Nouvelle_IA.glb`.
+  position et sa zone cliquable. Le modèle est `Assets/Niamh.glb` (Niamh
+  seule, ~330 Ko). Ses animations sont chacune dans un petit fichier de
+  `Assets/animations/` (liste : `animations.json`), téléchargé seulement
+  la première fois qu'elle s'en sert ; `Angry`, `Standing` et `Running`
+  partent dès l'arrivée (`PRECHARGER`). Ces fichiers ont été tirés
+  de l'ancien `Assets/Nouvelle_IA.glb` (l'original avec tout, 10 Mo, retiré
+  du dépôt ; il reste dans l'historique, commit `d84a090`) par
+  `outils/decouper-glb.mjs`.
 - **Le dialogue** (`js/dialogue.js`, `js/engine.js`, `js/knowledge.js`) :
   la bulle et le champ de saisie. C'est le seul endroit où Niamh parle. Ses
   réponses viennent de l'API publique (chiffres, position, mot du soir),
@@ -31,6 +38,21 @@ abonnement. Trois briques indépendantes :
   Certaines animations du GLB ont été exportées à 60 images/s et
   paraissent au ralenti : la table `VITESSE` de `js/character.js` les
   rejoue deux fois plus vite.
+  **Animations en plus** : les FBX Mixamo (« Without Skin », 30 i/s)
+  sont cuits en GLB au format de Niamh par `outils/cuire-mixamo.cjs`
+  (mouvement reporté sur son squelette, doublons signalés), allégés par
+  `outils/alleger-animations.mjs`, puis ajoutés à `animations.json`. Ils se
+  jouent ensuite comme les autres. `ANIMATIONS_EN_PLUS` dans
+  `js/character.js` permet encore de charger un FBX brut pour un essai.
+  **Tenues de saison** : table `SAISONS` de `js/character.js`. Chaque
+  saison = une texture recolorée (`Assets/saisons/`, peintes par
+  `outils/peindre-saisons.py` : feuilles, ceinture, pierres, haut en pull
+  l'hiver) + des accessoires 3D fabriqués dans `js/accessoires.js` et
+  accrochés à un os (couronne et fleur au printemps ; chapeau de paille
+  l'été ; parapluie l'automne ; bonnet et écharpe l'hiver). Les objets tenus en
+  main ne s'affichent que pendant `Standing`. La saison suit la date
+  (`DEBUT_SAISONS` de `js/saison.js`), se force avec `?saison=hiver` dans l'adresse, ou
+  `characterSetSaison('hiver')` dans la console.
 - **Les scènes** (`js/scene-reader.js`, `js/scenes-v2.json`) : la mise en
   scène muette de l'avatar, pilotée par des déclencheurs.
 
