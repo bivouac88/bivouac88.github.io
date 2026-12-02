@@ -89,12 +89,59 @@
         var d = JSON.parse(txt);
         if (!opts.valide(d)) throw new Error('format');
         try { localStorage.setItem(opts.cle, txt); } catch (e) {}
-        if (txt !== affiche) opts.afficher(d, false);
+        if (txt !== affiche) {
+          // Une erreur ici vient de la page, pas du réseau : on la montre
+          // dans la console au lieu de la cacher derrière « Données
+          // indisponibles », qui ferait croire à un souci de connexion.
+          try { opts.afficher(d, false); }
+          catch (err) { if (window.console) console.error('[Bivouac88] Affichage impossible :', err); }
+        }
       })
       .catch(function () {
         opts.messageErreur(!!affiche);
         if (!affiche && opts.sansDonnees) opts.sansDonnees();
       });
+  }
+  // Une carte posée au milieu d'une page ne doit pas voler le défilement :
+  // la molette (ou un doigt sur téléphone) fait descendre la page. Un clic
+  // ou un toucher sur la carte la « réveille » ; elle se rendort quand on
+  // en sort. Pas pour les pages où la carte occupe tout l'écran.
+  // Partagé par resume.html et peche/meteo.html.
+  function carteCalme(map) {
+    if (!map || !map.getContainer) return map;
+    var el = map.getContainer();
+    var tactile = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    var bulle = document.createElement('div');
+    bulle.className = 'carte-calme-bulle';
+    bulle.setAttribute('aria-hidden', 'true');
+    bulle.textContent = tactile ? 'Touche la carte pour la déplacer' : 'Clique sur la carte pour zoomer';
+    el.appendChild(bulle);
+    var minuteur = null, eveillee = false;
+    function montrer() {
+      if (eveillee) return;
+      bulle.classList.add('visible');
+      clearTimeout(minuteur);
+      minuteur = setTimeout(function () { bulle.classList.remove('visible'); }, 1400);
+    }
+    function dormir() {
+      eveillee = false;
+      map.scrollWheelZoom.disable();
+      if (tactile && map.dragging) map.dragging.disable();
+    }
+    function reveiller() {
+      if (eveillee) return;
+      eveillee = true;
+      bulle.classList.remove('visible');
+      map.scrollWheelZoom.enable();
+      if (map.dragging) map.dragging.enable();
+    }
+    dormir();
+    el.addEventListener('wheel', montrer, { passive: true });
+    el.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length === 1) montrer(); }, { passive: true });
+    map.on('click focus', reveiller);
+    el.addEventListener('mouseleave', dormir);
+    document.addEventListener('touchstart', function (e) { if (eveillee && !el.contains(e.target)) dormir(); }, { passive: true });
+    return map;
   }
   // Crée un activateur de révélation au scroll pour les éléments .reveal : observe une
   // racine donnée et leur ajoute .in-vue dès qu'ils entrent dans la zone visible (ou
@@ -268,6 +315,7 @@ window.B88 = Object.freeze({
   parseMinutes: parseMinutes,
   creerRevelateur: creerRevelateur,
   chargerAvecCache: chargerAvecCache,
+  carteCalme: carteCalme,
   // Bouton Partager : utilisé par l'en-tête commun et par le hub (index.html)
   partager: partager
 });
