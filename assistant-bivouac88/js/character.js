@@ -205,6 +205,10 @@ const SAISONS = {
     accessoires: ['bonnet', 'echarpe'],
   },
   // Jours spéciaux (js/saison.js, FETES) : une tenue de saison retouchée.
+  samhain: {
+    texture: '../Assets/saisons/automne.jpg',
+    accessoires: ['chapeau_pointu', 'lanterne'],
+  },
   fin_annee: {
     texture: '../Assets/saisons/hiver.jpg',
     accessoires: ['bonnet_fetes', 'echarpe'],

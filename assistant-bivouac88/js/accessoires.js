@@ -92,6 +92,85 @@ export const FABRIQUES = {
     return groupe;
   },
 
+  // Samhain : chapeau pointu noir, un peu tordu, ruban orange.
+  chapeau_pointu({ couleur = '#1e1a22', ruban = '#e0701e' } = {}) {
+    const groupe = new THREE.Group();
+    const noir = matiere(couleur, { roughness: 0.85, side: THREE.DoubleSide });
+    const bord = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 0.04, 40), noir);
+    groupe.add(bord);
+    let parent = groupe;
+    let base = 0.56;
+    const troncons = [[0.42, 0.5, 0.05], [0.27, 0.45, 0.18], [0.13, 0.4, 0.35], [0.02, 0.35, 0.5]];
+    troncons.forEach(([rayonHaut, hauteur, penche], i) => {
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(rayonHaut, base, hauteur, 24, 1, true), noir);
+      t.position.y = hauteur / 2;
+      const pivot = new THREE.Group();
+      pivot.position.y = i === 0 ? 0.02 : troncons[i - 1][1];
+      pivot.rotation.z = penche;
+      pivot.rotation.x = -penche * 0.4;
+      pivot.add(t);
+      parent.add(pivot);
+      parent = pivot;
+      base = rayonHaut;
+    });
+    const bande = new THREE.Mesh(new THREE.CylinderGeometry(0.53, 0.565, 0.14, 32, 1, true), matiere(ruban, { side: THREE.DoubleSide }));
+    bande.position.y = 0.1;
+    groupe.add(bande);
+    return groupe;
+  },
+
+  // Samhain : lanterne-citrouille tenue par une anse, visage qui luit.
+  lanterne({ peau = '#e8761c', tige = '#4a6b2a', lueur = '#ffc04a' } = {}) {
+    const groupe = new THREE.Group();
+    const rayon = 0.5;
+    const centre = -0.95;
+    const geo = new THREE.SphereGeometry(rayon, 32, 20);
+    const pos = geo.attributes.position;
+    const v = new THREE.Vector3();
+    for (let k = 0; k < pos.count; k++) {
+      v.fromBufferAttribute(pos, k);
+      const cotes = 1 - 0.07 * Math.abs(Math.sin(Math.atan2(v.x, v.z) * 4));
+      pos.setXYZ(k, v.x * cotes, v.y * 0.78, v.z * cotes);
+    }
+    geo.computeVertexNormals();
+    const citrouille = new THREE.Mesh(geo, matiere(peau, { roughness: 0.6, emissive: '#3a1400' }));
+    citrouille.position.y = centre;
+    groupe.add(citrouille);
+    const queue = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.18, 8), matiere(tige));
+    queue.position.y = centre + rayon * 0.78 + 0.05;
+    groupe.add(queue);
+    // Le visage : yeux et bouche qui brillent, posés sur l'avant (+z).
+    const mLueur = new THREE.MeshBasicMaterial({ color: lueur, side: THREE.DoubleSide });
+    const triangle = (x, y, taille, haut = true) => {
+      const forme = new THREE.Shape();
+      forme.moveTo(-taille, haut ? -taille * 0.6 : taille * 0.6);
+      forme.lineTo(taille, haut ? -taille * 0.6 : taille * 0.6);
+      forme.lineTo(0, haut ? taille * 0.8 : -taille * 0.8);
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(forme), mLueur);
+      m.position.set(x, centre + y, rayon * 0.93 - Math.abs(x) * 0.35);
+      m.rotation.y = x * 0.9;
+      return m;
+    };
+    groupe.add(triangle(-0.17, 0.1, 0.09), triangle(0.17, 0.1, 0.09), triangle(0, -0.02, 0.05));
+    const bouche = new THREE.Shape();
+    bouche.moveTo(-0.26, 0.02);
+    bouche.quadraticCurveTo(0, -0.2, 0.26, 0.02);
+    bouche.lineTo(0.14, -0.02);
+    bouche.lineTo(0.08, 0.04);
+    bouche.lineTo(0.0, -0.04);
+    bouche.lineTo(-0.08, 0.04);
+    bouche.lineTo(-0.14, -0.02);
+    const mBouche = new THREE.Mesh(new THREE.ShapeGeometry(bouche), mLueur);
+    mBouche.position.set(0, centre - 0.14, rayon * 0.92);
+    groupe.add(mBouche);
+    // L'anse : un arc de fil du poing au sommet de la citrouille.
+    const anse = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.02, 6, 24, Math.PI), matiere('#2b1a14'));
+    anse.position.y = centre + rayon * 0.78 + 0.02;
+    anse.scale.y = 1.9;
+    groupe.add(anse);
+    return groupe;
+  },
+
   // Écharpe : un tour de cou et un pan qui tombe devant.
   echarpe({ couleur = '#9b2335', rayure = '#f3ead8' } = {}) {
     const groupe = new THREE.Group();
@@ -378,6 +457,8 @@ export const EMPLACEMENTS = {
   couronne: { os: 'mixamorigHead', position: [0, 0.64, -0.03], rotation: [-0.3, 0, 0], echelle: 0.98 },
   chapeau: { os: 'mixamorigHead', position: [0, 0.55, -0.03], rotation: [0.08, 0, 0], echelle: 1.0 },
   cocktail: { os: 'mixamorigRightHand', position: [0.02, -0.05, 0.2], echelle: 1.4, pendant: ['Standing'] },
+  chapeau_pointu: { os: 'mixamorigHead', position: [0, 0.55, -0.03], rotation: [-0.08, 0, 0], echelle: 1.0 },
+  lanterne: { os: 'mixamorigRightHand', position: [0, 0, 0.1], rotation: [0, 0.35, 0], pendant: ['Standing'] },
   parapluie: { os: 'mixamorigRightHand', position: [0, -0.05, 0.12], rotation: [0, 0, -0.12], pendant: ['Standing'] },
 };
 
