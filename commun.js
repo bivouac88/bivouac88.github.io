@@ -435,8 +435,7 @@ if (/Instagram/.test(navigator.userAgent)) document.documentElement.classList.ad
       var ul = el('ul', 'menu-site__liens');
       ul.id = 'menu-liens';
       PAGES.forEach(function (p) {
-        // etape.html (une étape en grand) fait partie de la rubrique Étapes
-        var actif = (p.id === segment) || (segment === 'etape' && p.id === 'etapes');
+        var actif = (p.id === segment);
         if (actif) nomCourant = p.nom;
         var li = document.createElement('li');
         var a = document.createElement('a');
