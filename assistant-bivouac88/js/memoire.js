@@ -131,3 +131,17 @@ export function noterInstantane(totaux) {
   ecrireVisiteur(visiteur);
   return depuis;
 }
+
+// --- La saison dont elle a déjà parlé ---------------------------------
+//
+// Le premier passage d'une nouvelle saison, Niamh remarque elle-même sa
+// nouvelle tenue. On retient la dernière saison annoncée à ce visiteur.
+export function saisonDejaAnnoncee(saison) {
+  return lireVisiteur().saisonVue === saison;
+}
+
+export function noterSaisonAnnoncee(saison) {
+  const visiteur = lireVisiteur();
+  visiteur.saisonVue = saison;
+  ecrireVisiteur(visiteur);
+}

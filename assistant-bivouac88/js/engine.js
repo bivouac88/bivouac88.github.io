@@ -12,7 +12,9 @@ import {
   retenirPrenom,
   oublierVisiteur,
   compterVisite,
-  noterInstantane
+  noterInstantane,
+  saisonDejaAnnoncee,
+  noterSaisonAnnoncee
 } from "./memoire.js";
 import { questionsDuQuiz, lireNombre, corriger } from "./quiz.js";
 
@@ -105,7 +107,7 @@ export function createEngine(knowledge, options = {}) {
     if (!liste.length) {
       quizEnCours = null;
       quizPosees.clear();
-      return "J'ai vidé mes parchemins à questions ! Reviens quand on aura roulé un peu, j'en aurai des nouvelles. (Ou redemande-moi un quiz, je recommence au début. Je n'ai pas honte.)";
+      return "Je n'ai plus de questions sur mes feuilles ! Reviens quand on aura roulé un peu, j'en aurai des nouvelles. (Ou redemande-moi un quiz, je recommence au début. Je n'ai pas honte.)";
     }
     const q = liste[Math.floor(Math.random() * liste.length)];
     quizEnCours = q;
@@ -517,7 +519,7 @@ export function createEngine(knowledge, options = {}) {
       intentLabel: intent.label,
       text:
         `On parlait de ${intent.label.toLowerCase()}, je suis le fil… ` +
-        "mais ça précisément, ce n'est pas dans mes parchemins. " +
+        "mais ça précisément, ce n'est pas dans mes feuilles. " +
         "Tu peux me le demander autrement ?",
       related: getRelatedIntents(intent)
     };
@@ -714,12 +716,28 @@ export function createEngine(knowledge, options = {}) {
   // Salutation (heure, prénom, retour) puis message de la page.
   // Une conversation déjà entamée sur une autre page reprend sans
   // tout répéter.
+  // Un tout nouveau visiteur reçoit d'abord la présentation ; la remarque
+  // sur la tenue de saison attend l'ouverture suivante.
+  let premiereOuverture = true;
+
   function getWelcomeMessage() {
     const page = getPageWelcomeMessage();
+    const premiere = premiereOuverture;
+    premiereOuverture = false;
     const dejaParle = history.some(m => m.role === "user");
 
     if (dejaParle) {
       return `Me revoilà ! ${page || "On continue ? Je n'ai rien oublié."}`;
+    }
+
+    // Nouvelle saison (ou jour spécial) pour ce visiteur : elle montre sa tenue.
+    const saison = options.saison || knowledge.fete || knowledge.saison;
+    const remarques = knowledge.saisons?.[saison]?.arrivee;
+    const presentationDabord = premiere && Number(visiteur.visites) <= 1;
+    if (avecMemoire && saison && !presentationDabord && Array.isArray(remarques) && remarques.length && !saisonDejaAnnoncee(saison)) {
+      noterSaisonAnnoncee(saison);
+      const remarque = remarques[Math.floor(Math.random() * remarques.length)];
+      return `${salutation(true)} ${remarque}`;
     }
 
     const nouvelles = !depuisAnnonce ? phraseDepuis() : null;
