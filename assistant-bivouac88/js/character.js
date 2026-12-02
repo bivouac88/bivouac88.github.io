@@ -2,7 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/+esm';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js/+esm';
 import { DRACOLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/DRACOLoader.js/+esm';
 import { FBXLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/FBXLoader.js/+esm';
-import { accrocher, EMPLACEMENTS } from './accessoires.js';
+import { accrocher, EMPLACEMENTS, poserJupe, retirerJupe, JUPES } from './accessoires.js';
 import { tenueDemandee } from './saison.js';
 
 const CONFIG = {
@@ -184,6 +184,15 @@ const ANIMATIONS_EN_PLUS = [
 //             (plus rapide qu'une texture, mais touche aussi la peau)
 //   accessoires : objets 3D accrochés à son squelette (fabriqués dans
 //             js/accessoires.js), ex. ['bonnet', 'echarpe']
+//   jupe    : jupe ou robe fabriquée en code et liée à son squelette
+//             (js/accessoires.js, JUPES), ex. 'soiree', ou plusieurs
+//             superposées, ex. ['voile_hiver', 'givre']. Sans : la jupe
+//             courte d'origine seule.
+//   masque  : ce qu'on cache du corps de Niamh sous la robe
+//             (Assets/saisons/masque-<nom>.png, outils/masque-jupe.py) :
+//             'sans-jupe' (jupe courte d'origine), 'sans-cuisses' (+ haut
+//             des cuisses, robe courte), 'sans-jambes' (+ cuisses jusqu'au
+//             genou, robe longue). Les jambes ne traversent plus la robe.
 //   modele  : un autre fichier .glb complet, seulement si un jour une
 //             saison a vraiment besoin d'une autre forme. Il doit garder le
 //             squelette mixamorig de Niamh.
@@ -203,17 +212,30 @@ const SAISONS = {
   hiver: {
     texture: '../Assets/saisons/hiver.jpg', // feuilles givrées, haut en pull
     accessoires: ['bonnet', 'echarpe'],
+    jupe: ['voile_hiver', 'givre'], // robe blanche lisse, surjupe de givre
+    masque: 'sans-jambes',
   },
   // Jours spéciaux (js/saison.js, FETES) : une tenue de saison retouchée.
   samhain: {
     texture: '../Assets/saisons/automne.jpg',
     accessoires: ['chapeau_pointu', 'lanterne'],
+    jupe: 'lambeaux', // robe courte en lambeaux
+    masque: 'sans-cuisses',
   },
   fin_annee: {
     texture: '../Assets/saisons/hiver.jpg',
     accessoires: ['bonnet_fetes', 'echarpe'],
+    jupe: ['voile_hiver', 'givre'],
+    masque: 'sans-jambes',
+  },
+  nouvel_an: {
+    texture: '../Assets/saisons/soiree.jpg', // haut bleu nuit, col et ceinture dorés
+    accessoires: ['diademe'],
+    jupe: 'soiree', // robe de soirée longue
+    masque: 'sans-jambes',
   },
 };
+
 
 // La saison suit la date (js/saison.js), forçable avec ?saison=hiver.
 let saisonActuelle = tenueDemandee();
@@ -450,6 +472,7 @@ function chargerClip(nom) {
 // --- Application d'une tenue de saison ---
 let materiaux = [];
 let accessoiresPortes = [];
+let jupesPortees = [];
 let texturesDeBase = new Map();
 const texturesSaison = new Map();
 
@@ -484,6 +507,8 @@ function memoriserMateriaux() {
         texturesDeBase.set(materiau, {
           map: materiau.map,
           color: materiau.color.clone(),
+          alphaMap: materiau.alphaMap,
+          alphaTest: materiau.alphaTest,
         });
       }
     }
@@ -517,6 +542,16 @@ async function appliquerSaison(nom) {
       console.warn('[character] texture de saison introuvable :', tenue.texture, erreur);
     }
   }
+  // Masque qui cache la jupe courte d'origine (robes qui partent de la taille).
+  let masque = null;
+  if (tenue.masque) {
+    try {
+      // Blanc = visible, noir = caché.
+      masque = await chargerTexture(`../Assets/saisons/masque-${tenue.masque}.png`);
+    } catch (erreur) {
+      console.warn('[character] masque de jupe introuvable :', erreur);
+    }
+  }
   if (saisonActuelle !== nom) return; // une autre saison a été demandée entre-temps
 
   for (const materiau of materiaux) {
@@ -531,9 +566,19 @@ async function appliquerSaison(nom) {
     } else {
       materiau.map = base.map;
     }
+    materiau.alphaMap = masque || base.alphaMap;
+    materiau.alphaTest = masque ? 0.5 : base.alphaTest;
     materiau.color.copy(base.color);
     if (tenue.teinte) materiau.color.multiply(new THREE.Color(tenue.teinte));
     materiau.needsUpdate = true;
+  }
+
+  jupesPortees.forEach(retirerJupe);
+  jupesPortees = [];
+  for (const nomJupe of [].concat(tenue.jupe || [])) {
+    const jupe = poserJupe(personnage, JUPES[nomJupe]);
+    if (jupe) jupesPortees.push(jupe);
+    else console.warn('[character] jupe inconnue :', nomJupe);
   }
 
   for (const accessoire of accessoiresPortes) accessoire.removeFromParent();

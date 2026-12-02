@@ -51,8 +51,19 @@ abonnement. Trois briques indépendantes :
   accrochés à un os (couronne et fleur au printemps ; chapeau de paille
   l'été ; parapluie l'automne ; bonnet et écharpe l'hiver). Les objets tenus en
   main ne s'affichent que pendant `Standing`. La saison suit la date
-  (`DEBUT_SAISONS` de `js/saison.js`), se force avec `?saison=hiver` dans l'adresse (ou `samhain`, `fin_annee` pour les jours spéciaux : `FETES` de `js/saison.js`, nature et voyage seulement, aucune fête religieuse ; Samhain du 25/10 au 1/11 = chapeau pointu et lanterne-citrouille, fin d'année du 21/12 au 1/1 = bonnet rouge), ou
+  (`DEBUT_SAISONS` de `js/saison.js`), se force avec `?saison=hiver` dans l'adresse (ou `samhain`, `fin_annee`, `nouvel_an` pour les jours spéciaux : `FETES` de `js/saison.js`, nature et voyage seulement, aucune fête religieuse ; Samhain du 25/10 au 1/11 = chapeau pointu et lanterne-citrouille, fin d'année du 21/12 au 30/12 = bonnet rouge, Nouvel An du 31/12 au 1/1 = tenue de soirée), ou
   `characterSetSaison('hiver')` dans la console.
+  **Jupes et robes** : la jupe courte de feuilles fait partie du modèle, on
+  ne peut pas l'allonger en repeignant. Les robes sont fabriquées en code
+  (`JUPES` et `poserJupe` dans `js/accessoires.js`) et liées au squelette :
+  hiver et fin d'année = robe blanche lisse + surjupe de givre ; Samhain =
+  robe courte en lambeaux violets ; Nouvel An = robe de soirée bleu nuit
+  (avec la texture `soiree.jpg` et un diadème). `masque` cache une partie du
+  corps sous la robe pour que les jambes ne la traversent pas
+  (`Assets/saisons/masque-<nom>.png`, tirés par `outils/lire-maillage.mjs`
+  puis `outils/masque-jupe.py`) : `sans-jambes` (cuisses jusqu'au genou,
+  robes longues), `sans-cuisses` (haut des cuisses, robe courte),
+  `sans-jupe`. Printemps, été et automne gardent la jupe courte d'origine.
 - **Les scènes** (`js/scene-reader.js`, `js/scenes-v2.json`) : la mise en
   scène muette de l'avatar, pilotée par des déclencheurs.
 
