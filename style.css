@@ -771,3 +771,16 @@ html { scroll-padding-top: calc(var(--hauteur-menu) + 8px); }
   pointer-events: none;
 }
 .b88-hors-ligne[hidden] { display: none; }
+
+/* Carte « calme » (B88.carteCalme) : petite bulle qui explique comment
+   réveiller la carte quand la molette ou le doigt fait défiler la page. */
+.carte-calme-bulle {
+  position: absolute; left: 50%; top: 50%; z-index: 1000;
+  transform: translate(-50%, -50%);
+  padding: 8px 14px; border-radius: 999px;
+  background: rgba(20, 14, 8, 0.78); color: #f4ecd8;
+  font: 500 12px/1.3 var(--mono, monospace); letter-spacing: 0.02em;
+  pointer-events: none; opacity: 0; transition: opacity 0.2s;
+  white-space: nowrap;
+}
+.carte-calme-bulle.visible { opacity: 1; }
