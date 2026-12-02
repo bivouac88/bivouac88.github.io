@@ -17,7 +17,7 @@
    À CHANGER quand la liste PRECACHE change : VERSION (n'importe quelle
    nouvelle valeur). Pour le reste, les mises à jour arrivent seules.
    ===================================================================== */
-var VERSION = 'v1.1-8';
+var VERSION = 'v1.1-9';
 
 var PORTEE = self.registration.scope;              // .../ (prod) ou .../<dépôt de dev>/ (dev)
 var PREFIXE = 'b88|' + new URL(PORTEE).pathname + '|';
@@ -32,7 +32,7 @@ PLAFONDS[DONNEES] = 300;
 
 // Ce qui doit marcher hors ligne dès la première visite.
 var PRECACHE = [
-  './', 'index.html', 'resume.html', 'etapes.html', 'stats.html', 'carte-poi.html',
+  './', 'index.html', 'resume.html', 'etapes.html', 'etape.html', 'stats.html', 'carte-poi.html',
   'journal.html', 'peche/meteo.html',
   'style.css', 'commun.js', 'site.webmanifest',
   'lib/leaflet.min.css', 'lib/leaflet.min.js', 'lib/MarkerCluster.min.css',
