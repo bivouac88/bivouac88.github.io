@@ -7,7 +7,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#12100e">
 <meta name="description" content="Bivouac88 — le carnet de route d'un voyage à vélo à travers l'Europe.">
-<link rel="canonical" href="https://bivouac88.github.io/">
+<link rel="canonical" href="https://lostbutfree.github.io/">
 <link rel="icon" href="images/lbf-favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="images/lbf-favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="images/lbf-favicon-16x16.png">
@@ -18,13 +18,13 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bivouac88">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:url" content="https://bivouac88.github.io/">
-<meta property="og:image" content="https://bivouac88.github.io/images/og-image.png">
+<meta property="og:url" content="https://lostbutfree.github.io/">
+<meta property="og:image" content="https://lostbutfree.github.io/images/og-image.png">
 <meta property="og:image:alt" content="Bivouac88 — Lost but Free, tour d'Europe à vélo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Bivouac88 — Lost but Free">
 <meta name="twitter:description" content="Un tour d'Europe à vélo, en totale liberté.">
-<meta name="twitter:image" content="https://bivouac88.github.io/images/og-image.png">
+<meta name="twitter:image" content="https://lostbutfree.github.io/images/og-image.png">
 
   <!-- Feuilles de style communes en lecture seule + styles propres à TEST -->
   <link rel="stylesheet" href="./style.css">
@@ -965,12 +965,12 @@
 </a>
       <div class="hub-nav-actions">
         <div class="hub-nav-links" id="menu-principal">
-          <a href="resume.html">Résumé</a>
-          <a href="etapes.html">Étapes</a>
-          <a href="stats.html">Stats</a>
-          <a href="journal.html">Journal de bord</a>
-          <a href="peche/meteo.html">Météo &amp; pêche</a>
-          <a href="carte-poi.html">Points d'intérêt</a>
+          <a href="bivouac88/resume.html">Résumé</a>
+          <a href="bivouac88/etapes.html">Étapes</a>
+          <a href="bivouac88/stats.html">Stats</a>
+          <a href="bivouac88/journal.html">Journal de bord</a>
+          <a href="bivouac88/peche/meteo.html">Météo &amp; pêche</a>
+          <a href="bivouac88/carte-poi.html">Points d'intérêt</a>
         </div>
         <a class="hub-nav-don" data-don href="#">Soutenir</a>
         <button class="hub-nav-partage" type="button" id="btn-partage-hub" title="Partager">Partager</button>
@@ -1045,7 +1045,7 @@
 
 <div class="hub-cards" data-niamh="cartes">
 
-  <a class="hub-card" id="voyage" href="resume.html">
+  <a class="hub-card" id="voyage" href="bivouac88/resume.html">
     <span class="hub-card-number">L'AVENTURE</span>
     <h3>Le voyage</h3>
     <p>
@@ -1054,7 +1054,7 @@
     </p>
   </a>
 
-  <a class="hub-card" id="suivi" href="etapes.html">
+  <a class="hub-card" id="suivi" href="bivouac88/etapes.html">
     <span class="hub-card-number">LE PARCOURS</span>
     <h3>Les étapes</h3>
     <p>
@@ -1063,7 +1063,7 @@
     </p>
   </a>
 
-  <a class="hub-card" id="outils" href="journal.html">
+  <a class="hub-card" id="outils" href="bivouac88/journal.html">
     <span class="hub-card-number">LE JOURNAL</span>
     <h3>Le journal de bord</h3>
     <p>
@@ -1164,7 +1164,7 @@
     if (btnVisite) {
       btnVisite.addEventListener('click', () => {
         if (window.B88Tour) B88Tour.start();
-        else location.href = 'resume.html?visite=1';
+        else location.href = 'bivouac88/resume.html?visite=1';
       });
     }
 
@@ -1330,7 +1330,7 @@
           [e.note.photo, e.note.photo2, e.note.photo3, e.note.photo4].forEach((u, k) => {
             if (!sure(u)) return;
             const leg = 'Jour ' + e.jour + ' · ' + (e.depart || '') + ' → ' + (e.arrivee || '');
-            etapes.push({ url: u, t: t, ordre: k, source: 'etape', legende: leg, alt: 'Photo du ' + leg, lien: 'etapes.html' });
+            etapes.push({ url: u, t: t, ordre: k, source: 'etape', legende: leg, alt: 'Photo du ' + leg, lien: 'bivouac88/etapes.html' });
           });
         });
         fusionner();
@@ -1348,7 +1348,7 @@
             (Array.isArray(pg.blocs) ? pg.blocs : []).forEach((b, k) => {
               if (!b || !sure(b.photo)) return;
               const leg = [pg.tampon, pg.titre, b.legende].filter(Boolean).join(' · ');
-              journal.push({ url: b.photo, t: Number(pg.t) || 0, ordre: 10 + k, source: 'journal', legende: leg, alt: b.legende || pg.titre || 'Photo du journal', lien: 'journal.html' });
+              journal.push({ url: b.photo, t: Number(pg.t) || 0, ordre: 10 + k, source: 'journal', legende: leg, alt: b.legende || pg.titre || 'Photo du journal', lien: 'bivouac88/journal.html' });
             });
           });
           fusionner();

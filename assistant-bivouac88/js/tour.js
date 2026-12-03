@@ -30,7 +30,7 @@
   var VISITES = {
 
     'index.html': {
-      suivante: { url: 'resume.html', nom: 'Résumé' },
+      suivante: { url: 'bivouac88/resume.html', nom: 'Résumé' },
       etapes: [
         {
           target: '.hub-hero',
@@ -57,7 +57,7 @@
 
     // 9 étapes — ne pas en changer le nombre ni l'ordre (scènes de Niamh)
     'resume.html': {
-      suivante: { url: 'etapes.html', nom: 'Étapes' },
+      suivante: { url: 'bivouac88/etapes.html', nom: 'Étapes' },
       etapes: [
     {
       title: 'Bonjour et bienvenue !',
@@ -106,7 +106,7 @@
     },
 
     'etapes.html': {
-      suivante: { url: 'stats.html', nom: 'Stats' },
+      suivante: { url: 'bivouac88/stats.html', nom: 'Stats' },
       etapes: [
         {
           target: '#recap-piste',
@@ -132,7 +132,7 @@
     },
 
     'stats.html': {
-      suivante: { url: 'peche/meteo.html', nom: 'Météo & pêche' },
+      suivante: { url: 'bivouac88/peche/meteo.html', nom: 'Météo & pêche' },
       etapes: [
         {
           target: '#hero-stats',
@@ -179,7 +179,7 @@
     },
 
     'meteo.html': {
-      suivante: { url: 'carte-poi.html', nom: 'Points d’intérêt' },
+      suivante: { url: 'bivouac88/carte-poi.html', nom: 'Points d’intérêt' },
       etapes: [
         {
           target: '.onglets',

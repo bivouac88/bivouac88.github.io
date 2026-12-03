@@ -17,7 +17,7 @@
    À CHANGER quand la liste PRECACHE change : VERSION (n'importe quelle
    nouvelle valeur). Pour le reste, les mises à jour arrivent seules.
    ===================================================================== */
-var VERSION = 'v1.1-14';
+var VERSION = 'v1.2-lbf1';
 
 var PORTEE = self.registration.scope;              // .../ (prod) ou .../<dépôt de dev>/ (dev)
 var PREFIXE = 'b88|' + new URL(PORTEE).pathname + '|';
@@ -32,18 +32,18 @@ PLAFONDS[DONNEES] = 300;
 
 // Ce qui doit marcher hors ligne dès la première visite.
 var PRECACHE = [
-  './', 'index.html', 'resume.html', 'etapes.html', 'etape.html', 'stats.html', 'carte-poi.html',
-  'journal.html', 'peche/meteo.html',
+  './', 'index.html', 'bivouac88/resume.html', 'bivouac88/etapes.html', 'bivouac88/etape.html', 'bivouac88/stats.html', 'bivouac88/carte-poi.html',
+  'bivouac88/journal.html', 'bivouac88/peche/meteo.html',
   'style.css', 'commun.js', 'site.webmanifest',
   'lib/leaflet.min.css', 'lib/leaflet.min.js', 'lib/MarkerCluster.min.css',
   'lib/MarkerCluster.Default.min.css', 'lib/leaflet.markercluster.min.js',
-  'journal/journal-3d.css', 'journal/journal-3d.js',
+  'bivouac88/journal/journal-3d.css', 'bivouac88/journal/journal-3d.js',
   'images/logo-velo-boussole-512.png', 'images/lost_but_free.webp', 'images/accueil-foret.webp',
   'images/favicon.ico', 'images/favicon-32x32.png', 'images/favicon-16x16.png',
   'images/apple-touch-icon.png', 'images/android-chrome-192x192.png',
   'images/lbf-favicon.ico', 'images/lbf-favicon-32x32.png', 'images/lbf-favicon-16x16.png', 'images/lbf-apple-touch-icon.png',
-  'peche/poissons.json', 'peche/especes-infos.json', 'peche/lacs.json', 'peche/pays.json', 'peche/lune.webp',
-  'poi/carres.json',
+  'bivouac88/peche/poissons.json', 'bivouac88/peche/especes-infos.json', 'bivouac88/peche/lacs.json', 'bivouac88/peche/pays.json', 'bivouac88/peche/lune.webp',
+  'bivouac88/poi/carres.json',
   'assistant-bivouac88/js/widget.js', 'assistant-bivouac88/js/admin-loader.js',
   'assistant-bivouac88/js/tour.js', 'assistant-bivouac88/css/character.css',
   'assistant-bivouac88/css/dialogue.css'
@@ -51,7 +51,7 @@ var PRECACHE = [
 
 // Dossiers du site. Une autre adresse sur le même domaine (un autre dépôt
 // GitHub Pages, par exemple) n'est jamais touchée.
-var DOSSIERS = { peche: 1, lib: 1, images: 1, journal: 1, poi: 1, 'assistant-bivouac88': 1 };
+var DOSSIERS = { bivouac88: 1, lib: 1, images: 1, 'assistant-bivouac88': 1 };
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(STATIQUE).then(function (c) {

@@ -5,7 +5,7 @@ points d'intérêt, météo/pêche. Pages statiques (HTML/CSS/JS, sans framework
 données servies par une API Google Apps Script.
 
 **Développement puis production.** Toute modification se fait d'abord sur le
-dépôt de développement, puis passe en production sur `bivouac88.github.io`
+dépôt de développement, puis passe en production sur `lostbutfree.github.io`
 par une demande de fusion, jamais en écrivant directement là-bas.
 
 ## Règle de sécurité — à respecter sur toute nouvelle page

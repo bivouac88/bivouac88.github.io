@@ -12,7 +12,11 @@
   // Les liens <a data-don> de toutes les pages reçoivent cette adresse.
   var DON_URL = 'https://www.leetchi.com/fr/c/bivouac88-4670104';
   var DON_OK = DON_URL.indexOf('https://www.leetchi.com/') === 0;
-  var dossier = /\/peche\//.test(location.pathname) ? '../' : '';
+  // Racine du site = dossier de commun.js (marche à la racine, dans bivouac88/,
+  // dans bivouac88/peche/ et sur le site de test dans un sous-dossier).
+  var dossier = document.currentScript ? new URL('.', document.currentScript.src).href : '';
+  // Pages du projet Bivouac88
+  var projet = dossier + 'bivouac88/';
   // Échappe le texte avant de l'insérer dans du HTML (à utiliser sur toute donnée venant d'une API)
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -304,6 +308,7 @@ window.B88 = Object.freeze({
   VERSION: VERSION,
   DON_URL: DON_URL,
   racine: dossier,
+  projet: projet,
   esc: esc,
   cache: b88Cache,
   geo: b88Geo,
@@ -401,7 +406,7 @@ var LUNE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 var insta = /Instagram/.test(navigator.userAgent);
 var marque = el('div', insta ? 'marque marque--insta' : 'marque');
      var logo = el('a', 'logo');
-    logo.href = dossier + 'resume.html';
+    logo.href = projet + 'resume.html';
     logo.setAttribute('aria-label', 'Bivouac88 · accueil');
     var img = document.createElement('img');
     img.src = dossier + 'images/apple-touch-icon.png';
@@ -477,7 +482,7 @@ if (/Instagram/.test(navigator.userAgent)) document.documentElement.classList.ad
         { id: 'meteo',     nom: 'Météo & pêche',   url: 'peche/meteo.html' },
         { id: 'carte-poi', nom: "Points d'intérêt", url: 'carte-poi.html' }
       ];
-      // Les liens s'adaptent tout seuls à la page dans le dossier peche/
+      // Les liens partent toujours du dossier bivouac88/, d'où que l'on soit
       var segment = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
       var nomCourant = 'Menu';
       var ul = el('ul', 'menu-site__liens');
@@ -488,7 +493,7 @@ if (/Instagram/.test(navigator.userAgent)) document.documentElement.classList.ad
         if (actif) nomCourant = p.nom;
         var li = document.createElement('li');
         var a = document.createElement('a');
-        a.href = dossier + p.url;
+        a.href = projet + p.url;
         a.textContent = p.nom;
         if (actif) a.setAttribute('aria-current', 'page');
         li.appendChild(a);
@@ -541,7 +546,7 @@ if (/Instagram/.test(navigator.userAgent)) document.documentElement.classList.ad
       var f = el('footer', 'pied');
       
 var home = el('a', null, 'Bivouac88');
-home.href = dossier + 'resume.html';
+home.href = projet + 'resume.html';
 
 var marque = el('a');
 marque.href = dossier + 'index.html';

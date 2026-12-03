@@ -1,11 +1,11 @@
 """Photos et liens des espèces de la page pêche.
 
 Lancé à la main par le workflow « Photos des espèces » (GitHub Actions),
-jamais par le site. Pour chaque espèce de peche/poissons.json :
+jamais par le site. Pour chaque espèce de bivouac88/peche/poissons.json :
   - cherche le taxon dans Wikidata (nom scientifique) : photo Commons,
     identifiant TAXREF (fiche INPN) et article Wikipédia en français ;
-  - télécharge la photo en 480 px, la range dans peche/photos/wiki/<slug>.webp ;
-  - écrit peche/especes-infos.json : liens, photo, auteur et licence.
+  - télécharge la photo en 480 px, la range dans bivouac88/peche/photos/wiki/<slug>.webp ;
+  - écrit bivouac88/peche/especes-infos.json : liens, photo, auteur et licence.
 
 CHOIX_PHOTO remplace la photo proposée par Wikidata quand elle ne montre
 pas bien l'espèce (relu à l'œil le 29 novembre 2026).
@@ -47,7 +47,7 @@ def latin(n):
     return re.sub(r'\s*\(.*?\)\s*', '', n).strip()
 
 
-especes = json.load(open(os.path.join(RACINE, 'peche/poissons.json'), encoding='utf-8'))['especes']
+especes = json.load(open(os.path.join(RACINE, 'bivouac88/peche/poissons.json'), encoding='utf-8'))['especes']
 noms = sorted({latin(e[1]) for e in especes if e[1]})
 
 q = ('SELECT ?nom ?item (SAMPLE(?img) AS ?image) (SAMPLE(?taxref) AS ?tx) (SAMPLE(?fr) AS ?frwiki) WHERE { '
@@ -93,7 +93,7 @@ for i in range(0, len(liste), 40):
         meta[cle] = {'thumb': ii.get('thumburl') or ii['url'], 'page': ii['descriptionurl'],
                      'auteur': auteur, 'licence': m.get('LicenseShortName', {}).get('value', '')}
 
-dossier = os.path.join(RACINE, 'peche/photos/wiki')
+dossier = os.path.join(RACINE, 'bivouac88/peche/photos/wiki')
 os.makedirs(dossier, exist_ok=True)
 infos, faites = {}, {}
 for e in especes:
@@ -110,17 +110,17 @@ for e in especes:
             im = Image.open(io.BytesIO(http(mt['thumb']))).convert('RGB')
             if im.width > LARGEUR:
                 im = im.resize((LARGEUR, round(im.height * LARGEUR / im.width)), Image.LANCZOS)
-            im.save(os.path.join(RACINE, 'peche', chemin), 'WEBP', quality=78, method=6)
+            im.save(os.path.join(RACINE, 'bivouac88', 'peche', chemin), 'WEBP', quality=78, method=6)
             faites[f] = chemin
             time.sleep(0.3)
         else:
             # même photo pour deux noms français : on copie le fichier
-            with open(os.path.join(RACINE, 'peche', faites[f]), 'rb') as a, open(os.path.join(RACINE, 'peche', chemin), 'wb') as b:
+            with open(os.path.join(RACINE, 'bivouac88', 'peche', faites[f]), 'rb') as a, open(os.path.join(RACINE, 'bivouac88', 'peche', chemin), 'wb') as b:
                 b.write(a.read())
         fiche.update({'photo': chemin, 'auteur': mt['auteur'], 'licence': mt['licence'], 'source': mt['page']})
     infos[s] = fiche
     print(s, '·', 'photo' if 'photo' in fiche else 'SANS photo', '·', 'inpn' if 'inpn' in fiche else '-', '·', 'wiki' if 'wiki' in fiche else '-')
 
-with open(os.path.join(RACINE, 'peche/especes-infos.json'), 'w', encoding='utf-8') as o:
+with open(os.path.join(RACINE, 'bivouac88/peche/especes-infos.json'), 'w', encoding='utf-8') as o:
     json.dump({'maj': time.strftime('%Y-%m-%d'), 'especes': infos}, o, ensure_ascii=False, separators=(',', ':'))
 print(len(infos), 'espèces,', sum('photo' in v for v in infos.values()), 'photos')
