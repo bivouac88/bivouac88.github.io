@@ -2,7 +2,7 @@ import { saisonDemandee, feteDemandee } from "./saison.js";
 export async function loadKnowledge() {
   const knowledgeUrl = new URL("../data/knowledge.json", import.meta.url);
   const bibliothequeUrl = new URL("../data/bibliotheque.json", import.meta.url);
-  const poissonsUrl = new URL("../../peche/poissons.json", import.meta.url);
+  const poissonsUrl = new URL("../../bivouac88/peche/poissons.json", import.meta.url);
   // Même API que les pages (B88.API, commun.js), adresse de secours sinon.
   const voyageApiUrl = (
     (typeof window !== "undefined" && window.B88 && window.B88.API) ||
@@ -499,12 +499,12 @@ export function buildExtraIntents(trip = {}, poissons = null, maintenant = new D
 
 const PAGES_DU_SITE = [
   { id: "hub", url: "index.html", noms: ["l accueil", "accueil", "hub"] },
-  { id: "resume", url: "resume.html", noms: ["le resume", "resume"] },
-  { id: "etapes", url: "etapes.html", noms: ["les etapes", "etapes"] },
-  { id: "stats", url: "stats.html", noms: ["les stats", "stats", "statistiques"] },
-  { id: "journal", url: "journal.html", noms: ["le journal", "journal", "carnet"] },
-  { id: "meteo", url: "peche/meteo.html", noms: ["la meteo", "meteo", "la peche", "peche"] },
-  { id: "poi", url: "carte-poi.html", noms: ["la carte des points utiles", "points utiles", "carte des poi", "poi"] }
+  { id: "resume", url: "bivouac88/resume.html", noms: ["le resume", "resume"] },
+  { id: "etapes", url: "bivouac88/etapes.html", noms: ["les etapes", "etapes"] },
+  { id: "stats", url: "bivouac88/stats.html", noms: ["les stats", "stats", "statistiques"] },
+  { id: "journal", url: "bivouac88/journal.html", noms: ["le journal", "journal", "carnet"] },
+  { id: "meteo", url: "bivouac88/peche/meteo.html", noms: ["la meteo", "meteo", "la peche", "peche"] },
+  { id: "poi", url: "bivouac88/carte-poi.html", noms: ["la carte des points utiles", "points utiles", "carte des poi", "poi"] }
 ];
 
 export function buildActionIntents() {

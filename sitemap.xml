@@ -3,32 +3,32 @@
      carte-poi.html) n'y figurent pas : voir robots.txt. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://bivouac88.github.io/</loc>
+    <loc>https://lostbutfree.github.io/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://bivouac88.github.io/resume.html</loc>
+    <loc>https://lostbutfree.github.io/bivouac88/resume.html</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://bivouac88.github.io/etapes.html</loc>
+    <loc>https://lostbutfree.github.io/bivouac88/etapes.html</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://bivouac88.github.io/journal.html</loc>
+    <loc>https://lostbutfree.github.io/bivouac88/journal.html</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://bivouac88.github.io/stats.html</loc>
+    <loc>https://lostbutfree.github.io/bivouac88/stats.html</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://bivouac88.github.io/peche/meteo.html</loc>
+    <loc>https://lostbutfree.github.io/bivouac88/peche/meteo.html</loc>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>
   </url>

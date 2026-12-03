@@ -22,7 +22,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
-          git add peche/photos/wiki peche/especes-infos.json
+          git add bivouac88/peche/photos/wiki bivouac88/peche/especes-infos.json
           git diff --cached --quiet || git commit -m "Photos et liens des espèces (Wikidata, Commons)"
           git pull --rebase
           git push

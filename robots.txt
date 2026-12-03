@@ -1,4 +1,4 @@
-# Bivouac88 · https://bivouac88.github.io/
+# Bivouac88 · https://lostbutfree.github.io/
 # Ce fichier n'est lu qu'à la racine du domaine : il ne prend effet
 # qu'une fois cette version passée en production.
 #
@@ -10,4 +10,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bivouac88.github.io/sitemap.xml
+Sitemap: https://lostbutfree.github.io/sitemap.xml

@@ -111,7 +111,8 @@ if (!response.ok) {
   if (
     result.ok !== true ||
     result.user?.id !== '341067011' ||
-    result.user?.login !== 'bivouac88'
+    // Même compte (même id) : nom bivouac88 avant le renommage, lostbutfree après
+    !['bivouac88', 'lostbutfree'].includes(result.user?.login)
   ) {
     sessionStorage.removeItem(B88_TOKEN_KEY);
     sessionStorage.removeItem(B88_LOGIN_KEY);

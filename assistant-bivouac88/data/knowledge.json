@@ -30,7 +30,7 @@
       "links": [
         {
           "label": "Découvrir Bivouac88",
-          "url": "https://bivouac88.github.io/index.html"
+          "url": "https://lostbutfree.github.io/index.html"
         }
       ]
     },
@@ -57,11 +57,11 @@
       "links": [
         {
           "label": "Suivre le parcours",
-          "url": "https://bivouac88.github.io/index.html"
+          "url": "https://lostbutfree.github.io/index.html"
         },
         {
           "label": "Consulter le tracé GPS",
-          "url": "https://bivouac88.github.io/trace.html"
+          "url": "https://lostbutfree.github.io/bivouac88/trace.html"
         }
       ]
     },
@@ -90,11 +90,11 @@
       "links": [
         {
           "label": "Voir les étapes",
-          "url": "https://bivouac88.github.io/etapes.html"
+          "url": "https://lostbutfree.github.io/bivouac88/etapes.html"
         },
         {
           "label": "Voir les statistiques",
-          "url": "https://bivouac88.github.io/stats.html"
+          "url": "https://lostbutfree.github.io/bivouac88/stats.html"
         }
       ]
     },
@@ -125,7 +125,7 @@
       "links": [
         {
           "label": "Ouvrir la carte des POI",
-          "url": "https://bivouac88.github.io/carte-poi.html"
+          "url": "https://lostbutfree.github.io/bivouac88/carte-poi.html"
         }
       ]
     },
@@ -149,7 +149,7 @@
       "links": [
         {
           "label": "Voir les photos et les étapes",
-          "url": "https://bivouac88.github.io/etapes.html"
+          "url": "https://lostbutfree.github.io/bivouac88/etapes.html"
         }
       ]
     },
@@ -174,7 +174,7 @@
       "links": [
         {
           "label": "Voir les étapes et commentaires",
-          "url": "https://bivouac88.github.io/etapes.html"
+          "url": "https://lostbutfree.github.io/bivouac88/etapes.html"
         }
       ]
     },
@@ -200,11 +200,11 @@
       "links": [
         {
           "label": "Retour à l'accueil",
-          "url": "https://bivouac88.github.io/index.html"
+          "url": "https://lostbutfree.github.io/index.html"
         },
         {
           "label": "Consulter le journal",
-          "url": "https://bivouac88.github.io/journal.html"
+          "url": "https://lostbutfree.github.io/bivouac88/journal.html"
         }
       ]
     },
@@ -235,7 +235,7 @@
       "links": [
         {
           "label": "Consulter les statistiques",
-          "url": "https://bivouac88.github.io/stats.html"
+          "url": "https://lostbutfree.github.io/bivouac88/stats.html"
         }
       ]
     },
@@ -264,7 +264,7 @@
       "links": [
         {
           "label": "Lire le journal de voyage",
-          "url": "https://bivouac88.github.io/journal.html"
+          "url": "https://lostbutfree.github.io/bivouac88/journal.html"
         }
       ]
     },
@@ -292,7 +292,7 @@
       "links": [
         {
           "label": "Consulter le tracé GPS",
-          "url": "https://bivouac88.github.io/trace.html"
+          "url": "https://lostbutfree.github.io/bivouac88/trace.html"
         }
       ]
     },
@@ -329,7 +329,7 @@
       "links": [
         {
           "label": "Ouvrir la rubrique pêche et météo",
-          "url": "https://bivouac88.github.io/peche/meteo.html"
+          "url": "https://lostbutfree.github.io/bivouac88/peche/meteo.html"
         }
       ]
     },
