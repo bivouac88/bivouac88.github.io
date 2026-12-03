@@ -13,7 +13,7 @@
     {
       "id": 2,
       "name": "Excited Permanente",
-      "enabled": true,
+      "enabled": false,
       "priority": 0,
       "pages": [
         "hub"
@@ -321,7 +321,7 @@
     {
       "id": 6,
       "name": "Cycle Stats",
-      "enabled": true,
+      "enabled": false,
       "priority": 0,
       "pages": [
         "stats"

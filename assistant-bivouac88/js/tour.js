@@ -132,7 +132,7 @@
     },
 
     'stats.html': {
-      suivante: { url: 'bivouac88/peche/meteo.html', nom: 'Météo & pêche' },
+      suivante: { url: 'bivouac88/journal.html', nom: 'Journal de bord' },
       etapes: [
         {
           target: '#hero-stats',
@@ -153,6 +153,23 @@
           target: '#section-meteo',
           title: 'La météo rencontrée',
           text: 'Le temps qu’il a vraiment fait sur la route : le jour le plus chaud, le plus froid, la pluie reçue et les rafales encaissées.'
+        }
+      ]
+    },
+
+    // Journal : visite sans Niamh (elle ne se charge pas sur cette page)
+    'journal.html': {
+      suivante: { url: 'bivouac88/peche/meteo.html', nom: 'Météo & pêche' },
+      etapes: [
+        {
+          target: '[data-niamh="banniere"]',
+          title: 'Le journal de bord',
+          text: 'Le carnet du voyage : les préparatifs, la route et les coulisses, racontés au fil des jours.'
+        },
+        {
+          target: '[data-niamh="carnet"]',
+          title: 'Un vrai carnet',
+          text: 'Ouvre le carnet et tourne les pages comme un livre papier : textes, photos et tampons des étapes.'
         }
       ]
     },
@@ -708,7 +725,7 @@
 
     carte.querySelector('.b88-tour-previous').disabled = index === 0;
 
-    var dernier = index === etapes.length - 1;
+    var dernier = prochaineVisible(index) < 0;
     carte.querySelector('.b88-tour-next').textContent = !dernier
       ? 'Suivant →'
       : (config && config.suivante ? 'Continuer sur ' + config.suivante.nom + ' →' : 'Terminer');
@@ -722,11 +739,24 @@
     });
   }
 
+  // Prochaine étape affichable après i (son bloc existe et se voit), ou -1.
+  // Sert à savoir si l'étape en cours est vraiment la dernière : un bloc
+  // caché (ex. météo des stats avant la première étape faite) ne doit pas
+  // arrêter la visite au lieu de passer à la page suivante.
+  function prochaineVisible(i) {
+    for (var j = i + 1; j < etapes.length; j++) {
+      var e = etapes[j];
+      if (!(e.target || e.targets) || trouverCibles(e).length) return j;
+    }
+    return -1;
+  }
+
   function suivant() {
     if (!actif) return;
 
-    if (index < etapes.length - 1) {
-      index++;
+    var prochaine = prochaineVisible(index);
+    if (prochaine >= 0) {
+      index = prochaine;
       afficherEtape();
       return;
     }
