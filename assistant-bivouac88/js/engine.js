@@ -14,8 +14,11 @@ import {
   compterVisite,
   noterInstantane,
   saisonDejaAnnoncee,
-  noterSaisonAnnoncee
+  noterSaisonAnnoncee,
+  jourDejaAnnonce,
+  noterJourAnnonce
 } from "./memoire.js";
+import { remplir } from "./jours-voyage.js";
 import { questionsDuQuiz, lireNombre, corriger } from "./quiz.js";
 
 // options.memoire === false : pas de stockage (banc d'essai).
@@ -730,10 +733,23 @@ export function createEngine(knowledge, options = {}) {
       return `Me revoilà ! ${page || "On continue ? Je n'ai rien oublié."}`;
     }
 
+    const presentationDabord = premiere && Number(visiteur.visites) <= 1;
+
+    // Jour du voyage (anniversaire, cap de km, nouveau pays…) : passe avant
+    // la tenue de saison, qui attend l'ouverture suivante.
+    if (avecMemoire && !presentationDabord) {
+      for (const jour of knowledge.joursVoyage || []) {
+        const phrases = knowledge.joursVoyageTextes?.[jour.id];
+        if (!Array.isArray(phrases) || !phrases.length || jourDejaAnnonce(jour.cle)) continue;
+        noterJourAnnonce(jour.cle);
+        const phrase = phrases[Math.floor(Math.random() * phrases.length)];
+        return `${salutation(true)} ${remplir(phrase, jour.valeurs)}`;
+      }
+    }
+
     // Nouvelle saison (ou jour spécial) pour ce visiteur : elle montre sa tenue.
     const saison = options.saison || knowledge.fete || knowledge.saison;
     const remarques = knowledge.saisons?.[saison]?.arrivee;
-    const presentationDabord = premiere && Number(visiteur.visites) <= 1;
     if (avecMemoire && saison && !presentationDabord && Array.isArray(remarques) && remarques.length && !saisonDejaAnnoncee(saison)) {
       noterSaisonAnnoncee(saison);
       const remarque = remarques[Math.floor(Math.random() * remarques.length)];

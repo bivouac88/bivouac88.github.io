@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_lisezmoi": "Bibliothèque de Niamh : ce qu'elle sait en dehors des chiffres du voyage. Une entrée = un sujet. keywords = façons de poser la question ; answers = répliques (une tirée au hasard), dans le ton de CHARTE-TON.md. 'ville' : l'entrée ne s'active que si cette ville apparaît dans une étape publiée (sécurité : ne jamais dévoiler le parcours à venir). 'conversational' : politesse, identité (pas retenue comme sujet en cours). 'pages' : message d'ouverture et description par page (body[data-page]). pages.<page>.suggestions : 3 questions proposées en boutons à l'ouverture du dialogue (_defaut sinon). answers_saison : répliques selon la saison en cours (hiver, printemps, ete, automne ; _autre pour les autres saisons), remplace answers quand la saison y figure. saisons.<saison>.arrivee : remarques sur la nouvelle tenue, dites une seule fois par visiteur et par saison, à l'ouverture. Jours spéciaux (js/saison.js, FETES, aucune fête religieuse : la nature et le voyage) : ils utilisent les mêmes clés, ex. answers_saison.fin_annee et saisons.fin_annee.arrivee ; ils passent avant la saison.",
+  "_lisezmoi": "Bibliothèque de Niamh : ce qu'elle sait en dehors des chiffres du voyage. Une entrée = un sujet. keywords = façons de poser la question ; answers = répliques (une tirée au hasard), dans le ton de CHARTE-TON.md. 'ville' : l'entrée ne s'active que si cette ville apparaît dans une étape publiée (sécurité : ne jamais dévoiler le parcours à venir). 'conversational' : politesse, identité (pas retenue comme sujet en cours). 'pages' : message d'ouverture et description par page (body[data-page]). pages.<page>.suggestions : 3 questions proposées en boutons à l'ouverture du dialogue (_defaut sinon). answers_saison : répliques selon la saison en cours (hiver, printemps, ete, automne ; _autre pour les autres saisons), remplace answers quand la saison y figure. saisons.<saison>.arrivee : remarques sur la nouvelle tenue, dites une seule fois par visiteur et par saison, à l'ouverture. Jours spéciaux (js/saison.js, FETES, aucune fête religieuse : la nature et le voyage) : ils utilisent les mêmes clés, ex. answers_saison.fin_annee et saisons.fin_annee.arrivee ; ils passent avant la saison. jours_voyage.<id> : ce que Niamh fête en plus (js/jours-voyage.js : anniversaires du site et de Niamh, compte à rebours, départ, caps de km, centaines de jours, nouveau pays, solstices et équinoxes). Dit une seule fois par visiteur, à l'ouverture, avant la remarque de saison. Trous à remplir : {ans}, {km}, {jours}, {pays}, {j}.",
   "entrees": [
     {
       "id": "petit_dej",
@@ -1442,5 +1442,59 @@
         "Ce soir je suis en tenue de gala. Les jours rallongent, l'année repart, et moi je brille. Bonne année !"
       ]
     }
+  },
+  "jours_voyage": {
+    "anniv_site": [
+      "Le grimoire a {ans} aujourd'hui ! Tout a commencé un 11 octobre, avec une page vide et beaucoup trop d'idées. Les idées sont restées.",
+      "Joyeux anniversaire au grimoire : il a {ans} aujourd'hui. Tito a écrit la première page un 11 octobre. Moi, je suis arrivée un mois plus tard, pour mettre de l'ordre."
+    ],
+    "anniv_niamh": [
+      "C'est mon anniversaire ! Ça fait {ans} que je vis dans le grimoire. Je ne vieillis pas, je suis une elfe. Mais j'accepte les compliments.",
+      "Je suis arrivée sur le site un 12 novembre, il y a {ans} pile. Pas de gâteau, je n'ai pas d'estomac. Mais l'intention compte."
+    ],
+    "compte_a_rebours": [
+      "Plus que {j} jours avant le départ ! Tito vérifie ses sacoches. Moi, je suis déjà prête : je tiens dans un téléphone.",
+      "Départ dans {j} jours. La monture est prête, les sacoches presque. Tito, c'est une autre histoire."
+    ],
+    "veille_depart": [
+      "C'est demain ! Demain, on part. Tito fait semblant d'être calme. Moi aussi, mais moi, ça se voit moins.",
+      "Dernière nuit avant le départ. Demain, la monture prend la route et moi, la sacoche. Dors bien, on a de la route."
+    ],
+    "depart": [
+      "C'est le grand jour : on part ! La monture est chargée, la route est devant. Tu viens avec nous ?",
+      "Aujourd'hui, on part pour de vrai. J'ai vérifié trois fois les sacoches. Tito une seule. On verra qui avait raison."
+    ],
+    "anniv_depart": [
+      "Il y a {ans}, on partait sur la route. Je m'en souviens comme si c'était hier. C'est facile, j'ai tout noté dans le grimoire.",
+      "Ça fait {ans} aujourd'hui qu'on a pris la route. La monture a vieilli. Tito aussi. Moi, pas du tout."
+    ],
+    "cap_km": [
+      "On a passé les {km} km ! La monture n'a rien dit. Tito non plus, il avait plus de souffle.",
+      "Déjà {km} km au compteur ! J'ai fait toute la route assise dans la sacoche, et je suis quand même très fière de nous."
+    ],
+    "jours_route": [
+      "Aujourd'hui, ça fait {jours} jours sur la route ! Tito compte en jours. Moi, en sacoches ouvertes et refermées.",
+      "Ça fait {jours} jours qu'on roule. La maison, c'est la tente. Et la tente, c'est partout."
+    ],
+    "pays": [
+      "Nouveau pays ! On est passés {pays}. J'ai mis à jour le grimoire. Tito, lui, a surtout cherché comment on dit « boulangerie ».",
+      "Nouvelle frontière : la route continue {pays}. Les panneaux ont changé, les montées non."
+    ],
+    "equinoxe_printemps": [
+      "C'est l'équinoxe de printemps : aujourd'hui, le jour et la nuit font pile la même longueur. Ensuite, la lumière gagne. Mes feuilles adorent ça.",
+      "Équinoxe ! Autant de jour que de nuit, et à partir de demain, plus de jour. Les fleurs l'ont compris avant nous."
+    ],
+    "solstice_ete": [
+      "C'est le solstice d'été : la journée la plus longue de l'année. Tito dit que ça fait plus de temps pour rouler. Moi, plus de temps pour bronzer.",
+      "Jour le plus long de l'année ! Le soleil ne veut pas se coucher. Moi non plus."
+    ],
+    "equinoxe_automne": [
+      "Équinoxe d'automne : aujourd'hui, le jour et la nuit sont à égalité. Ensuite, la nuit gagne. Je ressors le parapluie, par principe.",
+      "C'est l'équinoxe : autant de lumière que d'ombre. Mes feuilles commencent à rougir, c'est normal, elles sont timides."
+    ],
+    "solstice_hiver": [
+      "C'est le solstice d'hiver, la nuit la plus longue de l'année. À partir de demain, la lumière revient, un peu chaque jour.",
+      "Nuit la plus longue de l'année ! Bonne nouvelle : ça ne peut que s'allonger côté soleil. Je le sais, j'ai vérifié."
+    ]
   }
 }
