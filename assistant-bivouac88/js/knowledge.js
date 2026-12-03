@@ -1,4 +1,5 @@
 import { saisonDemandee, feteDemandee } from "./saison.js";
+import { joursDuVoyage } from "./jours-voyage.js";
 export async function loadKnowledge() {
   const knowledgeUrl = new URL("../data/knowledge.json", import.meta.url);
   const bibliothequeUrl = new URL("../data/bibliotheque.json", import.meta.url);
@@ -72,6 +73,18 @@ export async function loadKnowledge() {
   knowledge.saisons = bibliotheque.saisons || {};
   knowledge.saison = saisonDemandee();
   knowledge.fete = feteDemandee(); // jour spécial (fin_annee…) ou null
+
+  // Jours du voyage (anniversaires, caps de km, nouveau pays…) : ce que
+  // Niamh fête en ouvrant le dialogue (js/jours-voyage.js, engine.js).
+  knowledge.joursVoyageTextes = bibliotheque.jours_voyage || {};
+  let contoursPays = null;
+  try {
+    const rep = await fetch(new URL("../../bivouac88/peche/pays.json", import.meta.url));
+    if (rep.ok) contoursPays = await rep.json();
+  } catch (error) {
+    console.warn("[Niamh] Contours des pays indisponibles :", error);
+  }
+  knowledge.joursVoyage = joursDuVoyage(knowledge.tripData, contoursPays);
 
   // Poissons de saison (même fichier que la page Météo et pêche).
   let poissons = null;

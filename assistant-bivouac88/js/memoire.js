@@ -145,3 +145,19 @@ export function noterSaisonAnnoncee(saison) {
   visiteur.saisonVue = saison;
   ecrireVisiteur(visiteur);
 }
+
+// --- Les jours du voyage dont elle a déjà parlé ------------------------
+//
+// Anniversaires, caps de km, nouveau pays… (js/jours-voyage.js) : chacun
+// n'est dit qu'une fois à chaque visiteur.
+export function jourDejaAnnonce(cle) {
+  const vus = lireVisiteur().joursVus;
+  return Array.isArray(vus) && vus.includes(cle);
+}
+
+export function noterJourAnnonce(cle) {
+  const visiteur = lireVisiteur();
+  const vus = Array.isArray(visiteur.joursVus) ? visiteur.joursVus : [];
+  visiteur.joursVus = [...vus.filter(v => v !== cle), cle].slice(-40);
+  ecrireVisiteur(visiteur);
+}
