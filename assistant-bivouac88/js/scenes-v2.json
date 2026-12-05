@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "exportedAt": "2026-11-25T13:55:25.021Z",
+  "exportedAt": "2026-12-05T10:26:14.398Z",
   "avatar": {
     "hitbox": {
       "width": 76,
@@ -9,6 +9,7 @@
       "offsetY": -126
     }
   },
+  "poses": [],
   "scenes": [
     {
       "id": 2,
@@ -501,18 +502,6 @@
         "interruptible": true
       },
       "points": {
-        "B": {
-          "selector": "main > div.ligne-haut:nth-of-type(1)",
-          "ax": 70.57,
-          "ay": 344.45,
-          "offsetX": 0,
-          "offsetY": 0,
-          "mode": "screen",
-          "fallback": {
-            "xPct": 67.39,
-            "yPct": 51.25
-          }
-        },
         "A": {
           "selector": "main > div.zone-carte-etapes:nth-of-type(4) > section.section-journal:nth-of-type(2) > div.journal-en-tete",
           "ax": 22.77,
@@ -1218,6 +1207,68 @@
         },
         "scrollY": 0,
         "date": "2026-11-25T13:54:57.701Z"
+      }
+    },
+    {
+      "id": 17,
+      "name": "Nouvelle scène",
+      "enabled": true,
+      "priority": 0,
+      "pages": [
+        "meteo"
+      ],
+      "devices": [
+        "pc",
+        "mobile"
+      ],
+      "trigger": {
+        "type": "load",
+        "delay": 0
+      },
+      "conditions": {
+        "frequency": "session",
+        "cooldownSeconds": 0,
+        "interruptible": true
+      },
+      "points": {
+        "E1": {
+          "zone": "meteo",
+          "selector": null,
+          "ax": 75.13,
+          "ay": 1.1,
+          "offsetX": 0,
+          "offsetY": 0,
+          "mode": "follow",
+          "fallback": {
+            "xPct": 73.51,
+            "yPct": 54.18
+          }
+        }
+      },
+      "steps": [
+        {
+          "animation": "Samba Dancing",
+          "at": "E1",
+          "duration": 19.8,
+          "pause": 0,
+          "move": {
+            "type": "instant"
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "autoFace": true,
+          "size": 1,
+          "say": "Dansons sous la pluie ou au soleil, mais dansons!",
+          "sayFor": 10
+        }
+      ],
+      "end": {
+        "action": "chain",
+        "next": 3,
+        "repeat": 1
       }
     }
   ]
