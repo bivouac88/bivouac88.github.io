@@ -1,0 +1,103 @@
+/* bulles.css — formes de bulles de Niamh.
+   Une forme = des variables (couleurs, trait, rayon) partagées par :
+   - la petite bulle des scènes (.b88-bulle, scene-reader.js),
+   - la bulle du dialogue (.b88-dialogue-bubble, dialogue.css).
+   La queue (« crolle ») se règle par côté (queue-bas/haut/gauche/droite),
+   par type (pointe, pensee, aucune) et par position (--queue-pos). */
+
+.forme-classique { --bulle-fond: #fffdf7; --bulle-trait: #e58e26; --bulle-texte: #29251f; --bulle-rayon: 15px; }
+.forme-feuille   { --bulle-fond: #eaf3df; --bulle-trait: #5c8a3a; --bulle-texte: #23361a; --bulle-rayon: 4px 22px 4px 22px; }
+.forme-nuage     { --bulle-fond: #ffffff; --bulle-trait: #b9c4cf; --bulle-texte: #2b3440; --bulle-rayon: 28px; }
+.forme-cri       { --bulle-fond: #fff1a8; --bulle-trait: #2a1f14; --bulle-texte: #2a1f14; --bulle-rayon: 3px; --bulle-epaisseur: 3px; --bulle-gras: 800; }
+.forme-murmure   { --bulle-fond: #f6f3ee; --bulle-trait: #9c907b; --bulle-texte: #5d5446; --bulle-rayon: 16px; --bulle-ligne: dashed; --bulle-italique: italic; }
+.forme-nuit      { --bulle-fond: #1f2433; --bulle-trait: #c9a95c; --bulle-texte: #f2ebd9; --bulle-rayon: 14px; }
+.forme-parchemin { --bulle-fond: #f3e3bf; --bulle-trait: #8a5a2b; --bulle-texte: #3b2611; --bulle-rayon: 6px; }
+
+.b88-bulle {
+  position: fixed;
+  z-index: 10002;
+  max-width: 240px;
+  padding: 9px 13px;
+  box-sizing: border-box;
+  background: var(--bulle-fond, #fffdf7);
+  border: var(--bulle-epaisseur, 2px) var(--bulle-ligne, solid) var(--bulle-trait, #e58e26);
+  border-radius: var(--bulle-rayon, 15px);
+  color: var(--bulle-texte, #29251f);
+  font: var(--bulle-gras, 500) 14px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-style: var(--bulle-italique, normal);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .22);
+  pointer-events: none;
+  left: 0;
+  top: 0;
+  animation: b88-bulle-entree .22s ease-out;
+  --queue-pos: 50%;
+}
+.b88-bulle[hidden] { display: none; }
+.b88-bulle.forme-cri { transform: rotate(-2deg); letter-spacing: .01em; }
+.b88-bulle.forme-parchemin { box-shadow: 0 4px 14px rgba(0,0,0,.22), inset 0 0 18px rgba(138, 90, 43, .25); font-family: Georgia, "Times New Roman", serif; }
+.b88-bulle.forme-nuage { box-shadow: 0 4px 14px rgba(0,0,0,.15), 0 0 0 4px rgba(255,255,255,.6); }
+
+@keyframes b88-bulle-entree {
+  from { opacity: 0; scale: .85; }
+  to { opacity: 1; scale: 1; }
+}
+
+/* --- Queue en pointe : un carré tourné, deux côtés tracés --- */
+.b88-bulle.queue-pointe::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: var(--bulle-fond, #fffdf7);
+  border: 0 var(--bulle-ligne, solid) var(--bulle-trait, #e58e26);
+}
+.b88-bulle.queue-pointe.queue-bas::after { left: var(--queue-pos); bottom: -9px; border-right-width: var(--bulle-epaisseur, 2px); border-bottom-width: var(--bulle-epaisseur, 2px); transform: translateX(-50%) rotate(45deg); }
+.b88-bulle.queue-pointe.queue-haut::after { left: var(--queue-pos); top: -9px; border-left-width: var(--bulle-epaisseur, 2px); border-top-width: var(--bulle-epaisseur, 2px); transform: translateX(-50%) rotate(45deg); }
+.b88-bulle.queue-pointe.queue-gauche::after { top: var(--queue-pos); left: -9px; border-left-width: var(--bulle-epaisseur, 2px); border-bottom-width: var(--bulle-epaisseur, 2px); transform: translateY(-50%) rotate(45deg); }
+.b88-bulle.queue-pointe.queue-droite::after { top: var(--queue-pos); right: -9px; border-right-width: var(--bulle-epaisseur, 2px); border-top-width: var(--bulle-epaisseur, 2px); transform: translateY(-50%) rotate(45deg); }
+
+/* --- Queue « pensée » : deux petites bulles rondes --- */
+.b88-bulle.queue-pensee::before,
+.b88-bulle.queue-pensee::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: var(--bulle-fond, #fffdf7);
+  border: var(--bulle-epaisseur, 2px) var(--bulle-ligne, solid) var(--bulle-trait, #e58e26);
+}
+.b88-bulle.queue-pensee::before { width: 13px; height: 13px; }
+.b88-bulle.queue-pensee::after { width: 7px; height: 7px; }
+.b88-bulle.queue-pensee.queue-bas::before { left: var(--queue-pos); bottom: -18px; translate: -50% 0; }
+.b88-bulle.queue-pensee.queue-bas::after { left: var(--queue-pos); bottom: -30px; translate: -20% 0; }
+.b88-bulle.queue-pensee.queue-haut::before { left: var(--queue-pos); top: -18px; translate: -50% 0; }
+.b88-bulle.queue-pensee.queue-haut::after { left: var(--queue-pos); top: -30px; translate: -20% 0; }
+.b88-bulle.queue-pensee.queue-gauche::before { top: var(--queue-pos); left: -18px; translate: 0 -50%; }
+.b88-bulle.queue-pensee.queue-gauche::after { top: var(--queue-pos); left: -30px; translate: 0 -20%; }
+.b88-bulle.queue-pensee.queue-droite::before { top: var(--queue-pos); right: -18px; translate: 0 -50%; }
+.b88-bulle.queue-pensee.queue-droite::after { top: var(--queue-pos); right: -30px; translate: 0 -20%; }
+
+/* --- Queue « éclair » (cri) : une longue pointe fine --- */
+.b88-bulle.queue-eclair::after {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 9px solid transparent;
+}
+.b88-bulle.queue-eclair.queue-bas::after { left: var(--queue-pos); bottom: -26px; border-top: 18px solid var(--bulle-trait, #e58e26); border-bottom-width: 0; translate: -50% 0; transform: skewX(-25deg); }
+.b88-bulle.queue-eclair.queue-haut::after { left: var(--queue-pos); top: -26px; border-bottom: 18px solid var(--bulle-trait, #e58e26); border-top-width: 0; translate: -50% 0; transform: skewX(25deg); }
+.b88-bulle.queue-eclair.queue-gauche::after { top: var(--queue-pos); left: -26px; border-right: 18px solid var(--bulle-trait, #e58e26); border-left-width: 0; translate: 0 -50%; transform: skewY(-25deg); }
+.b88-bulle.queue-eclair.queue-droite::after { top: var(--queue-pos); right: -26px; border-left: 18px solid var(--bulle-trait, #e58e26); border-right-width: 0; translate: 0 -50%; transform: skewY(25deg); }
+
+/* --- Objets de décor posés par les scènes (objets.js) --- */
+/* Deux calques : derrière Niamh (son dessin est à 9999) et devant elle. */
+.b88-objets { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+#b88-objets-derriere { z-index: 9990; }
+#b88-objets-devant { z-index: 10001; }
+.b88-objet { position: absolute; left: 0; top: 0; pointer-events: none; animation: b88-objet-entree .3s ease-out; }
+.b88-objet svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.b88-objet.miroir svg { transform: scaleX(-1); }
+@keyframes b88-objet-entree { from { opacity: 0; } to { opacity: 1; } }
+.b88-flamme { transform-origin: 50% 100%; animation: b88-flamme .5s ease-in-out infinite alternate; }
+@keyframes b88-flamme { from { transform: scale(1, 1); } to { transform: scale(.9, 1.12); } }
+@media (prefers-reduced-motion: reduce) { .b88-flamme { animation: none; } .b88-bulle, .b88-objet { animation: none; } }

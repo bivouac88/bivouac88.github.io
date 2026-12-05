@@ -94,6 +94,15 @@ async function initDialogue(character) {
   // Classe par défaut au démarrage (bulle au-dessus, pointe en bas)
   bubble.classList.add("tail-bottom");
 
+  // Forme de la bulle (Atelier de Niamh, css/bulles.css) : couleurs,
+  // trait et arrondi ; la pointe reste gérée ci-dessus.
+  function appliquerFormeBulle(style) {
+    [...bubble.classList].filter(c => c.startsWith("forme-")).forEach(c => bubble.classList.remove(c));
+    if (style && style.forme) bubble.classList.add("forme-" + style.forme);
+  }
+  appliquerFormeBulle(window.B88_BULLE);
+  document.addEventListener("b88:bulle-style", (event) => appliquerFormeBulle(event.detail));
+
   function updateDialoguePosition() {
     const bounds = window.characterGetScreenBounds?.();
 
@@ -443,6 +452,7 @@ async function initDialogue(character) {
 
   function remarqueAttente() {
     const visiteEnCours = window.B88TourState && window.B88TourState.active;
+    if (window.B88_ATELIER) return; // aperçu de l'Atelier : pas de remarque
     if (opened || !engine || visiteEnCours || document.hidden || attenteDejaFaite()) {
       relancerAttente();
       return;

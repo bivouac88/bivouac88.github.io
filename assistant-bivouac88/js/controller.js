@@ -1616,7 +1616,7 @@
       const v = validate();
       if (v.errors.length) { alert('Export annulé :\n\n' + v.errors.join('\n')); return; }
       if (v.warnings.length && !confirm('Avertissements :\n\n' + v.warnings.join('\n') + '\n\nExporter quand même ?')) return;
-      const data = { version: 2, exportedAt: new Date().toISOString(), avatar: { ...(savedData.avatar || {}) }, scenes };
+      const data = { version: 2, exportedAt: new Date().toISOString(), avatar: { ...(savedData.avatar || {}) }, poses: savedData.poses || [], scenes };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');

@@ -67,9 +67,12 @@ abonnement. Trois briques indépendantes :
 - **Les scènes** (`js/scene-reader.js`, `js/scenes-v2.json`) : la mise en
   scène muette de l'avatar, pilotée par des déclencheurs.
 
-L'éditeur de scènes (`js/controller.js`) ne se charge qu'après la connexion
-GitHub vérifiée par le Worker Cloudflare (`js/admin-loader.js`), en ajoutant
-`?edit=bivouac88admin` à l'adresse d'une page.
+L'éditeur est l'**Atelier de Niamh** (`atelier.html`, `js/atelier.js`,
+`css/atelier.css`). On y arrive en ajoutant `?edit=bivouac88admin` à
+l'adresse de n'importe quelle page : après la connexion GitHub vérifiée par
+le Worker Cloudflare (`js/admin-auth.js`), la page redirige vers l'Atelier.
+L'ancien panneau flottant (`js/controller.js`) reste joignable avec
+`?edit=bivouac88admin&ancien=1`.
 
 **Le ton de Niamh** (tutoiement, « on » pour le voyage, elfe espiègle et
 un peu cruche) est fixé dans `CHARTE-TON.md` : à relire avant d'écrire une
@@ -78,11 +81,15 @@ réplique, dans le code comme dans la bibliothèque. Banc d'essai : `node assist
 
 ## Ce qu'est une scène
 
-Une scène est une **chorégraphie muette** : une suite d'étapes, chacune avec
-une animation, un point où se tenir, une durée, une pause, un déplacement, une
-orientation, une zone cliquable et la place des champs de dialogue.
+Une scène est une **chorégraphie** : une suite d'étapes, chacune avec
+une animation (ou une pose figée), un point où se tenir, une durée, une pause,
+un déplacement, une orientation, une taille, une zone cliquable et la place
+des champs de dialogue.
 
-Niamh ne parle jamais pendant une scène. Si le visiteur clique sur elle, le
+Depuis le 4 décembre 2026 (décision de Tito), une étape **peut** porter une
+petite réplique (`step.say`, durée `step.sayFor` facultative) : une bulle
+qui suit Niamh, sans ouvrir le champ de saisie. Sans texte, l'étape reste
+muette. Si le visiteur clique sur elle, le
 dialogue s'ouvre : la scène s'interrompt à l'étape en cours et reprend
 exactement à cette étape quand le visiteur ferme le dialogue.
 
@@ -155,7 +162,49 @@ de la chaîne, puisque les autres enchaînent aussitôt sur la page suivante.
 Les neuf étapes de `resume.html` ne doivent changer ni de nombre ni d'ordre
 sans retoucher les scènes qui écoutent `b88:NsurM`.
 
-## Éditeur (`?edit=bivouac88admin`)
+## Atelier de Niamh (`?edit=bivouac88admin`)
+
+Page plein écran : à gauche les scènes (ou les poses), au centre la **vraie
+page** du site dans un cadre, avec Niamh dedans, en taille **PC** (1440 × 900)
+ou **téléphone** (390 × 844), dans la tenue choisie ; en bas la frise des
+étapes ; à droite les réglages de l'étape ou de la scène.
+
+- Cliquer sur la page pose Niamh pour l'étape choisie, la glisser ajuste. Le
+  point s'accroche au repère `data-niamh` le plus proche (cadres bleus).
+  En mode téléphone, le placement est enregistré à part (`point.mobile`) et
+  la scène est activée sur téléphone.
+- Frise : glisser une étape la déplace, double-clic la joue, « + Étape »
+  copie la précédente. ▶ Jouer lit toute la scène avec le vrai moteur.
+- **Poses** : une animation figée sur une image précise, avec une rotation
+  et une taille par défaut, enregistrée dans `scenes-v2.json` (`poses`) et
+  réutilisable dans n'importe quelle étape (`step.pose`). Retoucher une pose
+  met à jour toutes les étapes qui l'utilisent.
+- **Bulles** (`css/bulles.css`) : 7 formes (classique, feuille, nuage, cri,
+  murmure, nuit, parchemin), côté par rapport à Niamh (`step.bulle.cote`),
+  queue en pointe / pensée / éclair / aucune, place de la queue et décalage.
+  La forme de la bulle du **dialogue** se choisit dans l'onglet Répliques
+  (`avatar.bulle.forme`, variables CSS lues par `dialogue.css`).
+- **Décor** (`js/objets.js`) : 16 objets dessinés en SVG (arbre, sapin,
+  buisson, rocher, champignon, fleurs, chaise, table, souche, tente, feu de
+  camp, lanterne, canne à pêche, vélo, sac à dos, panneau). Rangés dans
+  `scene.objets` : place (même format qu'un point, avec `mobile`), taille,
+  devant/derrière Niamh, retourné, visible de l'étape `de` à l'étape `a`.
+  Ils se glissent sur la page comme Niamh. Pour en ajouter un : une entrée
+  dans `OBJETS`.
+- Raccourcis : Espace (jouer), ← → (étape), Suppr, Ctrl+D (dupliquer),
+  Ctrl+Z / Ctrl+Maj+Z (annuler / refaire), Ctrl+S (exporter).
+- Le travail est gardé dans le navigateur jusqu'à l'export ; « Exporter »
+  vérifie tout puis télécharge `scenes-v2.json`, à mettre à la place de
+  `js/scenes-v2.json`.
+- L'aperçu charge la page avec `?atelier=1` : `admin-loader.js` y met
+  `window.B88_ATELIER`, aucune scène ne part seule, ni visite, ni remarque.
+
+Fonctions ajoutées pour l'Atelier : `characterPlayAt(nom, secondes)`,
+`characterGetSize()` (character.js) ; `b88ResolvePoint`, `b88DireBulle`,
+`b88CacherBulle`, `b88SetPoses`, événement `b88:scene-etape`
+(scene-reader.js).
+
+### Ancien panneau (`?edit=bivouac88admin&ancien=1`)
 
 - **① Scénarios** : la liste, filtrable par page, avec un bouton de lecture.
 - **② Éditeur** : déclencheur, points (de préférence créés depuis une zone),
