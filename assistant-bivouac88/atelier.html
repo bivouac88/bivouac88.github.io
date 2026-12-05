@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Atelier de Niamh</title>
+<link rel="stylesheet" href="css/bulles.css">
+<link rel="stylesheet" href="css/atelier.css">
+</head>
+<body>
+<div id="verrou" class="verrou">Connexion…</div>
+
+<header class="barre">
+  <div class="marque">🌿 <b>Atelier de Niamh</b></div>
+  <nav class="onglets" role="tablist">
+    <button role="tab" data-vue="scenes" class="actif">Scènes</button>
+    <button role="tab" data-vue="poses">Poses</button>
+    <button role="tab" data-vue="repliques" title="Prochaine étape">Répliques <small>bientôt</small></button>
+  </nav>
+  <div class="apercu-reglages">
+    <label class="discret">Page
+      <select id="choix-page"></select>
+    </label>
+    <div class="segment" id="choix-appareil" role="group" aria-label="Taille d'écran">
+      <button data-appareil="pc" class="actif" title="Ordinateur (1440 × 900)">🖥 PC</button>
+      <button data-appareil="mobile" title="Téléphone (390 × 844)">📱 Téléphone</button>
+    </div>
+    <label class="discret">Tenue
+      <select id="choix-tenue"></select>
+    </label>
+  </div>
+  <div class="enregistrement">
+    <span id="etat-modifs" class="etat"></span>
+    <button id="btn-annuler" class="icone" title="Annuler (Ctrl+Z)">↶</button>
+    <button id="btn-refaire" class="icone" title="Refaire (Ctrl+Maj+Z)">↷</button>
+    <button id="btn-exporter" class="principal">Exporter</button>
+  </div>
+</header>
+
+<main id="atelier">
+  <!-- Colonne de gauche : scènes ou poses -->
+  <aside class="colonne gauche">
+    <section data-pour="scenes">
+      <div class="colonne-tete">
+        <input id="recherche-scenes" type="search" placeholder="Chercher une scène…">
+        <div class="filtres">
+          <button data-filtre="page" class="actif">Cette page</button>
+          <button data-filtre="toutes">Toutes</button>
+        </div>
+      </div>
+      <ul id="liste-scenes" class="liste"></ul>
+      <div class="colonne-pied">
+        <button id="btn-nouvelle-scene" class="principal plein">+ Nouvelle scène</button>
+      </div>
+    </section>
+    <section data-pour="poses" hidden>
+      <div class="colonne-tete">
+        <input id="recherche-poses" type="search" placeholder="Chercher une pose…">
+      </div>
+      <ul id="liste-poses" class="liste"></ul>
+      <div class="colonne-pied">
+        <button id="btn-nouvelle-pose" class="principal plein">+ Nouvelle pose</button>
+      </div>
+    </section>
+    <section data-pour="repliques" hidden>
+      <div class="bientot">
+        <h3>Répliques</h3>
+        <p>Déjà là : la forme de la bulle du dialogue (à droite).</p>
+        <p>Bientôt : toutes les réponses de Niamh, avec la pose ou l'animation qu'elle joue en les disant, et un petit chat pour les essayer.</p>
+      </div>
+    </section>
+  </aside>
+
+  <!-- Centre : aperçu réel + frise -->
+  <section class="centre">
+    <div class="centre-tete">
+      <input id="nom-scene" class="nom-scene" placeholder="Nom de la scène" aria-label="Nom de la scène">
+      <div class="lecture">
+        <button id="btn-jouer" class="principal" title="Espace">▶ Jouer</button>
+        <button id="btn-jouer-ici" title="Rejouer à partir de l'étape choisie">▶ Depuis l'étape</button>
+        <button id="btn-stop" title="Arrêter">■</button>
+      </div>
+      <div class="outils-apercu">
+        <button id="btn-zones" class="bascule actif" title="Montrer les repères de la page">Repères</button>
+        <button id="btn-recharger" title="Recharger l'aperçu">⟳</button>
+      </div>
+    </div>
+    <div id="cadre" class="cadre">
+      <div id="ecran" class="ecran">
+        <iframe id="apercu" title="Aperçu de la page"></iframe>
+        <div id="calque" class="calque" tabindex="-1"></div>
+      </div>
+      <div id="chargement-apercu" class="chargement">Niamh arrive…</div>
+      <p class="astuce" id="astuce">Clique sur la page pour y poser Niamh, glisse-la pour ajuster, molette pour défiler.</p>
+    </div>
+    <div class="frise-zone" data-pour="scenes">
+      <ol id="frise" class="frise"></ol>
+    </div>
+  </section>
+
+  <!-- Colonne de droite : réglages -->
+  <aside class="colonne droite" id="inspecteur"></aside>
+</main>
+
+<dialog id="fenetre-export" class="fenetre">
+  <h2>Exporter les scènes</h2>
+  <div id="verifications"></div>
+  <p class="aide">Le fichier <code>scenes-v2.json</code> contient toutes les scènes et toutes les poses. Remplace celui du dossier <code>assistant-bivouac88/js/</code> sur le dépôt de test, ou envoie-le-moi dans le fil.</p>
+  <div class="ligne">
+    <button id="btn-telecharger" class="principal">Télécharger scenes-v2.json</button>
+    <button id="btn-copier">Copier le contenu</button>
+    <button id="btn-fermer-export">Fermer</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script type="module" src="js/atelier.js"></script>
+</body>
+</html>

@@ -20,6 +20,8 @@
   'use strict';
 
   if (window.B88Tour) return;
+  // Page affichée dans l'Atelier de Niamh : pas de visite guidée.
+  if (new URLSearchParams(location.search).get('atelier') === '1' && window.parent !== window) return;
 
   var PAGE = location.pathname.split('/').pop() || 'index.html';
   var PARAM_RELANCE = new URLSearchParams(location.search).get('visite');

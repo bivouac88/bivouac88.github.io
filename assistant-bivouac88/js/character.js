@@ -665,10 +665,11 @@ loader.load(
 
 // --- Boucle d'animation ---
 const clock = new THREE.Clock();
+let enPause = false; // studio photo : figer Niamh sur une image
 function tick() {
   requestAnimationFrame(tick);
   const dt = Math.min(clock.getDelta(), 0.1);
-  if (mixer) mixer.update(dt);
+  if (mixer && !enPause) mixer.update(dt);
   if (runner) runner.position.set(posX, posY, 0);
   updatePointerEvents();
   renderer.render(scene, camera);
@@ -677,7 +678,24 @@ tick();
 
 // --- API publique ---
 window.characterPlay = (name) => {
+  enPause = false; // une nouvelle animation repart toujours
   playAnimation(name);
+};
+
+// Pose figée : l'animation est chargée, lancée puis arrêtée sur l'image
+// demandée (en secondes). Sert aux poses de l'Atelier de Niamh.
+window.characterPlayAt = async (name, secondes = 0) => {
+  if (!catalogue.has(name) && !actions[name]) {
+    console.warn('[character] animation introuvable :', name);
+    return;
+  }
+  currentName = name;
+  await chargerClip(name);
+  if (currentName !== name) return; // une autre animation a été demandée entre-temps
+  enPause = false;
+  playAnimation(name);
+  enPause = true;
+  window.characterSetTime(secondes);
 };
 
 // Nom de l'animation en cours (dialogue.js : retour au repos sans écraser
@@ -717,6 +735,34 @@ window.characterRotate = (x, y, z) => {
     runner.rotation.y = y * (Math.PI / 180);
     runner.rotation.z = z * (Math.PI / 180);
   }
+};
+
+// Studio photo (studio-photo.html) : taille, pause, image précise.
+window.characterSetSize = (facteur) => {
+  if (runner && facteur > 0) runner.scale.setScalar(facteur);
+};
+window.characterPause = (oui) => { enPause = !!oui; };
+window.characterGetSize = () => (runner ? runner.scale.x : 1);
+// Image de Niamh en haute définition (fond transparent), pour l'export du studio.
+window.characterSnapshot = (ratio = 3) => {
+  const ancien = renderer.getPixelRatio();
+  renderer.setPixelRatio(ratio);
+  renderer.setSize(width, height, false);
+  renderer.render(scene, camera);
+  const image = renderer.domElement.toDataURL('image/png');
+  renderer.setPixelRatio(ancien);
+  renderer.setSize(width, height, false);
+  return image;
+};
+window.characterSetTime = (secondes) => {
+  if (!currentAction || !mixer) return;
+  currentAction.time = Math.max(0, secondes);
+  // Fondu terminé : seule l'animation choisie compte pour l'image figée.
+  mixer.stopAllAction();
+  currentAction.play();
+  currentAction.setEffectiveWeight(1);
+  currentAction.time = Math.max(0, secondes);
+  mixer.update(0);
 };
 
 window.characterGetPosition = () => ({

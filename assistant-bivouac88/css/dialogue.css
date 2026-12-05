@@ -23,9 +23,12 @@
   display: none;
   box-sizing: border-box;
   padding: 13px 14px;
-  background: #fffdf7;
-  border: 2px solid #e58e26;
-  border-radius: 15px;
+  background: var(--bulle-fond, #fffdf7);
+  border: var(--bulle-epaisseur, 2px) var(--bulle-ligne, solid) var(--bulle-trait, #e58e26);
+  border-radius: var(--bulle-rayon, 15px);
+  color: var(--bulle-texte, inherit);
+  font-style: var(--bulle-italique, normal);
+  font-weight: var(--bulle-gras, normal);
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
   font-size: 13px;
   line-height: 1.4;
@@ -43,15 +46,15 @@
   position: absolute;
   width: 16px;
   height: 16px;
-  background: #fffdf7;
+  background: var(--bulle-fond, #fffdf7);
 }
 
 /* Pointe en bas (bulle au-dessus de l'avatar) — comportement actuel */
 .b88-dialogue-bubble.tail-bottom::after {
   left: 50%;
   bottom: -11px;
-  border-right: 2px solid #e58e26;
-  border-bottom: 2px solid #e58e26;
+  border-right: var(--bulle-epaisseur, 2px) var(--bulle-ligne, solid) var(--bulle-trait, #e58e26);
+  border-bottom: var(--bulle-epaisseur, 2px) var(--bulle-ligne, solid) var(--bulle-trait, #e58e26);
   transform: translateX(-50%) rotate(45deg);
 }
 
@@ -59,8 +62,8 @@
 .b88-dialogue-bubble.tail-top::after {
   left: 50%;
   top: -11px;
-  border-left: 2px solid #e58e26;
-  border-top: 2px solid #e58e26;
+  border-left: var(--bulle-epaisseur, 2px) var(--bulle-ligne, solid) var(--bulle-trait, #e58e26);
+  border-top: var(--bulle-epaisseur, 2px) var(--bulle-ligne, solid) var(--bulle-trait, #e58e26);
   transform: translateX(-50%) rotate(45deg);
 }
 
@@ -68,8 +71,8 @@
 .b88-dialogue-bubble.tail-left::after {
   top: 50%;
   left: -11px;
-  border-left: 2px solid #e58e26;
-  border-bottom: 2px solid #e58e26;
+  border-left: var(--bulle-epaisseur, 2px) var(--bulle-ligne, solid) var(--bulle-trait, #e58e26);
+  border-bottom: var(--bulle-epaisseur, 2px) var(--bulle-ligne, solid) var(--bulle-trait, #e58e26);
   transform: translateY(-50%) rotate(45deg);
 }
 
@@ -77,8 +80,8 @@
 .b88-dialogue-bubble.tail-right::after {
   top: 50%;
   right: -11px;
-  border-right: 2px solid #e58e26;
-  border-top: 2px solid #e58e26;
+  border-right: var(--bulle-epaisseur, 2px) var(--bulle-ligne, solid) var(--bulle-trait, #e58e26);
+  border-top: var(--bulle-epaisseur, 2px) var(--bulle-ligne, solid) var(--bulle-trait, #e58e26);
   transform: translateY(-50%) rotate(45deg);
 }
 
