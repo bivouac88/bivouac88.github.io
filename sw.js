@@ -17,7 +17,7 @@
    À CHANGER quand la liste PRECACHE change : VERSION (n'importe quelle
    nouvelle valeur). Pour le reste, les mises à jour arrivent seules.
    ===================================================================== */
-var VERSION = 'v1.2-lbf2';
+var VERSION = 'v1.2-lbf6';
 
 var PORTEE = self.registration.scope;              // .../ (prod) ou .../<dépôt de dev>/ (dev)
 var PREFIXE = 'b88|' + new URL(PORTEE).pathname + '|';
@@ -34,13 +34,13 @@ PLAFONDS[DONNEES] = 300;
 var PRECACHE = [
   './', 'index.html', 'bivouac88/resume.html', 'bivouac88/etapes.html', 'bivouac88/etape.html', 'bivouac88/stats.html', 'bivouac88/carte-poi.html',
   'bivouac88/journal.html', 'bivouac88/peche/meteo.html',
-  'style.css', 'commun.js', 'site.webmanifest',
+  'style.css', 'commun.js', 'site.webmanifest', 'bivouac88/site.webmanifest',
   'lib/leaflet.min.css', 'lib/leaflet.min.js', 'lib/MarkerCluster.min.css',
   'lib/MarkerCluster.Default.min.css', 'lib/leaflet.markercluster.min.js',
   'bivouac88/journal/journal-3d.css', 'bivouac88/journal/journal-3d.js',
   'images/logo-velo-boussole-512.png', 'images/lost_but_free.webp', 'images/accueil-foret.webp',
   'images/favicon.ico', 'images/favicon-32x32.png', 'images/favicon-16x16.png',
-  'images/apple-touch-icon.png', 'images/android-chrome-192x192.png',
+  'images/apple-touch-icon.png', 'images/icon-192.png', 'images/lbf-icon-192.png',
   'images/lbf-favicon.ico', 'images/lbf-favicon-32x32.png', 'images/lbf-favicon-16x16.png', 'images/lbf-apple-touch-icon.png',
   'bivouac88/peche/poissons.json', 'bivouac88/peche/especes-infos.json', 'bivouac88/peche/lacs.json', 'bivouac88/peche/pays.json', 'bivouac88/peche/lune.webp',
   'bivouac88/poi/carres.json',
@@ -135,6 +135,9 @@ self.addEventListener('fetch', function (e) {
   // Site lui-même
   if (duSite(url)) {
     if (req.mode === 'navigate' || /\.html$/.test(url.pathname)) { e.respondWith(reseauDabord(req, STATIQUE)); return; }
+    // Manifestes : réseau d'abord, sinon Chrome installe l'appli avec un
+    // ancien nom ou d'anciennes icônes restés en cache.
+    if (/\.webmanifest$/.test(url.pathname)) { e.respondWith(reseauDabord(req, STATIQUE)); return; }
     if (/\.json$/.test(url.pathname)) {
       // poi/<carré>.json : volumineux, gardés au fil des visites
       e.respondWith(reseauDabord(req, /\/poi\/[^/]+\.json$/.test(url.pathname) && !/carres\.json$/.test(url.pathname) ? DONNEES : STATIQUE));
